@@ -32,6 +32,7 @@ import {
   Layers,
   GitCompare,
   BusFront,
+  CornerDownLeft,
   X,
   Compass,
   FileSpreadsheet,
@@ -969,16 +970,32 @@ export function LiveTrackingReferencePanel({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (searchQuery.trim()) {
+                      toast.info(`Search results for "${searchQuery.trim()}"`);
+                    }
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setSearchQuery("");
+                  }
+                }}
                 placeholder="Search vehicle, registration or driver..."
                 className="h-8 w-full rounded-md border border-slate-200 bg-slate-50/60 pl-3 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0089FF] focus:bg-white transition-colors"
               />
               {searchQuery ? (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-1.5 p-0.5 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+                  onClick={() => {
+                    if (searchQuery.trim()) {
+                      toast.info(`Search results for "${searchQuery.trim()}"`);
+                    }
+                  }}
+                  title="Search (Enter)"
+                  className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-[#0089FF] hover:bg-sky-50 transition-colors cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CornerDownLeft className="h-3.5 w-3.5 stroke-[2.2]" />
                 </button>
               ) : (
                 <Search className="absolute right-2.5 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
@@ -1447,16 +1464,32 @@ export function LiveTrackingReferencePanel({
                 type="text"
                 value={tripSearchQuery}
                 onChange={(e) => setTripSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (tripSearchQuery.trim()) {
+                      toast.info(`Search results for "${tripSearchQuery.trim()}"`);
+                    }
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setTripSearchQuery("");
+                  }
+                }}
                 placeholder="Search vehicle, registration or driver..."
                 className="h-8 w-full rounded-md border border-slate-200 bg-slate-50/60 pl-3 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0089FF] focus:bg-white transition-colors"
               />
               {tripSearchQuery ? (
                 <button
                   type="button"
-                  onClick={() => setTripSearchQuery("")}
-                  className="absolute right-1.5 p-0.5 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+                  onClick={() => {
+                    if (tripSearchQuery.trim()) {
+                      toast.info(`Search results for "${tripSearchQuery.trim()}"`);
+                    }
+                  }}
+                  title="Search (Enter)"
+                  className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-[#0089FF] hover:bg-sky-50 transition-colors cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CornerDownLeft className="h-3.5 w-3.5 stroke-[2.2]" />
                 </button>
               ) : (
                 <Search className="absolute right-2.5 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
@@ -1849,15 +1882,31 @@ export function LiveTrackingReferencePanel({
                 placeholder="Search by Geofence Name, Zone, Group, etc."
                 value={geofenceSearchQuery}
                 onChange={(e) => setGeofenceSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (geofenceSearchQuery.trim()) {
+                      toast.info(`Search results for "${geofenceSearchQuery.trim()}"`);
+                    }
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setGeofenceSearchQuery("");
+                  }
+                }}
                 className="h-8 w-full rounded-md border border-slate-200 bg-slate-50/60 pl-3 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0089FF] focus:bg-white transition-colors font-sans"
               />
               {geofenceSearchQuery ? (
                 <button
                   type="button"
-                  onClick={() => setGeofenceSearchQuery("")}
-                  className="absolute right-1.5 p-0.5 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+                  onClick={() => {
+                    if (geofenceSearchQuery.trim()) {
+                      toast.info(`Search results for "${geofenceSearchQuery.trim()}"`);
+                    }
+                  }}
+                  title="Search (Enter)"
+                  className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-[#0089FF] hover:bg-sky-50 transition-colors cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CornerDownLeft className="h-3.5 w-3.5 stroke-[2.2]" />
                 </button>
               ) : (
                 <Search className="absolute right-2.5 h-3.5 w-3.5 text-slate-400 pointer-events-none" />

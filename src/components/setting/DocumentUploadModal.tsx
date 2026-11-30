@@ -102,7 +102,7 @@ export function DocumentUploadModal({
                 value={docType}
                 onChange={setDocType}
                 options={DOC_TYPE_OPTIONS}
-                triggerClassName="h-9 text-xs"
+                triggerClassName="h-8 text-xs"
               />
             </div>
 
@@ -115,7 +115,7 @@ export function DocumentUploadModal({
                 value={docNumber}
                 onChange={(e) => setDocNumber(e.target.value)}
                 placeholder="e.g. POL-992381-X"
-                className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
               />
             </div>
           </div>
@@ -129,7 +129,7 @@ export function DocumentUploadModal({
               value={docName}
               onChange={(e) => setDocName(e.target.value)}
               placeholder="e.g. Commercial Comprehensive Insurance 2026"
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
             />
           </div>
 
@@ -142,7 +142,7 @@ export function DocumentUploadModal({
                 type="date"
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
-                className="h-9 w-full rounded-md border border-input/80 bg-background px-2.5 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="h-8 w-full rounded-md border border-input/80 bg-background px-2.5 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
               />
             </div>
 
@@ -154,7 +154,7 @@ export function DocumentUploadModal({
                 type="date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
-                className="h-9 w-full rounded-md border border-input/80 bg-background px-2.5 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="h-8 w-full rounded-md border border-input/80 bg-background px-2.5 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
               />
             </div>
 
@@ -166,7 +166,7 @@ export function DocumentUploadModal({
                 value={String(alertDays)}
                 onChange={(v) => setAlertDays(Number(v))}
                 options={ALERT_DAY_OPTIONS}
-                triggerClassName="h-9 text-xs"
+                triggerClassName="h-8 text-xs"
               />
             </div>
           </div>

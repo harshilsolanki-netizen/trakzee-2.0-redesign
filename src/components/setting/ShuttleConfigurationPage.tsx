@@ -3,15 +3,129 @@ import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  ArrowUpDown,
   RotateCcw,
   Check,
   Search,
+  Plus,
+  Download,
+  Copy,
+  Trash2,
+  Edit2,
+  Star,
+  Settings,
+  Sliders,
+  FileSpreadsheet,
+  FileText,
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  Calendar,
+  Building2,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { SelectDropdown, type DropdownOption } from "@/components/ui/select-dropdown";
 import { cn } from "@/lib/utils";
+import {
+  ColumnConfigModal,
+  type ColumnConfigItem,
+  type ReportColumnSettings,
+} from "@/components/report/ColumnConfigModal";
+
+const PAGE_SIZES = [20, 50, 100, 200];
+
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  children,
+  className,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={label}
+            onClick={onClick}
+            disabled={disabled}
+            className={cn(
+              "toolbar-icon-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-800 disabled:cursor-not-allowed group border-0 bg-transparent",
+              className
+            )}
+          >
+            {children}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+export type ShuttleConfigItem = {
+  id: string;
+  company: string;
+  configurationName: string;
+  status: "Active" | "Inactive";
+  effectiveState: string;
+  validFrom: string;
+  validTill: string;
+  copiedFrom: string;
+  createdBy: string;
+  createdDate: string;
+  modifiedBy: string;
+  modifiedDate: string;
+};
+
+export const INITIAL_SHUTTLE_CONFIGS: ShuttleConfigItem[] = [
+  { id: "sc-1", company: "Bighit", configurationName: "config", status: "Active", effectiveState: "Current", validFrom: "24-11-2026", validTill: "--", copiedFrom: "--", createdBy: "Shifa Ajmeri", createdDate: "24-11-2026 06:01:15 PM", modifiedBy: "Shifa Ajmeri", modifiedDate: "25-11-2026 10:50:57 AM" },
+  { id: "sc-2", company: "CommuteX", configurationName: "CMX Shuttle Configuration", status: "Active", effectiveState: "Current", validFrom: "27-11-2026", validTill: "--", copiedFrom: "--", createdBy: "Priya Test", createdDate: "26-11-2026 02:59:58 PM", modifiedBy: "--", modifiedDate: "--" },
+  { id: "sc-3", company: "ETSCompany", configurationName: "ETS company", status: "Active", effectiveState: "Current", validFrom: "24-11-2026", validTill: "--", copiedFrom: "--", createdBy: "Super Admin", createdDate: "24-11-2026 01:47:32 PM", modifiedBy: "--", modifiedDate: "--" },
+  { id: "sc-4", company: "Larsen and turbo", configurationName: "config1", status: "Active", effectiveState: "Current", validFrom: "28-11-2026", validTill: "--", copiedFrom: "--", createdBy: "Abhishek Nair", createdDate: "27-11-2026 03:07:24 PM", modifiedBy: "--", modifiedDate: "--" },
+  { id: "sc-5", company: "Uffizio Group", configurationName: "Uffizio Configration", status: "Active", effectiveState: "Current", validFrom: "25-11-2026", validTill: "--", copiedFrom: "--", createdBy: "Demo Admin", createdDate: "25-11-2026 11:52:55 AM", modifiedBy: "--", modifiedDate: "--" },
+];
+
+export const DEFAULT_SHUTTLE_CONFIG_COLUMNS: ColumnConfigItem[] = [
+  { id: "company", label: "COMPANY", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
+  { id: "configurationName", label: "CONFIGURATION NAME", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+  { id: "status", label: "STATUS", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+  { id: "effectiveState", label: "EFFECTIVE STATE", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+  { id: "validFrom", label: "VALID FROM", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+  { id: "validTill", label: "VALID TILL", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 5 },
+  { id: "copiedFrom", label: "COPIED FROM", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 6 },
+  { id: "createdBy", label: "CREATED BY", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 7 },
+  { id: "createdDate", label: "CREATED DATE", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 8 },
+  { id: "modifiedBy", label: "MODIFIED BY", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 9 },
+  { id: "modifiedDate", label: "MODIFIED DATE", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 10 },
+];
 
 // ─── Top Level Tab Types ────────────────────────────────────────────────────────
 export type ConfigTopTab =
@@ -69,12 +183,12 @@ function FormFieldRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-      <label className="w-56 sm:w-72 text-left text-xs font-semibold text-foreground shrink-0 select-none">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 min-h-[32px]">
+      <label className="w-44 sm:w-48 text-left text-xs font-semibold text-foreground shrink-0 select-none">
         {label}
         {required && <span className="text-red-500 font-bold ml-0.5">*</span>} :
       </label>
-      <div className="w-80 sm:w-96 max-w-md">{children}</div>
+      <div className="w-full max-w-[320px] sm:max-w-[340px]">{children}</div>
     </div>
   );
 }
@@ -90,7 +204,7 @@ function YesNoRadio({
   onChange: (val: boolean) => void;
 }) {
   return (
-    <div className="flex items-center gap-6 h-9 select-none">
+    <div className="flex items-center gap-6 h-8 select-none">
       <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-foreground">
         <input
           type="radio"
@@ -119,7 +233,27 @@ function YesNoRadio({
 export function ShuttleConfigurationPage() {
   const navigate = useNavigate();
 
-  // Top Tabs
+  // Drawer Open State (Opening as Side Drawer)
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Table Listing States (Image 4)
+  const [configs, setConfigs] = useState<ShuttleConfigItem[]>(INITIAL_SHUTTLE_CONFIGS);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchField, setSearchField] = useState("all");
+  const [pageSize, setPageSize] = useState(20);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSizeOpen, setPageSizeOpen] = useState(false);
+  const [sortField, setSortField] = useState<keyof ShuttleConfigItem>("company");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [columnModalOpen, setColumnModalOpen] = useState(false);
+  const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
+    columns: DEFAULT_SHUTTLE_CONFIG_COLUMNS,
+    frozenColumnsCount: 1,
+  });
+  const [editingConfigId, setEditingConfigId] = useState<string | null>(null);
+
+  // Top Tabs (Detail View)
   const [topTab, setTopTab] = useState<ConfigTopTab>("general");
 
   // Sub Category Selections
@@ -297,33 +431,550 @@ export function ShuttleConfigurationPage() {
     toast.info("Configuration reset to defaults");
   };
 
-  const handleSave = () => {
-    toast.success("Shuttle Configuration saved successfully");
+  const activeColumns = useMemo(
+    () => columnSettings.columns.filter((c) => c.showable && !c.isGroupHeader),
+    [columnSettings]
+  );
+
+  const handleOpenAddConfig = () => {
+    setEditingConfigId(null);
+    setCompany("CommuteX");
+    setConfigName("");
+    setCopyFrom("Select");
+    setStatus("Active");
+    setValidFrom("");
+    setValidTill("");
+    setDrawerOpen(true);
   };
+
+  const handleOpenEditConfig = (cfg: ShuttleConfigItem) => {
+    setEditingConfigId(cfg.id);
+    setCompany(cfg.company);
+    setConfigName(cfg.configurationName);
+    setStatus(cfg.status);
+    setValidFrom(cfg.validFrom === "--" ? "" : cfg.validFrom);
+    setDrawerOpen(true);
+  };
+
+  const handleDeleteConfig = (id: string) => {
+    setConfigs((prev) => prev.filter((c) => c.id !== id));
+    toast.success("Shuttle Configuration deleted successfully");
+  };
+
+  const handleCopyConfig = (cfg: ShuttleConfigItem) => {
+    const newCfg: ShuttleConfigItem = {
+      ...cfg,
+      id: `sc-${Date.now()}`,
+      configurationName: `${cfg.configurationName} (Copy)`,
+      createdDate: new Date().toLocaleString(),
+    };
+    setConfigs((prev) => [newCfg, ...prev]);
+    toast.success(`Copied ${cfg.configurationName}`);
+  };
+
+  const handleSave = () => {
+    if (!configName.trim()) {
+      toast.error("Please enter Configuration Name");
+      return;
+    }
+    if (editingConfigId) {
+      setConfigs((prev) =>
+        prev.map((c) =>
+          c.id === editingConfigId
+            ? {
+                ...c,
+                company,
+                configurationName: configName,
+                status: status as "Active" | "Inactive",
+                validFrom: validFrom || new Date().toLocaleDateString(),
+                validTill: validTill || "--",
+                modifiedBy: "Admin",
+                modifiedDate: new Date().toLocaleString(),
+              }
+            : c
+        )
+      );
+      toast.success("Shuttle Configuration updated successfully");
+    } else {
+      const newCfg: ShuttleConfigItem = {
+        id: `sc-${Date.now()}`,
+        company,
+        configurationName: configName,
+        status: status as "Active" | "Inactive",
+        effectiveState: "Current",
+        validFrom: validFrom || new Date().toLocaleDateString(),
+        validTill: validTill || "--",
+        copiedFrom: copyFrom !== "Select" ? copyFrom : "--",
+        createdBy: "Admin",
+        createdDate: new Date().toLocaleString(),
+        modifiedBy: "--",
+        modifiedDate: "--",
+      };
+      setConfigs((prev) => [newCfg, ...prev]);
+      toast.success("Shuttle Configuration saved successfully");
+    }
+    setDrawerOpen(false);
+  };
+
+  const handleSort = (fieldId: string) => {
+    const f = fieldId as keyof ShuttleConfigItem;
+    if (sortField === f) {
+      setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(f);
+      setSortDirection("asc");
+    }
+  };
+
+  const filteredConfigs = useMemo(() => {
+    return configs.filter((c) => {
+      const q = searchQuery.toLowerCase().trim();
+      if (!q) return true;
+      if (searchField === "company") return c.company.toLowerCase().includes(q);
+      if (searchField === "configurationName") return c.configurationName.toLowerCase().includes(q);
+      return (
+        c.company.toLowerCase().includes(q) ||
+        c.configurationName.toLowerCase().includes(q) ||
+        c.status.toLowerCase().includes(q) ||
+        c.createdBy.toLowerCase().includes(q)
+      );
+    });
+  }, [configs, searchQuery, searchField]);
+
+  const sortedConfigs = useMemo(() => {
+    return [...filteredConfigs].sort((a, b) => {
+      const valA = a[sortField] ?? "";
+      const valB = b[sortField] ?? "";
+      if (valA < valB) return sortDirection === "asc" ? -1 : 1;
+      if (valA > valB) return sortDirection === "asc" ? 1 : -1;
+      return 0;
+    });
+  }, [filteredConfigs, sortField, sortDirection]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedConfigs.length / pageSize));
+  const pageRows = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return sortedConfigs.slice(start, start + pageSize);
+  }, [sortedConfigs, currentPage, pageSize]);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F0F0F0] dark:bg-slate-950 p-[10px]">
-      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900 rounded-xl border border-[#DFE3EB]/80 dark:border-slate-800 shadow-2xs select-none">
-        {/* ─── 1. STANDARD SCREEN TITLE BAR (Matching ObjectSettingPage & TireSettingPage) ─── */}
-      <div className="relative z-20 flex items-center justify-between px-5 pt-4 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/setting" })}
-            className="p-1 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-            title="Back to Settings"
-          >
-            <ChevronLeft className="h-5 w-5 stroke-[2.5]" />
-          </button>
-          <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
-            Shuttle Configuration Detail
-          </h1>
-        </div>
-      </div>
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900 rounded-xl border border-[#DFE3EB]/80 dark:border-slate-800 shadow-2xs">
+          {/* Header Bar */}
+          <div className="relative z-20 flex min-h-[52px] items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 py-2 select-none shrink-0 border-b border-[#DFE3EB] dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsFavorite(!isFavorite)}
+                className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+              >
+                <Star className={cn("h-5 w-5 transition-colors", isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]")} />
+              </button>
+              <h1 className="text-[20px] font-semibold text-slate-900 dark:text-white tracking-tight">
+                Shuttle Configuration
+              </h1>
+            </div>
 
-      {/* ─── 2. STANDARD IN-SCREEN PRIMARY LINE TABS BAR ─── */}
-      <div className="flex items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-5 shrink-0 select-none text-xs h-10">
-        <div className="flex items-center gap-8 h-full">
+            <div className="flex items-center gap-2 select-none">
+              {/* Search Bar with Field Selector */}
+              <div className="flex items-center rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs h-8">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="flex h-full items-center gap-1.5 border-r border-[#DFE3EB] dark:border-slate-800 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    >
+                      <span>{searchField === "all" ? "All fields" : searchField}</span>
+                      <ChevronDown className="h-3 w-3 opacity-60" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-40 select-none">
+                    <DropdownMenuItem onClick={() => setSearchField("all")}>All fields</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setSearchField("company")}>Company</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setSearchField("configurationName")}>Configuration Name</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <div className="relative flex items-center h-full">
+                  <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search in all fields..."
+                    className="h-full w-48 sm:w-56 bg-transparent pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setCurrentPage(1);
+                      }}
+                      className="absolute right-2 p-0.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* + Shuttle Configuration Button */}
+              <button
+                type="button"
+                onClick={handleOpenAddConfig}
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-3.5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98 select-none"
+              >
+                <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                <span>Shuttle Configuration</span>
+              </button>
+
+              {/* Column Settings Button */}
+              <IconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
+                <Settings className="h-[18px] w-[18px] text-slate-800 dark:text-slate-200 stroke-[2.2]" />
+              </IconButton>
+
+              {/* Three Dots Overlay Menu (Image 4: Upload Excel & Office Import) */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="toolbar-icon-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-800 dark:text-slate-200 hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-95"
+                    title="More Options"
+                  >
+                    <MoreVertical className="h-[18px] w-[18px] text-slate-800 dark:text-slate-200 stroke-[2.2]" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44 select-none">
+                  <DropdownMenuItem
+                    onClick={() => toast.success("Upload Excel initiated")}
+                    className="flex items-center gap-2 cursor-pointer text-xs py-2 font-medium"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+                    <span>Upload Excel</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => toast.success("Office import initiated")}
+                    className="flex items-center gap-2 cursor-pointer text-xs py-2 font-medium"
+                  >
+                    <Building2 className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+                    <span>Office import</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          {/* Table Viewport */}
+          <div className="relative flex-1 min-h-0 overflow-auto custom-scrollbar select-none">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="sticky top-0 z-20 border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+                <tr className="h-10">
+                  <th className="w-12 px-3 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0 bg-white dark:bg-slate-900">
+                    #
+                  </th>
+                  {activeColumns.map((col) => {
+                    const isSorted = sortField === col.id;
+                    return (
+                      <th
+                        key={col.id}
+                        onClick={() => handleSort(col.id)}
+                        className="px-3.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap bg-white dark:bg-slate-900 cursor-pointer hover:text-slate-900 dark:hover:text-white transition-colors"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span>{col.label}</span>
+                          <span className="opacity-60">
+                            {isSorted ? (
+                              sortDirection === "asc" ? (
+                                <ChevronUp className="h-3.5 w-3.5 text-[#0089FF]" />
+                              ) : (
+                                <ChevronDown className="h-3.5 w-3.5 text-[#0089FF]" />
+                              )
+                            ) : (
+                              <ArrowUpDown className="h-3 w-3" />
+                            )}
+                          </span>
+                        </div>
+                      </th>
+                    );
+                  })}
+                  <th className="sticky right-0 z-30 w-24 px-3 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider bg-white dark:bg-slate-900 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]">
+                    ACTIONS
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-slate-900 font-medium">
+                {pageRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={activeColumns.length + 2} className="h-44 text-center text-xs text-muted-foreground">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <Sliders className="h-8 w-8 text-slate-300 dark:text-slate-600" />
+                        <span>No shuttle configurations found matching your search</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  pageRows.map((cfg, index) => {
+                    const globalIdx = (currentPage - 1) * pageSize + index + 1;
+                    return (
+                      <tr
+                        key={cfg.id}
+                        onDoubleClick={() => handleOpenEditConfig(cfg)}
+                        className="h-10 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors group cursor-pointer"
+                      >
+                        <td className="w-12 px-3 text-center text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                          {globalIdx}
+                        </td>
+                        {activeColumns.map((col) => {
+                          if (col.id === "company") {
+                            return (
+                              <td key={col.id} className="px-3.5 py-2 text-xs whitespace-nowrap text-[#0089FF] hover:underline font-semibold">
+                                {cfg.company}
+                              </td>
+                            );
+                          }
+                          if (col.id === "configurationName") {
+                            return (
+                              <td key={col.id} className="px-3.5 py-2 text-xs whitespace-nowrap text-slate-900 dark:text-slate-100 font-semibold">
+                                {cfg.configurationName}
+                              </td>
+                            );
+                          }
+                          if (col.id === "status") {
+                            return (
+                              <td key={col.id} className="px-3.5 py-2 text-xs whitespace-nowrap">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                  {cfg.status}
+                                </span>
+                              </td>
+                            );
+                          }
+                          const val = cfg[col.id as keyof ShuttleConfigItem] || "--";
+                          return (
+                            <td key={col.id} className="px-3.5 py-2 text-xs whitespace-nowrap text-slate-700 dark:text-slate-300">
+                              {val}
+                            </td>
+                          );
+                        })}
+                        <td className="sticky right-0 z-10 px-3 py-2 text-center bg-white dark:bg-slate-900 group-hover:bg-slate-50/80 dark:group-hover:bg-slate-800/50 transition-colors shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)] shrink-0">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              title="Edit"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenEditConfig(cfg);
+                              }}
+                              className="p-1 rounded text-slate-400 hover:text-[#0089FF] hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors cursor-pointer"
+                            >
+                              <Edit2 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Copy"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCopyConfig(cfg);
+                              }}
+                              className="p-1 rounded text-slate-400 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteConfig(cfg.id);
+                              }}
+                              className="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Divider */}
+          <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+
+          {/* Pagination Footer */}
+          <footer className="flex h-11 items-center justify-between px-5 bg-white dark:bg-slate-900 shrink-0 select-none">
+            <div className="flex items-center min-w-[140px]">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
+                {filteredConfigs.length === 0
+                  ? "0 records"
+                  : `${(currentPage - 1) * pageSize + 1}-${Math.min(currentPage * pageSize, filteredConfigs.length)} of ${filteredConfigs.length} records`}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer px-1.5 py-1 rounded"
+              >
+                <ChevronLeft className="h-3.5 w-3.5 stroke-[2.2]" />
+                <span>Prev</span>
+              </button>
+
+              <div className="flex items-center gap-0.5 sm:gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setCurrentPage(p)}
+                    className={cn(
+                      "h-6 min-w-[24px] px-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center",
+                      p === currentPage
+                        ? "border border-slate-400 dark:border-slate-500 bg-transparent text-slate-900 dark:text-white font-bold"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+                    )}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer px-1.5 py-1 rounded"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-3.5 w-3.5 stroke-[2.2]" />
+              </button>
+
+              <div className="ml-1 sm:ml-2">
+                <Popover open={pageSizeOpen} onOpenChange={setPageSizeOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white cursor-pointer px-1.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <span>{pageSize} per page</span>
+                      <ChevronDown className={cn("h-3 w-3 opacity-60 transition-transform", pageSizeOpen && "rotate-180")} />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="center" sideOffset={6} className="w-32 p-1 rounded-lg border border-border/80 bg-popover/95 backdrop-blur-md shadow-lg select-none z-50">
+                    {PAGE_SIZES.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          setPageSize(s);
+                          setCurrentPage(1);
+                          setPageSizeOpen(false);
+                        }}
+                        className={cn(
+                          "flex w-full items-center justify-between px-2.5 py-1.5 text-xs rounded-sm cursor-pointer transition-colors text-left",
+                          pageSize === s ? "bg-muted font-semibold text-foreground" : "text-foreground hover:bg-muted/80 font-medium"
+                        )}
+                      >
+                        <span>{s} per page</span>
+                        {pageSize === s && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                      </button>
+                    ))}
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => toast.success("Refreshed")}
+                title="Refresh"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
+              </button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-2xs"
+                  >
+                    <Download className="h-3.5 w-3.5 text-slate-500" />
+                    <span>Download</span>
+                    <ChevronDown className="h-3 w-3 opacity-60" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40 select-none">
+                  <DropdownMenuItem onClick={() => toast.success("Downloaded CSV")}>
+                    <FileText className="mr-2 h-3.5 w-3.5 text-emerald-500" />
+                    <span>Download CSV</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => toast.success("Downloaded Excel")}>
+                    <FileSpreadsheet className="mr-2 h-3.5 w-3.5 text-blue-500" />
+                    <span>Download Excel</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </footer>
+        </div>
+
+        {/* Column Config Modal */}
+        <ColumnConfigModal
+          open={columnModalOpen}
+          onClose={() => setColumnModalOpen(false)}
+          settings={columnSettings}
+          onSave={(newSettings) => {
+            setColumnSettings(newSettings);
+            setColumnModalOpen(false);
+            toast.success("Column settings updated");
+          }}
+          defaultColumns={DEFAULT_SHUTTLE_CONFIG_COLUMNS}
+          title="Shuttle Configuration Columns Settings"
+        />
+        {/* Flexible Side Drawer for Shuttle Configuration Detail */}
+        <div
+          className={cn(
+            "fixed inset-0 top-[45px] z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300",
+            drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          )}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <aside
+          className={cn(
+            "fixed right-0 top-[45px] bottom-0 z-50 flex flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-all duration-300 ease-out select-none",
+            topTab === "general"
+              ? "w-full max-w-[620px] sm:max-w-[640px]"
+              : "w-full max-w-[940px] sm:max-w-[980px]",
+            drawerOpen ? "translate-x-0" : "pointer-events-none translate-x-full"
+          )}
+        >
+          {/* Header Bar */}
+          <header className="flex h-13 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 shrink-0">
+            <h2 className="text-[18px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              {editingConfigId ? "Edit Shuttle Configuration" : "Add Shuttle Configuration"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </header>
+
+          {/* ─── 2. STANDARD IN-SCREEN PRIMARY LINE TABS BAR ─── */}
+          <div className="flex items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-6 shrink-0 select-none text-xs h-10">
+            <div className="flex items-center gap-8 h-full">
           {TOP_TABS.map((tab) => {
             const isActive = topTab === tab.id;
             return (
@@ -480,8 +1131,8 @@ export function ShuttleConfigurationPage() {
                   type="text"
                   value={configName}
                   onChange={(e) => setConfigName(e.target.value)}
-                  placeholder=""
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
+                  placeholder="Enter Configuration Name"
+                  className="h-8 w-full rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
                 />
               </FormFieldRow>
 
@@ -511,7 +1162,7 @@ export function ShuttleConfigurationPage() {
                   type="date"
                   value={validFrom}
                   onChange={(e) => setValidFrom(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
+                  className="h-8 w-full rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
                 />
               </FormFieldRow>
 
@@ -521,7 +1172,7 @@ export function ShuttleConfigurationPage() {
                   type="date"
                   value={validTill}
                   onChange={(e) => setValidTill(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
+                  className="h-8 w-full rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
                 />
               </FormFieldRow>
             </div>
@@ -543,7 +1194,7 @@ export function ShuttleConfigurationPage() {
                   type="text"
                   value={geofenceRadius}
                   onChange={(e) => setGeofenceRadius(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                 />
               </FormFieldRow>
 
@@ -552,7 +1203,7 @@ export function ShuttleConfigurationPage() {
                   type="text"
                   value={bufferTimeRange}
                   onChange={(e) => setBufferTimeRange(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                 />
               </FormFieldRow>
 
@@ -561,7 +1212,7 @@ export function ShuttleConfigurationPage() {
                   type="text"
                   value={approxDistance}
                   onChange={(e) => setApproxDistance(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                 />
               </FormFieldRow>
             </div>
@@ -593,7 +1244,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={tripEndCutoff}
                       onChange={(e) => setTripEndCutoff(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -618,7 +1269,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={allowedTripDays}
                       onChange={(e) => setAllowedTripDays(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -627,7 +1278,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={transferEmployeesTimeLimit}
                       onChange={(e) => setTransferEmployeesTimeLimit(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
                 </>
@@ -668,7 +1319,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={autoStartBuffer}
                       onChange={(e) => setAutoStartBuffer(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -693,7 +1344,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={autoEndBuffer}
                       onChange={(e) => setAutoEndBuffer(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
                 </>
@@ -742,7 +1393,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={maxActiveBookings}
                       onChange={(e) => setMaxActiveBookings(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -751,7 +1402,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={adminCancelCutoff}
                       onChange={(e) => setAdminCancelCutoff(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -783,7 +1434,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={radiusVisibility}
                       onChange={(e) => setRadiusVisibility(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -792,7 +1443,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={officeGeofence}
                       onChange={(e) => setOfficeGeofence(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -925,7 +1576,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={advanceWindowDays}
                       onChange={(e) => setAdvanceWindowDays(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -934,7 +1585,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={cancellationCutoffMins}
                       onChange={(e) => setCancellationCutoffMins(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -943,7 +1594,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={noShowPenaltyDays}
                       onChange={(e) => setNoShowPenaltyDays(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -1000,7 +1651,7 @@ export function ShuttleConfigurationPage() {
                       type="time"
                       value={morningCutoff}
                       onChange={(e) => setMorningCutoff(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -1009,7 +1660,7 @@ export function ShuttleConfigurationPage() {
                       type="time"
                       value={eveningCutoff}
                       onChange={(e) => setEveningCutoff(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -1026,7 +1677,7 @@ export function ShuttleConfigurationPage() {
                       type="text"
                       value={emergencyLeadTime}
                       onChange={(e) => setEmergencyLeadTime(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
+                      className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground font-mono shadow-2xs focus:border-[#0089FF] focus:outline-none"
                     />
                   </FormFieldRow>
 
@@ -1047,17 +1698,8 @@ export function ShuttleConfigurationPage() {
       {/* ─── 4. HORIZONTAL DIVIDER (Matching VehicleDetailFormView) ─── */}
       <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
-      {/* ─── 5. STANDARD BOTTOM FOOTER BAR (Matching VehicleDetailFormView & TireSettingPage) ─── */}
-      <footer className="flex h-12 items-center justify-start gap-2.5 px-5 bg-white dark:bg-slate-900 shrink-0 select-none">
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#DFE3EB] dark:border-slate-700 bg-background px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-[#0089FF]/40 transition-all cursor-pointer shadow-2xs active:scale-98"
-        >
-          <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-          <span>Reset</span>
-        </button>
-
+      {/* ─── 5. BOTTOM FOOTER BAR ─── */}
+      <footer className="flex h-12 items-center justify-start gap-2.5 px-6 border-t border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 select-none">
         <button
           type="button"
           onClick={handleSave}
@@ -1066,8 +1708,23 @@ export function ShuttleConfigurationPage() {
           <Check className="h-3.5 w-3.5 stroke-[2.5]" />
           <span>Save</span>
         </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition-all cursor-pointer active:scale-98"
+        >
+          <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+          <span>Reset</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(false)}
+          className="inline-flex h-8 items-center justify-center rounded-md border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition-all ml-auto cursor-pointer active:scale-98"
+        >
+          Cancel
+        </button>
       </footer>
-      </div>
-    </div>
+    </aside>
+  </div>
   );
 }

@@ -16,6 +16,7 @@ import {
   ChevronUp,
   Clock,
   Compass,
+  CornerDownLeft,
   Edit3,
   Eye,
   FileSpreadsheet,
@@ -1771,6 +1772,21 @@ export function FleetExplorerPanel({
     setCollapsedGroups(next);
   };
 
+  const handleSearchSubmit = () => {
+    const q = query.trim();
+    if (!q) return;
+    if (activeTab === "object" || activeTab === "health") {
+      if (filteredVehicles && filteredVehicles.length > 0) {
+        onSelectVehicle(filteredVehicles[0].id);
+        toast.info(`Found ${filteredVehicles.length} result${filteredVehicles.length > 1 ? "s" : ""} for "${q}"`);
+      } else {
+        toast.info(`No matching results for "${q}"`);
+      }
+    } else {
+      toast.info(`Filtered by "${q}"`);
+    }
+  };
+
   return (
     <div
       style={style}
@@ -2820,6 +2836,15 @@ export function FleetExplorerPanel({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSearchSubmit();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                setQuery("");
+              }
+            }}
             placeholder={
               activeTab === "geofence"
                 ? "Search by Geofence Name, Zone, Group, etc."
@@ -2838,10 +2863,11 @@ export function FleetExplorerPanel({
           {query ? (
             <button
               type="button"
-              onClick={() => setQuery("")}
-              className="absolute right-1.5 p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              onClick={handleSearchSubmit}
+              title="Search (Enter)"
+              className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-[#0089FF] dark:hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <CornerDownLeft className="h-3.5 w-3.5 stroke-[2.2]" />
             </button>
           ) : (
             <Search className="absolute right-2.5 h-3.5 w-3.5 text-slate-400 pointer-events-none" />

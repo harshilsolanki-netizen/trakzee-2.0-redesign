@@ -683,9 +683,9 @@ export function CloudDownloadPage() {
         <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
         {/* 3. Table Scroll Area */}
-        <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5 bg-white dark:bg-slate-900">
+        <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
           <table className="w-full min-w-[1050px] text-xs border-collapse">
-            <thead className="sticky top-0 z-20 shadow-xs">
+            <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
               <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none">
                 <th
                   scope="col"

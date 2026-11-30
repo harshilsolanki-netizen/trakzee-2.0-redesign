@@ -924,7 +924,7 @@ export function ReportPage() {
         />
       ) : isStoppageReport ? null : (
         /* Title Row for Single View */
-        <div className="flex items-center justify-between px-5 pt-5 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
+        <div className="flex items-center justify-between px-5 pt-[15px] pb-1.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
             {level > 0 ? (
               <button
@@ -950,7 +950,7 @@ export function ReportPage() {
                 />
               </button>
             )}
-            <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-[20px] font-semibold text-slate-900 dark:text-white tracking-tight leading-tight">
               {level === 0 ? (activeTab?.title || reportMeta?.name || "Vehicle") : LEVEL_TITLE[level]}
             </h1>
           </div>
@@ -1079,7 +1079,7 @@ export function ReportPage() {
       ) : (
         <>
           {/* Single Screen Toolbar Row */}
-          <div className="relative z-20 flex min-h-[48px] items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 pt-1 pb-3.5 shrink-0 select-none">
+          <div className="relative z-20 flex min-h-[40px] items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 pt-0.5 pb-2.5 shrink-0 select-none">
             {/* Left: Quick Filters */}
             <div className="flex items-center min-w-0 flex-1 overflow-x-auto scrollbar-none gap-2.5">
               <ReportQuickFilterBar
@@ -1190,10 +1190,10 @@ export function ReportPage() {
       )}
 
       {/* Table Scroll Area */}
-      <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5 bg-white dark:bg-slate-900">
+      <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
         {level === 0 ? (
             <table className="w-full min-w-[1000px] text-xs border-collapse">
-              <thead className="sticky top-0 z-20 shadow-xs">
+              <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
                 {/* Column Titles Header Row (Row 1: Standalone headers with rowSpan=2 + Group categories with colSpan) */}
                 <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none">
                   <th
@@ -1893,7 +1893,7 @@ function SimpleTable({
               key={h}
               scope="col"
               className={cn(
-                " px-2.5 py-2 font-bold text-slate-900 dark:text-slate-100 ",
+                "px-2.5 py-2 font-bold text-slate-900 dark:text-slate-100",
                 i === 0 && "rounded-tl-xl",
                 numeric.includes(i) ? "text-right" : "text-left",
               )}

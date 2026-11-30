@@ -178,11 +178,13 @@ export function TrackingTreeView({
     const q = query.trim().toLowerCase();
     const matchesQuery =
       q === "" ||
-      v.name.toLowerCase().includes(q) ||
-      v.plate.toLowerCase().includes(q) ||
-      v.imei.toLowerCase().includes(q) ||
+      (v.name && v.name.toLowerCase().includes(q)) ||
+      (v.plateNumber && v.plateNumber.toLowerCase().includes(q)) ||
+      ((v as any).plate && (v as any).plate.toLowerCase().includes(q)) ||
+      (v.imei && v.imei.toLowerCase().includes(q)) ||
       (v.branch && v.branch.toLowerCase().includes(q)) ||
-      (v.driverName && v.driverName.toLowerCase().includes(q));
+      (v.driver && v.driver.toLowerCase().includes(q)) ||
+      ((v as any).driverName && (v as any).driverName.toLowerCase().includes(q));
     return matchesStatus && matchesQuery;
   });
 

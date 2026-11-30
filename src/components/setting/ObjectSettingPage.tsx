@@ -1426,49 +1426,49 @@ function renderObjectCell(colId: string, row: VehicleItem) {
   switch (colId) {
     case "company":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground font-semibold">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground font-semibold">
           {row.company}
         </td>
       );
     case "branch":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.branch}
         </td>
       );
     case "name":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
           {row.name}
         </td>
       );
     case "group":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.objectGroup}
         </td>
       );
     case "imei":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.imei}
         </td>
       );
     case "sim":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.simPrimary}
         </td>
       );
     case "deviceType":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground text-xs">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground text-xs">
           {row.deviceType}
         </td>
       );
     case "distanceCounter":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap text-foreground">
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
             {row.distanceCounter}
           </span>
@@ -1476,7 +1476,7 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "speedDetection":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap text-foreground">
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">
             {row.speedDetection}
           </span>
@@ -1484,25 +1484,25 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "timezone":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.timezone}
         </td>
       );
     case "createdDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.createdDate}
         </td>
       );
     case "installationDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.installationDate}
         </td>
       );
     case "sensor":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap">
           <span className="inline-flex items-center justify-center h-5 w-5 rounded-full text-[10px] font-bold bg-[#0089FF]/10 text-[#0089FF]">
             {row.sensorCount}
           </span>
@@ -1510,13 +1510,13 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "expiryDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.expiryDate}
         </td>
       );
     case "specification":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap">
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
             {row.specification}
           </span>
@@ -1524,7 +1524,7 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "primaryVehicle":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap">
           <span className={cn(
             "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold",
             row.isPrimary ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
@@ -1535,7 +1535,7 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "documents":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap">
           <span className="inline-flex items-center justify-center h-5 px-1.5 rounded text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
             {row.documentsCount} Docs
           </span>
@@ -1543,7 +1543,7 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "qrCode":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 text-center whitespace-nowrap">
+        <td key={colId} className="py-2.5 px-3.5 text-center whitespace-nowrap">
           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
             QR Active
           </span>
@@ -1551,19 +1551,19 @@ function renderObjectCell(colId: string, row: VehicleItem) {
       );
     case "gpsTrackerId":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.trackerId}
         </td>
       );
     case "gpsTrackerSerial":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.serialNo}
         </td>
       );
     default:
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {(row as any)[colId] ?? "--"}
         </td>
       );
@@ -1620,9 +1620,9 @@ export function ObjectSettingPage({
 
   const [activeFilters, setActiveFilters] = useState<VehicleFilterState>(DEFAULT_VEHICLE_FILTERS);
 
-  // View Mode: "list" for Fleet Table, "form" for In-Screen Add/Edit Vehicle
-  const [viewMode, setViewMode] = useState<"list" | "form">(
-    initialAction === "add" || initialTab === "add_vehicle" || initialTab === "add" ? "form" : "list"
+  // Right-Side Drawer State for +Object / Edit Vehicle
+  const [vehicleDrawerOpen, setVehicleDrawerOpen] = useState(
+    initialAction === "add" || initialTab === "add_vehicle" || initialTab === "add"
   );
   const [editingVehicle, setEditingVehicle] = useState<VehicleItem | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -1654,12 +1654,17 @@ export function ObjectSettingPage({
 
   const openCreateForm = () => {
     setEditingVehicle(null);
-    setViewMode("form");
+    setVehicleDrawerOpen(true);
   };
 
   const openEditForm = (item: VehicleItem) => {
     setEditingVehicle(item);
-    setViewMode("form");
+    setVehicleDrawerOpen(true);
+  };
+
+  const closeVehicleDrawer = () => {
+    setVehicleDrawerOpen(false);
+    setEditingVehicle(null);
   };
 
   const openCopyModal = (item?: VehicleItem) => {
@@ -1682,7 +1687,7 @@ export function ObjectSettingPage({
       setVehicles((prev) => [saved, ...prev]);
       toast.success(`Vehicle "${saved.name}" added successfully`);
     }
-    setViewMode("list");
+    closeVehicleDrawer();
   };
 
   const handleCopySuccess = (newVehicles: VehicleItem[]) => {
@@ -1832,37 +1837,23 @@ export function ObjectSettingPage({
               </svg>
             </div>
 
-            {/* Star Favorite Icon in List Mode / Back Button in Form Mode */}
-            {viewMode === "form" ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewMode("list");
-                }}
-                className="p-0.5 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Vehicle List"
-              >
-                <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsFavorite(!isFavorite);
-                }}
-                className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-3.5 w-3.5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : ""
-                  )}
-                />
-              </button>
-            )}
+            {/* Star Favorite Icon */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFavorite(!isFavorite);
+              }}
+              className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-3.5 w-3.5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : ""
+                )}
+              />
+            </button>
 
             {/* Tab Title */}
             <span className="truncate max-w-[180px] whitespace-nowrap text-xs">
@@ -1877,41 +1868,28 @@ export function ObjectSettingPage({
         /* SINGLE SCREEN TITLE */
         <div className="relative z-20 flex items-center justify-between px-5 pt-5 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
-            {viewMode === "form" ? (
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className="p-1 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Vehicle List"
-              >
-                <ChevronLeft className="h-5 w-5 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsFavorite(!isFavorite)}
-                className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-5 w-5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
-                  )}
-                />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setIsFavorite(!isFavorite)}
+              className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-5 w-5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
+                )}
+              />
+            </button>
             <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
-              {viewMode === "form" ? (editingVehicle ? `Edit: ${editingVehicle.name}` : "Add Vehicle") : "Vehicle"}
+              Vehicle
             </h1>
           </div>
         </div>
       )}
 
-      {viewMode === "list" ? (
-        <>
-          {/* 2. Top Single-Row Filter & Utilities Toolbar (Visible only in List Mode) */}
-          <div className="relative z-20 flex min-h-[42px] items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 pb-3.5 shrink-0 select-none">
+      {/* 2. Top Single-Row Filter & Utilities Toolbar */}
+      <div className="relative z-20 flex min-h-[42px] items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 pb-3.5 shrink-0 select-none">
         {/* Left Toolbar: Filter Pills */}
         <div className="flex items-center min-w-0 overflow-x-auto scrollbar-none gap-3 text-xs select-none">
           {/* Company Filter Pill */}
@@ -2151,9 +2129,9 @@ export function ObjectSettingPage({
       {/* 3. Table & Inline Filter Area */}
       <div className="relative min-h-0 flex-1 flex overflow-hidden bg-white dark:bg-slate-900">
         {/* Table Scroll Area */}
-        <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5">
+        <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
           <table className="w-full text-left text-xs border-collapse">
-                <thead className="sticky top-0 z-10 shadow-xs">
+                <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
                     <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none whitespace-nowrap h-[38px]">
                       <th className="py-2.5 px-3 text-center w-10 bg-white dark:bg-slate-900">
                         #
@@ -2368,18 +2346,15 @@ export function ObjectSettingPage({
               </button>
             </div>
           </footer>
-    </>
-    ) : (
-      /* In-Screen Form View (Direct full-bleed container without extra outer box/borders) */
-      <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
-        <VehicleDetailFormView
-          vehicle={editingVehicle}
-          onSave={handleSaveVehicle}
-          onCancel={() => setViewMode("list")}
-        />
       </div>
-    )}
-      </div>
+
+      {/* 4. Vehicle Add / Edit Slide-Over Right-Side Drawer */}
+      <VehicleDrawer
+        open={vehicleDrawerOpen}
+        onClose={closeVehicleDrawer}
+        vehicle={editingVehicle}
+        onSave={handleSaveVehicle}
+      />
 
       {/* 4. Copy Vehicle Modal */}
       <CopyVehicleModal
@@ -2771,7 +2746,7 @@ export function AddSensorModal({
                 value={customConnection}
                 onChange={(e) => setCustomConnection(e.target.value)}
                 placeholder="Enter channel name (e.g. Temperature Probe 1)"
-                className="mt-1.5 h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="mt-1.5 h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 required
               />
             )}
@@ -2894,17 +2869,26 @@ export function AddSensorModal({
    In-Screen Add / Edit Vehicle Form View (Horizontal Field-Beside-Value Layout)
    ========================================================================= */
 
-export function VehicleDetailFormView({
+export function VehicleDrawer({
+  open,
+  onClose,
   vehicle,
   onSave,
-  onCancel,
 }: {
+  open: boolean;
+  onClose: () => void;
   vehicle: VehicleItem | null;
   onSave: (v: VehicleItem) => void;
-  onCancel: () => void;
 }) {
+  const { isCollapsed } = useSidebarState();
   const isEdit = Boolean(vehicle);
   const [activeTab, setActiveTab] = useState<"General" | "Profile" | "Sensors" | "Document">("General");
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab("General");
+    }
+  }, [open, vehicle]);
 
   // Tab 1: General Form State (Default Blank when creating new vehicle)
   const [reseller, setReseller] = useState("");
@@ -3195,10 +3179,63 @@ export function VehicleDetailFormView({
     toast.info("Form fields cleared to blank");
   };
 
+  // Dynamic adaptive width based on active tab information
+  const drawerWidthClass = useMemo(() => {
+    switch (activeTab) {
+      case "General":
+      case "Profile":
+        return "max-w-[540px] sm:max-w-[560px]";
+      case "Sensors":
+        return "max-w-[920px] lg:max-w-[960px] xl:max-w-[980px]";
+      case "Document":
+        return "max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px]";
+      default:
+        return "max-w-[560px]";
+    }
+  }, [activeTab]);
+
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900">
-      {/* In-Screen Form Secondary Tabs Bar (General, Profile, Sensors, Document) */}
-      <div className="flex items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-8 shrink-0 select-none text-xs h-10">
+    <>
+      {/* Backdrop */}
+      {open && (
+        <div
+          onClick={onClose}
+          className={cn(
+            "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
+            isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]"
+          )}
+        />
+      )}
+
+      {/* Slide-over Right Drawer Panel */}
+      <aside
+        aria-hidden={!open}
+        aria-label={vehicle ? "Edit Vehicle" : "Add Vehicle"}
+        className={cn(
+          "fixed right-0 top-[45px] bottom-0 z-50 flex w-full flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-all duration-300 ease-out overflow-hidden select-none",
+          drawerWidthClass,
+          open ? "translate-x-0" : "pointer-events-none translate-x-full"
+        )}
+      >
+        {/* Drawer Header */}
+        <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              {vehicle ? "Edit Vehicle" : "Add Vehicle"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close vehicle drawer"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        {/* Secondary Tabs Bar (General, Profile, Sensors, Document) */}
+        <div className="flex items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-6 shrink-0 select-none text-xs h-10">
         <div className="flex items-center gap-8 h-full">
           {(
             [
@@ -3231,16 +3268,16 @@ export function VehicleDetailFormView({
       </div>
 
       {/* In-Screen Scrollable Form Body */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-3.5 custom-scrollbar text-xs">
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-3.5 custom-scrollbar text-xs">
         {/* TAB 1: GENERAL (Horizontal Field-Beside-Value Layout) */}
         {activeTab === "General" && (
           <div className="space-y-3.5">
             {/* Reseller * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Reseller <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={reseller}
                   options={["HP Reseller", "Global Reseller Hub", "FleetTech Resellers", "FastTrack Telematics"]}
@@ -3251,11 +3288,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Company * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Company <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={company}
                   options={["HP Company", "Global Logistics Inc", "Fleet Cargo West", "FastTrack Mobility"]}
@@ -3266,11 +3303,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Branch * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Branch <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={branch}
                   options={["HP Branch 8", "HP EV Branch 2", "Central Branch", "North Terminal", "West Hub", "South Depot"]}
@@ -3281,27 +3318,27 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Vehicle Name * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Vehicle Name <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter Vehicle Name (e.g. HP Boom Barrier)"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Object Group */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Object Group
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={objectGroup}
                   options={OBJECT_GROUP_OPTIONS}
@@ -3312,11 +3349,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Specification */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Specification
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={specification}
                   options={SPECIFICATION_OPTIONS}
@@ -3327,11 +3364,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Unit of Distance */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Unit of Distance
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={unitOfDistance}
                   options={DISTANCE_UNIT_OPTIONS}
@@ -3341,11 +3378,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Device Type * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Device Type <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={deviceType}
                   options={DEVICE_TYPE_OPTIONS}
@@ -3356,27 +3393,27 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Server Address */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Server Address
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={serverAddress}
                   readOnly
                   placeholder="--"
-                  className="h-9 w-full rounded-md border border-input/80 bg-muted/40 px-3 font-mono text-xs text-muted-foreground shadow-2xs cursor-not-allowed select-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-muted/40 px-3 font-mono text-xs text-muted-foreground shadow-2xs cursor-not-allowed select-all"
                 />
               </div>
             </div>
 
             {/* IMEI Number * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 IMEI Number <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={imei}
@@ -3387,81 +3424,81 @@ export function VehicleDetailFormView({
                     }
                   }}
                   placeholder="e.g. 123321026"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Device IMEI * */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Device IMEI <span className="text-red-500 font-bold ml-0.5">*</span>
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={deviceImei}
                   onChange={(e) => setDeviceImei(e.target.value)}
                   placeholder="e.g. 123321026"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Satellite IMEI */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Satellite IMEI
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={satelliteImei}
                   onChange={(e) => setSatelliteImei(e.target.value)}
                   placeholder="Optional satellite tracker IMEI"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Primary SIM */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Primary SIM
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={simPrimary}
                   onChange={(e) => setSimPrimary(e.target.value)}
                   placeholder="+62 812 3456"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Secondary SIM */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Secondary SIM
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={simSecondary}
                   onChange={(e) => setSimSecondary(e.target.value)}
                   placeholder="Optional backup SIM"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Time Zone */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Time Zone
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={timezone}
                   options={TIMEZONE_OPTIONS}
@@ -3472,11 +3509,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Distance Counter */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Distance Counter
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={distanceCounter}
                   options={DISTANCE_COUNTER_OPTIONS}
@@ -3487,15 +3524,15 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Distance Variation */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Distance Variation
               </label>
-              <div className="w-80 sm:w-96 max-w-md flex items-center gap-1.5">
+              <div className="flex-1 min-w-0 flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setDistanceVariationSign((s) => (s === "+" ? "-" : "+"))}
-                  className="h-9 w-9 rounded-md border border-input/80 bg-background font-mono font-bold text-foreground hover:bg-muted text-xs shadow-2xs shrink-0 cursor-pointer"
+                  className="h-8 w-8 rounded-md border border-input/80 bg-background font-mono font-bold text-foreground hover:bg-muted text-xs shadow-2xs shrink-0 cursor-pointer"
                 >
                   {distanceVariationSign}
                 </button>
@@ -3504,20 +3541,20 @@ export function VehicleDetailFormView({
                   value={distanceVariationValue}
                   onChange={(e) => setDistanceVariationValue(e.target.value)}
                   placeholder="0"
-                  className="h-9 flex-1 rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 flex-1 rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
-                <span className="h-9 flex items-center px-2.5 rounded-md border border-input/80 bg-muted/30 text-muted-foreground font-bold text-xs shrink-0">
+                <span className="h-8 flex items-center px-2.5 rounded-md border border-input/80 bg-muted/30 text-muted-foreground font-bold text-xs shrink-0">
                   %
                 </span>
               </div>
             </div>
 
             {/* Speed Detection */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Speed Detection
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={speedDetection}
                   options={SPEED_DETECTION_OPTIONS}
@@ -3528,11 +3565,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Primary Object */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Primary Object
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -3546,11 +3583,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Ign based on Speed */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Ign based on Speed
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -3571,27 +3608,27 @@ export function VehicleDetailFormView({
         {activeTab === "Profile" && (
           <div className="space-y-3.5">
             {/* Plate Number */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Plate Number
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={plateNumber}
                   onChange={(e) => setPlateNumber(e.target.value)}
                   placeholder="e.g. HP-08-BB-1026"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 font-mono text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Object Type */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Object Type
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={objectType}
                   options={["Boom Barrier", "EV Van", "Tamper Beacon", "Utility Unit", "Hydraulic Crane", "Reefer Trailer", "Heavy Truck", "Sprinter Van", "Electric Truck", "Mining Dump Truck", "Fuel Tanker Truck", "Courier Van"]}
@@ -3602,11 +3639,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Object Category */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Object Category
               </label>
-              <div className="w-80 sm:w-96 max-w-md flex items-center gap-3">
+              <div className="flex-1 min-w-0 flex items-center gap-3">
                 {(["Moveable", "Immovable"] as const).map((cat) => (
                   <label
                     key={cat}
@@ -3632,11 +3669,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Color */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Color
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={color}
                   options={["White", "Black", "Blue", "Silver", "Red", "Yellow", "Orange", "Green", "Dark Blue"]}
@@ -3647,11 +3684,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* DVIR Template */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 DVIR Template
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={dvirTemplate}
                   options={["--Select--", "Heavy Commercial Daily DVIR", "Daily EV Inspection", "Standard Inspection", "Refrigerated Transport Check", "Heavy Plant Inspection"]}
@@ -3662,11 +3699,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Permit */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Permit
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={permit}
                   options={["--Select--", "National Commercial EV Permit", "Industrial Site Permit", "Special Utility Permit", "National Permit", "Interstate Heavy Haul", "Cold Chain Food Safety Permit", "Urban Delivery License", "Zero Emission Cargo Permit", "Hazardous Materials Transport"]}
@@ -3677,89 +3714,89 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Manufacture Date */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Manufacture Date
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="date"
                   value={manufactureDate}
                   onChange={(e) => setManufactureDate(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Purchase Date */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Purchase Date
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="date"
                   value={purchaseDate}
                   onChange={(e) => setPurchaseDate(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Purchase Amount ($) */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Purchase Amount ($)
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={purchaseAmount}
                   onChange={(e) => setPurchaseAmount(e.target.value)}
                   placeholder="e.g. 65,000"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Weight Capacity */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Weight Capacity
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={weightCapacity}
                   onChange={(e) => setWeightCapacity(e.target.value)}
                   placeholder="e.g. 3.5 Tons"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Warranty (Years) */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Warranty (Years)
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <input
                   type="text"
                   value={warrantyYears}
                   onChange={(e) => setWarrantyYears(e.target.value)}
                   placeholder="e.g. 5"
-                  className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Fuel Type */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Fuel Type
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={fuelType}
                   options={["Diesel", "Petrol", "EV / Electric", "Electric", "GAS (CNG / LPG)", "Battery", "Diesel + Reefer"]}
@@ -3770,11 +3807,11 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Battery Voltage */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Battery Voltage
               </label>
-              <div className="w-80 sm:w-96 max-w-md">
+              <div className="flex-1 min-w-0">
                 <SelectDropdown
                   value={batteryVoltage}
                   options={["12v", "24v", "48v", "3.7v Internal"]}
@@ -3785,34 +3822,34 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Distance based Fuel */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Distance based Fuel
               </label>
-              <div className="w-80 sm:w-96 max-w-md flex items-center gap-1.5">
+              <div className="flex-1 min-w-0 flex items-center gap-1.5">
                 <input
                   type="text"
                   value={distanceFuelConsumption}
                   onChange={(e) => setDistanceFuelConsumption(e.target.value)}
                   placeholder="18.5"
-                  className="h-9 flex-1 rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 flex-1 rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
                 <span className="text-[11px] text-muted-foreground font-semibold shrink-0">Km/L</span>
               </div>
             </div>
 
             {/* Duration based Fuel */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-              <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+            <div className="flex items-center gap-4 min-h-[32px]">
+              <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
                 Duration based Fuel
               </label>
-              <div className="w-80 sm:w-96 max-w-md flex items-center gap-1.5">
+              <div className="flex-1 min-w-0 flex items-center gap-1.5">
                 <input
                   type="text"
                   value={durationFuelConsumption}
                   onChange={(e) => setDurationFuelConsumption(e.target.value)}
                   placeholder="1.2"
-                  className="h-9 flex-1 rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                  className="h-8 flex-1 rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
                 />
                 <span className="text-[11px] text-muted-foreground font-semibold shrink-0">L/hr</span>
               </div>
@@ -3845,7 +3882,7 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Data Table */}
-            <div className="border border-border/80 rounded-xl overflow-hidden shadow-2xs bg-card">
+            <div className="border border-border/80 rounded-xl overflow-x-auto custom-scrollbar shadow-2xs bg-card">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#EAF0F6] dark:bg-slate-800 border-b border-[#DFE3EB] dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold uppercase text-[11px] tracking-wide">
                   <tr>
@@ -3943,7 +3980,7 @@ export function VehicleDetailFormView({
             </div>
 
             {/* Documents Table */}
-            <div className="border border-border/80 rounded-xl overflow-hidden shadow-2xs bg-card">
+            <div className="border border-border/80 rounded-xl overflow-x-auto custom-scrollbar shadow-2xs bg-card">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#EAF0F6] dark:bg-slate-800 border-b border-[#DFE3EB] dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold uppercase text-[11px] tracking-wide">
                   <tr>
@@ -4047,11 +4084,11 @@ export function VehicleDetailFormView({
         )}
       </div>
 
-      {/* Horizontal divider with 20px space from left and right */}
-      <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+      {/* Horizontal divider */}
+      <div className="mx-6 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
-      {/* Standard Bottom Footer Frame with Action Buttons */}
-      <footer className="flex h-12 items-center justify-start gap-2.5 px-5 bg-white dark:bg-slate-900 shrink-0 select-none">
+      {/* Drawer Bottom Footer Frame with Action Buttons */}
+      <footer className="flex h-14 items-center justify-between px-6 bg-white dark:bg-slate-900 shrink-0 select-none">
         <button
           type="button"
           onClick={handleResetForm}
@@ -4060,14 +4097,23 @@ export function VehicleDetailFormView({
           <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
           <span>Reset</span>
         </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
-        >
-          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-          <span>Save</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
+          >
+            <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Save</span>
+          </button>
+        </div>
       </footer>
 
       {/* Add Sensor Submodal */}
@@ -4098,9 +4144,12 @@ export function VehicleDetailFormView({
           setDocuments((prev) => [newDoc, ...prev]);
         }}
       />
-    </div>
+      </aside>
+    </>
   );
 }
+
+export { VehicleDrawer as VehicleDetailFormView };
 
 /* =========================================================================
    Compatibility Wrapper for VehicleDetailModal
@@ -4117,13 +4166,13 @@ export function VehicleDetailModal({
   vehicle: VehicleItem | null;
   onSave: (v: VehicleItem) => void;
 }) {
-  if (!open) return null;
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="w-[94vw] max-w-[1180px] h-[88vh] max-h-[88vh] p-0 gap-0 overflow-hidden rounded-2xl border border-border bg-background shadow-2xl flex flex-col">
-        <VehicleDetailFormView vehicle={vehicle} onSave={onSave} onCancel={onClose} />
-      </DialogContent>
-    </Dialog>
+    <VehicleDrawer
+      open={open}
+      onClose={onClose}
+      vehicle={vehicle}
+      onSave={onSave}
+    />
   );
 }
 
@@ -4751,7 +4800,7 @@ export function BulkMaintenanceModal({
                 type="date"
                 value={maintenanceDate}
                 onChange={(e) => setMaintenanceDate(e.target.value)}
-                className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
               />
             </div>
             <div className="space-y-1.5">
@@ -4762,7 +4811,7 @@ export function BulkMaintenanceModal({
                 type="date"
                 value={recoveryDate}
                 onChange={(e) => setRecoveryDate(e.target.value)}
-                className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
+                className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none"
               />
             </div>
           </div>

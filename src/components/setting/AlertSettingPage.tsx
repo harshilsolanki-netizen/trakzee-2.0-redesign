@@ -997,25 +997,25 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
   switch (colId) {
     case "company":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground font-semibold">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground font-semibold">
           {row.company}
         </td>
       );
     case "branch":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.branch}
         </td>
       );
     case "name":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
           {row.name}
         </td>
       );
     case "severity":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border", severityBadge)}>
             {row.severity}
           </span>
@@ -1023,7 +1023,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "vehicles":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center font-mono font-bold text-foreground">
+        <td key={colId} className="py-2.5 px-3 text-center font-mono font-bold text-foreground">
           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#0089FF]/10 text-[#0089FF]">
             {row.vehicleCount}
           </span>
@@ -1031,25 +1031,25 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "alertType":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.alertType}
         </td>
       );
     case "timezone":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.timezone}
         </td>
       );
     case "reason":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-muted-foreground">
           {row.reason}
         </td>
       );
     case "sms":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold", row.sms ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400")}>
             {row.sms ? "✓" : "-"}
           </span>
@@ -1057,7 +1057,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "email":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold", row.email ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400")}>
             {row.email ? "✓" : "-"}
           </span>
@@ -1065,7 +1065,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "notif":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold", row.notification ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400")}>
             {row.notification ? "✓" : "-"}
           </span>
@@ -1073,7 +1073,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "immo":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold", row.immobilizer ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-400")}>
             {row.immobilizer ? "✓" : "-"}
           </span>
@@ -1081,7 +1081,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "buzzer":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold", row.buzzer ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-400")}>
             {row.buzzer ? "✓" : "-"}
           </span>
@@ -1089,7 +1089,7 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "emailVerify":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold", row.emailVerified ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500")}>
             {row.emailVerified ? "Verified" : "Pending"}
           </span>
@@ -1097,13 +1097,13 @@ function renderAlertCell(colId: string, row: AlertRuleItem) {
       );
     case "createdDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.createdDate}
         </td>
       );
     default:
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {(row as any)[colId] ?? "--"}
         </td>
       );
@@ -1154,8 +1154,8 @@ export function AlertSettingPage() {
 
   const [activeFilters, setActiveFilters] = useState<AlertFilterState>(DEFAULT_ALERT_FILTERS);
 
-  // View Mode: "list" for Alert Table, "form" for In-Screen Add/Edit Alert
-  const [viewMode, setViewMode] = useState<"list" | "form">("list");
+  // Alert Drawer State for Add/Edit Alert
+  const [alertDrawerOpen, setAlertDrawerOpen] = useState(false);
   const [editingAlert, setEditingAlert] = useState<AlertRuleItem | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -1174,12 +1174,12 @@ export function AlertSettingPage() {
 
   const openCreateForm = () => {
     setEditingAlert(null);
-    setViewMode("form");
+    setAlertDrawerOpen(true);
   };
 
   const openEditForm = (item: AlertRuleItem) => {
     setEditingAlert(item);
-    setViewMode("form");
+    setAlertDrawerOpen(true);
   };
 
   const openCopyModal = (item?: AlertRuleItem) => {
@@ -1197,7 +1197,7 @@ export function AlertSettingPage() {
       setAlerts((prev) => [savedAlert, ...prev]);
       toast.success(`Alert rule "${savedAlert.name}" created successfully`);
     }
-    setViewMode("list");
+    setAlertDrawerOpen(false);
   };
 
   const handleCopySuccess = (newAlerts: AlertRuleItem[]) => {
@@ -1335,37 +1335,23 @@ export function AlertSettingPage() {
               </svg>
             </div>
 
-            {/* Star Favorite Icon in List Mode / Back Button in Form Mode */}
-            {viewMode === "form" ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewMode("list");
-                }}
-                className="p-0.5 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Alert List"
-              >
-                <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsFavorite(!isFavorite);
-                }}
-                className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-3.5 w-3.5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : ""
-                  )}
-                />
-              </button>
-            )}
+            {/* Star Favorite Icon */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFavorite(!isFavorite);
+              }}
+              className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-3.5 w-3.5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : ""
+                )}
+              />
+            </button>
 
             {/* Tab Title */}
             <span className="truncate max-w-[180px] whitespace-nowrap text-xs">
@@ -1378,40 +1364,28 @@ export function AlertSettingPage() {
         /* SINGLE SCREEN TITLE */
         <div className="relative z-20 flex items-center justify-between px-5 pt-5 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
-            {viewMode === "form" ? (
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className="p-1 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Alert List"
-              >
-                <ChevronLeft className="h-5 w-5 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsFavorite(!isFavorite)}
-                className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-5 w-5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
-                  )}
-                />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setIsFavorite(!isFavorite)}
+              className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-5 w-5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
+                )}
+              />
+            </button>
             <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
-              {viewMode === "form" ? (editingAlert ? `Edit: ${editingAlert.name}` : "Add Alert") : "Alert"}
+              Alert
             </h1>
           </div>
         </div>
       )}
 
-      {viewMode === "list" ? (
-        <>
-          {/* 2. Top Single-Row Filter & Utilities Toolbar (Visible only in List Mode) */}
+      <>
+        {/* 2. Top Single-Row Filter & Utilities Toolbar */}
           <div className="relative z-20 flex min-h-[42px] items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 pb-3.5 shrink-0 select-none">
             {/* Left: Filter Pills */}
             <div className="flex items-center min-w-0 flex-1 overflow-x-auto scrollbar-none gap-3 text-xs select-none">
@@ -1609,9 +1583,9 @@ export function AlertSettingPage() {
           {/* Table & Inline Filter Area */}
           <div className="relative min-h-0 flex-1 flex overflow-hidden bg-white dark:bg-slate-900">
             {/* Table Scroll Area */}
-            <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5">
+            <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
               <table className="w-full text-left text-xs border-collapse">
-                  <thead className="sticky top-0 z-10 shadow-xs">
+                  <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
                     <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none whitespace-nowrap h-[38px]">
                       <th className="py-2.5 px-3 text-center w-10 bg-white dark:bg-slate-900">
                         #
@@ -1840,15 +1814,15 @@ export function AlertSettingPage() {
             </div>
           </footer>
         </>
-      ) : (
-        /* In-Screen Form View (No Modal) */
-        <AlertDetailFormView
-          alert={editingAlert}
-          onSave={handleSaveAlert}
-          onCancel={() => setViewMode("list")}
-        />
-      )}
       </div>
+
+      {/* Slide-over Right Drawer for Add / Edit Alert */}
+      <AlertDrawer
+        open={alertDrawerOpen}
+        onClose={() => setAlertDrawerOpen(false)}
+        alert={editingAlert}
+        onSave={handleSaveAlert}
+      />
 
       {/* Copy Alert Modal */}
       <CopyAlertModal
@@ -2143,17 +2117,20 @@ export function AlertFilterDrawer({
 }
 
 /* =========================================================================
-   In-Screen Alert Detail Form View (Field-Beside-Value horizontal layout)
+   Slide-over Right Drawer for Add / Edit Alert
    ========================================================================= */
-export function AlertDetailFormView({
+export function AlertDrawer({
+  open,
+  onClose,
   alert,
   onSave,
-  onCancel,
 }: {
+  open: boolean;
+  onClose: () => void;
   alert: AlertRuleItem | null;
   onSave: (saved: AlertRuleItem) => void;
-  onCancel: () => void;
 }) {
+  const { isCollapsed } = useSidebarState();
   const isEdit = Boolean(alert);
 
   // Form states
@@ -2303,15 +2280,52 @@ export function AlertDetailFormView({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900">
-      {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-3.5 custom-scrollbar text-xs">
+    <>
+      {/* Backdrop */}
+      {open && (
+        <div
+          onClick={onClose}
+          className={cn(
+            "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
+            isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]"
+          )}
+        />
+      )}
+
+      {/* Slide-over Right Drawer Panel */}
+      <aside
+        aria-hidden={!open}
+        aria-label={alert ? "Edit Alert" : "Add Alert"}
+        className={cn(
+          "fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[540px] sm:max-w-[560px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-all duration-300 ease-out overflow-hidden select-none",
+          open ? "translate-x-0" : "pointer-events-none translate-x-full"
+        )}
+      >
+        {/* Drawer Header */}
+        <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              {alert ? "Edit Alert" : "Add Alert"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close alert drawer"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-3.5 custom-scrollbar text-xs">
         {/* 1. Company */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Company <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={company}
               options={["HP Company", "Global Logistics Inc", "Fleet Cargo West", "FastTrack Mobility"]}
@@ -2322,11 +2336,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 2. Branch */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Branch <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={branch}
               options={["All", "Central Branch", "North Terminal", "West Hub", "South Depot"]}
@@ -2337,17 +2351,17 @@ export function AlertDetailFormView({
         </div>
 
         {/* 3. Based On */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Based On <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md grid grid-cols-3 gap-2.5">
+          <div className="flex-1 min-w-0 grid grid-cols-3 gap-2.5">
             {(["Vehicle", "Vehicle Group", "Vehicle Type"] as const).map((b) => (
               <label
                 key={b}
                 onClick={() => setBasedOn(b)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md border px-3 py-2 transition-all cursor-pointer select-none text-left h-9",
+                  "flex items-center gap-2.5 rounded-md border px-3 py-1.5 transition-all cursor-pointer select-none text-left h-8",
                   basedOn === b
                     ? "border-[#0089FF] bg-[#0089FF]/5 shadow-xs ring-1 ring-[#0089FF]/30 text-foreground font-semibold"
                     : "border-input/80 bg-background hover:bg-muted/40 hover:border-border text-foreground font-medium",
@@ -2367,11 +2381,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 4. Object */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Object <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={object}
               options={[
@@ -2392,11 +2406,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 5. Alert Type */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Alert Type <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={alertType}
               options={ALERT_TYPE_OPTIONS}
@@ -2407,33 +2421,33 @@ export function AlertDetailFormView({
         </div>
 
         {/* 6. Alert Name */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Alert Name <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={alertName}
               onChange={(e) => setAlertName(e.target.value)}
               placeholder="e.g. Abnormal Flameout Warning"
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 shadow-2xs transition-all hover:border-[#0089FF]/60"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 shadow-2xs transition-all hover:border-[#0089FF]/60"
             />
           </div>
         </div>
 
         {/* 7. Value / Trigger Phase */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Value / Trigger Phase <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md grid grid-cols-3 gap-2.5">
+          <div className="flex-1 min-w-0 grid grid-cols-3 gap-2.5">
             {(["Start", "Cancel", "Both"] as const).map((phase) => (
               <label
                 key={phase}
                 onClick={() => setTriggerPhase(phase)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md border px-3 py-2 transition-all cursor-pointer select-none text-left h-9",
+                  "flex items-center gap-2.5 rounded-md border px-3 py-1.5 transition-all cursor-pointer select-none text-left h-8",
                   triggerPhase === phase
                     ? "border-[#0089FF] bg-[#0089FF]/5 shadow-xs ring-1 ring-[#0089FF]/30 text-foreground font-semibold"
                     : "border-input/80 bg-background hover:bg-muted/40 hover:border-border text-foreground font-medium",
@@ -2453,32 +2467,32 @@ export function AlertDetailFormView({
         </div>
 
         {/* 8. Message Template */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Message Template <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
               placeholder="e.g. Abnormal flameout detected on {vehicleNo} at {location}."
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 shadow-2xs transition-all hover:border-[#0089FF]/60"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 shadow-2xs transition-all hover:border-[#0089FF]/60"
             />
           </div>
         </div>
 
         {/* 9. Valid Day(s) */}
-        <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0 pt-2">
+        <div className="flex items-start gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0 pt-2">
             Valid Day(s) <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md space-y-2">
+          <div className="flex-1 min-w-0 space-y-2">
             <div className="grid grid-cols-2 gap-2.5">
               <label
                 onClick={() => setValidDays("Everyday")}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md border px-3 py-2 transition-all cursor-pointer select-none text-left h-9",
+                  "flex items-center gap-2.5 rounded-md border px-3 py-1.5 transition-all cursor-pointer select-none text-left h-8",
                   validDays === "Everyday"
                     ? "border-[#0089FF] bg-[#0089FF]/5 shadow-xs ring-1 ring-[#0089FF]/30 text-foreground font-semibold"
                     : "border-input/80 bg-background hover:bg-muted/40 hover:border-border text-foreground font-medium",
@@ -2497,7 +2511,7 @@ export function AlertDetailFormView({
               <label
                 onClick={() => setValidDays("Custom")}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md border px-3 py-2 transition-all cursor-pointer select-none text-left h-9",
+                  "flex items-center gap-2.5 rounded-md border px-3 py-1.5 transition-all cursor-pointer select-none text-left h-8",
                   validDays === "Custom"
                     ? "border-[#0089FF] bg-[#0089FF]/5 shadow-xs ring-1 ring-[#0089FF]/30 text-foreground font-semibold"
                     : "border-input/80 bg-background hover:bg-muted/40 hover:border-border text-foreground font-medium",
@@ -2546,11 +2560,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 10. Start Time */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Start Time <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={timeFrom}
               options={TIME_OPTIONS}
@@ -2561,11 +2575,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 11. End Time */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             End Time <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={timeTo}
               options={TIME_OPTIONS}
@@ -2576,11 +2590,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 12. Timezone */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Timezone <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={timezone}
               options={TIMEZONES}
@@ -2591,11 +2605,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 13. Severity */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Severity <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={severity}
               options={["Low", "Medium", "High", "Critical"]}
@@ -2606,11 +2620,11 @@ export function AlertDetailFormView({
         </div>
 
         {/* 14. Action Channels */}
-        <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0 pt-2">
+        <div className="flex items-start gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0 pt-2">
             Notification Channels
           </label>
-          <div className="w-80 sm:w-96 max-w-md flex flex-wrap items-center gap-4 p-3 rounded-md border border-input/80 bg-muted/20">
+          <div className="flex-1 min-w-0 flex flex-wrap items-center gap-4 p-3 rounded-md border border-input/80 bg-muted/20">
             <label className="flex items-center gap-2 cursor-pointer font-medium text-foreground">
               <input
                 type="checkbox"
@@ -2660,11 +2674,11 @@ export function AlertDetailFormView({
         </div>
       </div>
 
-      {/* Horizontal divider with 20px space from left and right */}
-      <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+      {/* Horizontal divider */}
+      <div className="mx-6 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
       {/* Standard Bottom Footer Frame with Action Buttons */}
-      <footer className="flex h-12 items-center justify-start gap-2.5 px-5 bg-white dark:bg-slate-900 shrink-0 select-none">
+      <footer className="flex h-14 items-center justify-between px-6 bg-white dark:bg-slate-900 shrink-0 select-none">
         <button
           type="button"
           onClick={handleReset}
@@ -2673,18 +2687,30 @@ export function AlertDetailFormView({
           <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
           <span>Reset</span>
         </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
-        >
-          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-          <span>Save</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
+          >
+            <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Save</span>
+          </button>
+        </div>
       </footer>
-    </div>
+    </aside>
+  </>
   );
 }
+
+export { AlertDrawer as AlertDetailFormView };
 
 /* =========================================================================
    Compatibility Wrapper for AlertDetailModal
@@ -2700,13 +2726,13 @@ export function AlertDetailModal({
   alert: AlertRuleItem | null;
   onSave: (saved: AlertRuleItem) => void;
 }) {
-  if (!open) return null;
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="w-[94vw] max-w-[1000px] h-[88vh] max-h-[88vh] p-0 gap-0 overflow-hidden rounded-2xl border border-border bg-background shadow-2xl flex flex-col">
-        <AlertDetailFormView alert={alert} onSave={onSave} onCancel={onClose} />
-      </DialogContent>
-    </Dialog>
+    <AlertDrawer
+      open={open}
+      onClose={onClose}
+      alert={alert}
+      onSave={onSave}
+    />
   );
 }
 

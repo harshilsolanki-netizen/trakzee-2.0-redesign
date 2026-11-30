@@ -347,7 +347,7 @@ export function DriverJobSummaryReport() {
         <div className="min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth">
           <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
             <thead className="sticky top-0 z-10 bg-nav text-nav-foreground text-[11px] select-none">
-              <tr className="border-b border-border/40 divide-x divide-white/10">
+              <tr className="border-b border-[#DFE3EB] dark:border-slate-700">
                 <th className="w-10 px-2 py-2.5 text-center font-semibold"></th>
                 <th className="px-3 py-2.5 font-semibold">Company</th>
                 <th className="px-3 py-2.5 font-semibold">Branch</th>
@@ -386,7 +386,7 @@ export function DriverJobSummaryReport() {
                     <tr
                       onClick={() => toggleExpand(row.id)}
                       className={cn(
-                        "transition-colors duration-75 cursor-pointer divide-x divide-border/50",
+                        "transition-colors duration-75 cursor-pointer border-b border-[#DFE3EB] dark:border-slate-700",
                         isExpanded
                           ? "bg-amber-100/50 dark:bg-amber-950/40 font-medium"
                           : "hover:bg-muted/50",
@@ -458,7 +458,7 @@ export function DriverJobSummaryReport() {
 
                             <table className="w-full border-collapse text-left text-xs">
                               <thead className="bg-muted/60 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-                                <tr className="divide-x divide-border/60">
+                                <tr>
                                   <th className="px-2.5 py-2">Job Name</th>
                                   <th className="px-2.5 py-2">Job ID</th>
                                   <th className="px-2.5 py-2">
@@ -502,7 +502,7 @@ export function DriverJobSummaryReport() {
                                 {row.jobs.map((job, idx) => (
                                   <tr
                                     key={idx}
-                                    className="hover:bg-muted/40 divide-x divide-border/40"
+                                    className="hover:bg-muted/40"
                                   >
                                     <td
                                       className="px-2.5 py-1.5 font-medium text-foreground truncate max-w-[140px]"

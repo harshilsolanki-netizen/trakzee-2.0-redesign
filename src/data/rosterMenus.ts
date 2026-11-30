@@ -126,10 +126,10 @@ export const ROSTER_SETTING_CATEGORIES: RosterSettingCategory[] = [
         description: "Shuttle fleet config, fixed routes & seat capacities",
         badge: "4",
         subItems: [
+          { id: "shuttle_points", name: "Shuttle Points", route: "/setting?tab=shuttle_points" },
+          { id: "shuttle_paths", name: "Shuttle Paths", route: "/setting?tab=shuttle_paths" },
+          { id: "shuttle_routes", name: "Shuttle Routes", route: "/setting?tab=shuttle_routes" },
           { id: "shuttle_configuration", name: "Shuttle Configuration", route: "/setting?tab=shuttle_configuration" },
-          { id: "shuttle_route", name: "Shuttle Route", route: "/setting?tab=shuttle_configuration" },
-          { id: "shuttle_schedule", name: "Shuttle Schedule", route: "/setting?tab=shuttle_configuration" },
-          { id: "shuttle_pass", name: "Shuttle Pass", route: "/setting?tab=shuttle_configuration" },
         ],
       },
       { id: "trip_planning", name: "Trip Planning", category: "master", categoryLabel: "Master", description: "Daily pickup & drop trip schedules, checkpoints & map routing", route: "/setting?tab=trip_planning" },

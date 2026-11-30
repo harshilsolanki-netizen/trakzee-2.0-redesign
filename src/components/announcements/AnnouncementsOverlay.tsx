@@ -109,7 +109,7 @@ export function AnnouncementsOverlay({
     return (
       <div
         className={cn(
-          "fixed bottom-4 right-4 z-50 pointer-events-auto",
+          "fixed bottom-14 right-4 z-50 pointer-events-auto",
           className
         )}
       >
@@ -146,7 +146,7 @@ export function AnnouncementsOverlay({
   return (
     <div
       className={cn(
-        "fixed bottom-4 right-4 z-50 pointer-events-auto",
+        "fixed bottom-14 right-4 z-50 pointer-events-auto",
         className
       )}
     >

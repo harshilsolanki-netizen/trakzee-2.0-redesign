@@ -2,12 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ObjectSettingPage } from "@/components/setting/ObjectSettingPage";
 import { AlertSettingPage } from "@/components/setting/AlertSettingPage";
 import { TireSettingPage } from "@/components/setting/TireSettingPage";
+import { ShuttlePointPage } from "@/components/setting/ShuttlePointPage";
+import { ShuttlePathPage } from "@/components/setting/ShuttlePathPage";
+import { ShuttleRoutePage } from "@/components/setting/ShuttleRoutePage";
 import { ShuttleConfigurationPage } from "@/components/setting/ShuttleConfigurationPage";
 import { TripSchedulePage } from "@/components/setting/TripSchedulePage";
+import { CompanySettingPage } from "@/components/setting/CompanySettingPage";
 
 type SettingSearchParams = {
   category?: string;
   tab?: string;
+  action?: string;
 };
 
 export const Route = createFileRoute("/setting")({
@@ -18,6 +23,7 @@ export const Route = createFileRoute("/setting")({
           ? search["category"]
           : undefined,
       tab: typeof search["tab"] === "string" ? search["tab"] : undefined,
+      action: typeof search["action"] === "string" ? search["action"] : undefined,
     };
   },
   head: () => ({
@@ -45,6 +51,30 @@ export const Route = createFileRoute("/setting")({
 function SettingRouteComponent() {
   const search = Route.useSearch();
   if (
+    search.tab === "shuttle_points" ||
+    search.tab === "shuttle_point" ||
+    search.tab === "shuttle-point" ||
+    search.tab === "shuttle-points"
+  ) {
+    return <ShuttlePointPage />;
+  }
+  if (
+    search.tab === "shuttle_paths" ||
+    search.tab === "shuttle_path" ||
+    search.tab === "shuttle-path" ||
+    search.tab === "shuttle-paths"
+  ) {
+    return <ShuttlePathPage />;
+  }
+  if (
+    search.tab === "shuttle_routes" ||
+    search.tab === "shuttle_route" ||
+    search.tab === "shuttle-route" ||
+    search.tab === "shuttle-routes"
+  ) {
+    return <ShuttleRoutePage />;
+  }
+  if (
     search.tab === "shuttle_configuration" ||
     search.tab === "shuttle_config" ||
     search.tab === "shuttle" ||
@@ -64,6 +94,14 @@ function SettingRouteComponent() {
   }
   if (search.tab === "alert") {
     return <AlertSettingPage />;
+  }
+  if (
+    search.tab === "company" ||
+    search.tab === "companies" ||
+    search.tab === "company_setting" ||
+    search.tab === "company_and_branches"
+  ) {
+    return <CompanySettingPage />;
   }
   if (
     search.tab === "tire" ||

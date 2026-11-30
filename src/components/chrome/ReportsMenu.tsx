@@ -32,7 +32,6 @@ import {
   Users,
   Search,
   Check,
-  ArrowRight,
   Star,
   X,
   Sparkles,
@@ -478,7 +477,7 @@ export function ReportsMenu({ collapsed }: { collapsed?: boolean }) {
                           {isSelected ? (
                             <Check className="h-3.5 w-3.5 text-white ml-1" />
                           ) : (
-                            <ArrowRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 ml-1" />
+                            <ChevronRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 ml-1" />
                           )}
                         </div>
                       </div>
@@ -720,7 +719,7 @@ export function ReportsMenu({ collapsed }: { collapsed?: boolean }) {
                             {isSelected ? (
                               <Check className="h-3.5 w-3.5 shrink-0 text-white ml-0.5" />
                             ) : (
-                              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity ml-0.5" />
+                              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity ml-0.5" />
                             )}
                           </div>
                         </div>

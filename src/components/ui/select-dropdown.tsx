@@ -27,6 +27,7 @@ export interface SelectDropdownProps {
   id?: string;
   name?: string;
   error?: boolean;
+  size?: "sm" | "default" | "lg";
 }
 
 export function SelectDropdown({
@@ -43,6 +44,7 @@ export function SelectDropdown({
   id,
   name,
   error = false,
+  size = "sm",
 }: SelectDropdownProps) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -119,7 +121,8 @@ export function SelectDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          "select-dropdown-trigger flex h-9 w-full items-center justify-between rounded-md border border-input/80 bg-background px-3 text-xs shadow-2xs transition-all",
+          "select-dropdown-trigger flex w-full items-center justify-between rounded-md border border-input/80 bg-background px-3 text-xs shadow-2xs transition-all",
+          size === "default" ? "h-9" : size === "lg" ? "h-10" : "h-8",
           "hover:border-[#0089FF]/60 hover:bg-muted/40",
           "focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 focus:border-[#0089FF]",
           "cursor-pointer select-none font-normal",

@@ -738,49 +738,49 @@ function renderTireCell(colId: string, row: TireItem) {
   switch (colId) {
     case "company":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground font-semibold">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground font-semibold">
           {row.company}
         </td>
       );
     case "branch":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.branch}
         </td>
       );
     case "tireBrand":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-semibold text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-semibold text-foreground">
           {row.tireBrand}
         </td>
       );
     case "tireModel":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-muted-foreground font-normal">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-muted-foreground font-normal">
           {row.tireModel}
         </td>
       );
     case "tireSerialNo":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-semibold text-[#0089FF] hover:underline cursor-pointer">
           {row.tireSerialNo}
         </td>
       );
     case "rfidTag":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.rfidTag}
         </td>
       );
     case "manufactureDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.manufactureDate}
         </td>
       );
     case "tireCondition":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border", condBadge)}>
             {row.tireCondition}
           </span>
@@ -788,19 +788,19 @@ function renderTireCell(colId: string, row: TireItem) {
       );
     case "treadPattern":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {row.treadPattern}
         </td>
       );
     case "size":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-foreground font-medium">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-foreground font-medium">
           {row.size}
         </td>
       );
     case "tireStatus":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center">
+        <td key={colId} className="py-2.5 px-3 text-center">
           <span className={cn("inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border", statusBadge)}>
             {row.tireStatus}
           </span>
@@ -808,31 +808,31 @@ function renderTireCell(colId: string, row: TireItem) {
       );
     case "tireDepth":
       return (
-        <td key={colId} className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-right font-mono font-bold text-foreground">
+        <td key={colId} className="py-2.5 px-3 text-right font-mono font-bold text-foreground">
           {row.tireDepth.toFixed(1)} mm
         </td>
       );
     case "purchaseDate":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.purchaseDate}
         </td>
       );
     case "price":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-semibold text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-semibold text-foreground">
           {row.price}
         </td>
       );
     case "tirePredictedDistance":
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {row.tirePredictedDistance}
         </td>
       );
     default:
       return (
-        <td key={colId} className="py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap text-foreground">
+        <td key={colId} className="py-2.5 px-3.5 whitespace-nowrap text-foreground">
           {String((row as any)[colId] ?? "—")}
         </td>
       );
@@ -860,8 +860,9 @@ export function TireSettingPage() {
     tab?: string;
   };
 
-  // View Mode: "list" (Table) vs "form" (Add/Edit Screen) vs "upload" (Bulk Upload Screen)
-  const [viewMode, setViewMode] = useState<"list" | "form" | "upload">("list");
+  // Drawers for Add/Edit Tire and Bulk Upload
+  const [tireDrawerOpen, setTireDrawerOpen] = useState(false);
+  const [tireUploadDrawerOpen, setTireUploadDrawerOpen] = useState(false);
 
   // Main data state
   const [tires, setTires] = useState<TireItem[]>(() => {
@@ -1006,16 +1007,16 @@ export function TireSettingPage() {
 
   const openCreateForm = () => {
     setEditingTire(null);
-    setViewMode("form");
+    setTireDrawerOpen(true);
   };
 
   const openEditForm = (item: TireItem) => {
     setEditingTire(item);
-    setViewMode("form");
+    setTireDrawerOpen(true);
   };
 
   const openUploadView = () => {
-    setViewMode("upload");
+    setTireUploadDrawerOpen(true);
   };
 
   const handleSaveTireItem = (saved: TireItem) => {
@@ -1026,12 +1027,12 @@ export function TireSettingPage() {
       setTires((prev) => [saved, ...prev]);
       toast.success(`Tire asset "${saved.tireSerialNo}" created successfully`);
     }
-    setViewMode("list");
+    setTireDrawerOpen(false);
   };
 
   const handleImportUploadedTires = (newTires: TireItem[]) => {
     setTires((prev) => [...newTires, ...prev]);
-    setViewMode("list");
+    setTireUploadDrawerOpen(false);
   };
 
   const handleCloneTire = (item: TireItem) => {
@@ -1109,47 +1110,27 @@ export function TireSettingPage() {
               </svg>
             </div>
 
-            {/* Star Favorite Icon in List Mode / Back Button in Form or Upload Mode */}
-            {viewMode !== "list" ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setViewMode("list");
-                }}
-                className="p-0.5 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Tire List"
-              >
-                <ChevronLeft className="h-4 w-4 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsFavorite(!isFavorite);
-                }}
-                className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-3.5 w-3.5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : ""
-                  )}
-                />
-              </button>
-            )}
+            {/* Star Favorite Icon */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFavorite(!isFavorite);
+              }}
+              className="p-0.5 rounded transition-colors cursor-pointer shrink-0 text-slate-400 hover:text-amber-400"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-3.5 w-3.5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : ""
+                )}
+              />
+            </button>
 
             {/* Tab Title */}
             <span className="truncate max-w-[180px] whitespace-nowrap text-xs">
-              {viewMode === "form"
-                ? editingTire
-                  ? "Edit Tire"
-                  : "Add Tire"
-                : viewMode === "upload"
-                ? "Tire Upload"
-                : "Tire"}
+              Tire
             </span>
           </div>
         </div>
@@ -1158,40 +1139,28 @@ export function TireSettingPage() {
         /* SINGLE SCREEN TITLE */
         <div className="relative z-20 flex items-center justify-between px-5 pt-5 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
-            {viewMode === "form" || viewMode === "upload" ? (
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className="p-1 -ml-1 rounded text-slate-700 dark:text-slate-200 hover:text-[#0089FF] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title="Back to Tire List"
-              >
-                <ChevronLeft className="h-5 w-5 stroke-[2.5]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsFavorite(!isFavorite)}
-                className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-                title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-              >
-                <Star
-                  className={cn(
-                    "h-5 w-5 transition-colors",
-                    isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
-                  )}
-                />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setIsFavorite(!isFavorite)}
+              className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+            >
+              <Star
+                className={cn(
+                  "h-5 w-5 transition-colors",
+                  isFavorite ? "fill-amber-400 text-amber-400" : "text-slate-400 stroke-[2]"
+                )}
+              />
+            </button>
             <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
-              {viewMode === "form" ? (editingTire ? `Edit: ${editingTire.serialNo}` : "Add Tire") : viewMode === "upload" ? "Tire Upload" : "Tire"}
+              Tire
             </h1>
           </div>
         </div>
       )}
 
-      {viewMode === "list" ? (
-        <>
-          {/* 2. Top Single-Row Filter & Utilities Toolbar (Identical Structure to Alert Screen) */}
+      <>
+        {/* 2. Top Single-Row Filter & Utilities Toolbar */}
           <div className="relative z-20 flex min-h-[42px] items-center justify-between gap-3 bg-white dark:bg-slate-900 px-5 pb-3.5 shrink-0 select-none">
             {/* Left: Multi-select Filter Pills */}
             <div className="flex items-center min-w-0 flex-1 overflow-x-auto scrollbar-none gap-3 text-xs select-none">
@@ -1389,11 +1358,11 @@ export function TireSettingPage() {
           {/* Table & Inline Filter Area */}
           <div className="relative min-h-0 flex-1 flex overflow-hidden bg-white dark:bg-slate-900">
             {/* Table Scroll Area */}
-            <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5">
+            <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
               <table className="w-full text-left text-xs border-collapse">
-                  <thead className="sticky top-0 z-10 shadow-xs">
+                  <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
                     <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none whitespace-nowrap h-[38px]">
-                      <th className="py-2.5 px-3 text-center w-10 bg-white dark:bg-slate-900 border-r border-[#DFE3EB] dark:border-slate-700">
+                      <th className="py-2.5 px-3 text-center w-10 bg-white dark:bg-slate-900">
                         #
                       </th>
                       {visibleColumns.map((col) => {
@@ -1403,7 +1372,7 @@ export function TireSettingPage() {
                           <th
                             key={col.id}
                             className={cn(
-                              "py-2.5 px-3.5 border-r border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-900",
+                              "py-2.5 px-3.5 bg-white dark:bg-slate-900",
                               isRightAligned && "text-right",
                               isCenterAligned && "text-center",
                               col.pinned && "bg-slate-50/80 dark:bg-slate-800/80",
@@ -1426,7 +1395,7 @@ export function TireSettingPage() {
                           key={row.id}
                           className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                         >
-                          <td className="py-2.5 px-3 border-r border-[#DFE3EB] dark:border-slate-800 text-center font-semibold text-muted-foreground">
+                          <td className="py-2.5 px-3 text-center font-semibold text-muted-foreground">
                             {rowNum}
                           </td>
                           {visibleColumns.map((col) => renderTireCell(col.id, row))}
@@ -1621,21 +1590,22 @@ export function TireSettingPage() {
             </div>
           </footer>
         </>
-      ) : viewMode === "form" ? (
-        /* In-Screen Add / Edit Tire Form View */
-        <TireDetailFormView
-          tire={editingTire}
-          onSave={handleSaveTireItem}
-          onCancel={() => setViewMode("list")}
-        />
-      ) : (
-        /* In-Screen Tire Upload Form View */
-        <TireUploadFormView
-          onUploadSuccess={handleImportUploadedTires}
-          onCancel={() => setViewMode("list")}
-        />
-      )}
       </div>
+
+      {/* Slide-over Right Drawer for Add / Edit Tire */}
+      <TireDrawer
+        open={tireDrawerOpen}
+        onClose={() => setTireDrawerOpen(false)}
+        tire={editingTire}
+        onSave={handleSaveTireItem}
+      />
+
+      {/* Slide-over Right Drawer for Bulk Tire Upload */}
+      <TireUploadDrawer
+        open={tireUploadDrawerOpen}
+        onClose={() => setTireUploadDrawerOpen(false)}
+        onUploadSuccess={handleImportUploadedTires}
+      />
 
       {/* Column Settings Modal */}
       <ColumnConfigModal
@@ -1907,17 +1877,20 @@ export function TireFilterDrawer({
 }
 
 /* =========================================================================
-   In-Screen Add / Edit Tire Detail Form View
+   Slide-over Right Drawer for Add / Edit Tire
    ========================================================================= */
-export function TireDetailFormView({
+export function TireDrawer({
+  open,
+  onClose,
   tire,
   onSave,
-  onCancel,
 }: {
+  open: boolean;
+  onClose: () => void;
   tire: TireItem | null;
   onSave: (saved: TireItem) => void;
-  onCancel: () => void;
 }) {
+  const { isCollapsed } = useSidebarState();
   const isEdit = Boolean(tire);
 
   // Form states with initial values matching reference media_1789705587171.png
@@ -2043,16 +2016,53 @@ export function TireDetailFormView({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900">
-      {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-3.5 custom-scrollbar text-xs">
+    <>
+      {/* Backdrop */}
+      {open && (
+        <div
+          onClick={onClose}
+          className={cn(
+            "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
+            isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]"
+          )}
+        />
+      )}
+
+      {/* Slide-over Right Drawer Panel */}
+      <aside
+        aria-hidden={!open}
+        aria-label={tire ? "Edit Tire" : "Add Tire"}
+        className={cn(
+          "fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[540px] sm:max-w-[560px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-all duration-300 ease-out overflow-hidden select-none",
+          open ? "translate-x-0" : "pointer-events-none translate-x-full"
+        )}
+      >
+        {/* Drawer Header */}
+        <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              {tire ? "Edit Tire" : "Add Tire"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close tire drawer"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-3.5 custom-scrollbar text-xs">
         
         {/* 1. Company */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Company <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={company}
               options={COMPANY_OPTIONS}
@@ -2063,11 +2073,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 2. Branch */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Branch <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={branch}
               options={BRANCH_OPTIONS}
@@ -2078,11 +2088,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 3. Tire Brand */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Brand <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={tireBrand}
               options={TIRE_BRAND_OPTIONS}
@@ -2093,11 +2103,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 4. Tire Model */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Model
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={tireModel}
               options={TIRE_MODEL_OPTIONS}
@@ -2108,58 +2118,58 @@ export function TireDetailFormView({
         </div>
 
         {/* 5. Tire Serial No */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Serial No <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={tireSerialNo}
               onChange={(e) => setTireSerialNo(e.target.value)}
               placeholder="e.g. MCH-98214-X"
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
             />
           </div>
         </div>
 
         {/* 6. RFID Tag */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             RFID Tag
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={rfidTag}
               onChange={(e) => setRfidTag(e.target.value)}
               placeholder="e.g. RF-881290"
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium font-mono"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium font-mono"
             />
           </div>
         </div>
 
         {/* 7. Manufacture Date */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Manufacture Date
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="date"
               value={manufactureDate}
               onChange={(e) => setManufactureDate(e.target.value)}
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium cursor-pointer"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium cursor-pointer"
             />
           </div>
         </div>
 
         {/* 8. Size */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Size <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={size}
               options={TIRE_SIZE_OPTIONS}
@@ -2170,11 +2180,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 9. Select Tread Pattern */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Select Tread Pattern
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={treadPattern}
               options={TREAD_PATTERN_OPTIONS}
@@ -2185,35 +2195,35 @@ export function TireDetailFormView({
         </div>
 
         {/* 10. Tire Purchase Date */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Purchase Date
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="date"
               value={purchaseDate}
               onChange={(e) => setPurchaseDate(e.target.value)}
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium cursor-pointer"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium cursor-pointer"
             />
           </div>
         </div>
 
         {/* 11. Price ($) */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Price
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center rounded-md border border-input/80 bg-background shadow-2xs focus-within:border-[#0089FF] focus-within:ring-2 focus-within:ring-[#0089FF]/20 transition-all overflow-hidden">
               <input
                 type="number"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0"
-                className="h-9 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+                className="h-8 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
               />
-              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-9 flex items-center select-none shrink-0">
+              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-8 flex items-center select-none shrink-0">
                 ($)
               </span>
             </div>
@@ -2221,11 +2231,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 12. Tread Depth (mm) */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tread Depth <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center rounded-md border border-input/80 bg-background shadow-2xs focus-within:border-[#0089FF] focus-within:ring-2 focus-within:ring-[#0089FF]/20 transition-all overflow-hidden">
               <input
                 type="number"
@@ -2233,9 +2243,9 @@ export function TireDetailFormView({
                 value={tireDepth}
                 onChange={(e) => setTireDepth(e.target.value)}
                 placeholder="16.0"
-                className="h-9 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+                className="h-8 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
               />
-              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-9 flex items-center select-none shrink-0">
+              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-8 flex items-center select-none shrink-0">
                 (mm)
               </span>
             </div>
@@ -2243,20 +2253,20 @@ export function TireDetailFormView({
         </div>
 
         {/* 13. Tire Predicted Distance (Km / Mile) */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Predicted Distance <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center rounded-md border border-input/80 bg-background shadow-2xs focus-within:border-[#0089FF] focus-within:ring-2 focus-within:ring-[#0089FF]/20 transition-all overflow-hidden">
               <input
                 type="number"
                 value={tirePredictedDistance}
                 onChange={(e) => setTirePredictedDistance(e.target.value)}
                 placeholder="150000"
-                className="h-9 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+                className="h-8 flex-1 bg-transparent px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
               />
-              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-9 flex items-center select-none shrink-0">
+              <span className="px-3 text-xs font-semibold text-muted-foreground border-l border-border/70 bg-muted/30 h-8 flex items-center select-none shrink-0">
                 (Km / Mile)
               </span>
             </div>
@@ -2264,11 +2274,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 14. Tire Condition */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Tire Condition <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-4 text-xs pt-1">
               {(["New", "Retreaded", "Repaired", "Re-grooved"] as TireCondition[]).map((cond) => {
                 const isSelected = tireCondition === cond;
@@ -2292,13 +2302,13 @@ export function TireDetailFormView({
         </div>
 
         {/* 15. Upload Image */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Upload Image <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3">
-              <label className="inline-flex h-9 items-center justify-center rounded-md border border-input/80 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-foreground cursor-pointer transition-all shadow-2xs active:scale-98 shrink-0">
+              <label className="inline-flex h-8 items-center justify-center rounded-md border border-input/80 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-foreground cursor-pointer transition-all shadow-2xs active:scale-98 shrink-0">
                 <Upload className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
                 <span>Choose Files</span>
                 <input
@@ -2319,11 +2329,11 @@ export function TireDetailFormView({
         </div>
 
         {/* 16. Load Index */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Load Index <span className="text-red-500 font-bold ml-0.5">*</span>
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <SelectDropdown
               value={loadIndex}
               options={LOAD_INDEX_OPTIONS}
@@ -2334,27 +2344,27 @@ export function TireDetailFormView({
         </div>
 
         {/* 17. Ply Rating */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
+        <div className="flex items-center gap-4 min-h-[32px]">
+          <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
             Ply Rating
           </label>
-          <div className="w-80 sm:w-96 max-w-md">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={plyRating}
               onChange={(e) => setPlyRating(e.target.value)}
               placeholder="e.g. 16PR"
-              className="h-9 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
+              className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground/60 shadow-2xs transition-all focus:border-[#0089FF] focus:outline-none focus:ring-2 focus:ring-[#0089FF]/20 font-medium"
             />
           </div>
         </div>
       </div>
 
-      {/* Horizontal divider with 20px space from left and right */}
-      <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+      {/* Horizontal divider */}
+      <div className="mx-6 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
       {/* Standard Bottom Footer Frame with Action Buttons */}
-      <footer className="flex h-12 items-center justify-start gap-2.5 px-5 bg-white dark:bg-slate-900 shrink-0 select-none">
+      <footer className="flex h-14 items-center justify-between px-6 bg-white dark:bg-slate-900 shrink-0 select-none">
         <button
           type="button"
           onClick={handleReset}
@@ -2363,29 +2373,44 @@ export function TireDetailFormView({
           <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
           <span>Reset</span>
         </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
-        >
-          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-          <span>Save</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98"
+          >
+            <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Save</span>
+          </button>
+        </div>
       </footer>
-    </div>
+    </aside>
+  </>
   );
 }
 
+export { TireDrawer as TireDetailFormView };
+
 /* =========================================================================
-   In-Screen Tire Upload Form View
+   Slide-over Right Drawer for Tire Bulk Upload
    ========================================================================= */
-export function TireUploadFormView({
+export function TireUploadDrawer({
+  open,
+  onClose,
   onUploadSuccess,
-  onCancel,
 }: {
+  open: boolean;
+  onClose: () => void;
   onUploadSuccess: (importedTires: TireItem[]) => void;
-  onCancel: () => void;
 }) {
+  const { isCollapsed } = useSidebarState();
   const [company, setCompany] = useState("HP Company");
   const [branch, setBranch] = useState("Central Branch");
   const [tireBrand, setTireBrand] = useState("Michelin");
@@ -2482,116 +2507,185 @@ export function TireUploadFormView({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900">
-      {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-4 custom-scrollbar text-xs">
-        
-        {/* 1. Company */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Company :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md">
-            <SelectDropdown
-              value={company}
-              options={COMPANY_OPTIONS}
-              onChange={setCompany}
-              placeholder="Select Company"
-            />
-          </div>
-        </div>
+    <>
+      {/* Semi-transparent backdrop blur */}
+      <div
+        className={cn(
+          "fixed inset-0 top-[45px] z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300",
+          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        )}
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
-        {/* 2. Branch */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Branch :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md">
-            <SelectDropdown
-              value={branch}
-              options={BRANCH_OPTIONS}
-              onChange={setBranch}
-              placeholder="Select Branch"
-            />
+      {/* Slide-over Right Drawer Panel */}
+      <aside
+        aria-hidden={!open}
+        aria-label="Tire Upload"
+        className={cn(
+          "fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[540px] sm:max-w-[560px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl transition-all duration-300 ease-out overflow-hidden select-none",
+          open ? "translate-x-0" : "pointer-events-none translate-x-full"
+        )}
+      >
+        {/* Drawer Header */}
+        <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              Tire Upload
+            </h2>
           </div>
-        </div>
+          <button
+            type="button"
+            aria-label="Close upload drawer"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
 
-        {/* 3. Tire Brand */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Tire Brand :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md">
-            <SelectDropdown
-              value={tireBrand}
-              options={TIRE_BRAND_OPTIONS}
-              onChange={setTireBrand}
-              placeholder="Select Tire Brand"
-            />
+        {/* Scrollable Form Body with Field-Beside-Value horizontal layout */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-3.5 custom-scrollbar text-xs">
+          {/* 1. Company */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Company :
+            </label>
+            <div className="flex-1 min-w-0">
+              <SelectDropdown
+                value={company}
+                options={COMPANY_OPTIONS}
+                onChange={setCompany}
+                placeholder="Select Company"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* 4. Tire Model */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Tire Model :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md">
-            <SelectDropdown
-              value={tireModel}
-              options={TIRE_MODEL_OPTIONS}
-              onChange={setTireModel}
-              placeholder="Select Tire Model"
-            />
+          {/* 2. Branch */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Branch :
+            </label>
+            <div className="flex-1 min-w-0">
+              <SelectDropdown
+                value={branch}
+                options={BRANCH_OPTIONS}
+                onChange={setBranch}
+                placeholder="Select Branch"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* 5. Excel File */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Excel File :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md">
-            <div className="flex items-center gap-3">
-              <label className="inline-flex h-9 items-center justify-center rounded-md border border-input/80 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-foreground cursor-pointer transition-all shadow-2xs active:scale-98 shrink-0">
-                <Upload className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
-                <span>Choose File</span>
-                <input
-                  type="file"
-                  accept=".xlsx,.xls,.csv"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) setExcelFileName(file.name);
-                  }}
-                />
-              </label>
-              <span className="text-xs text-muted-foreground truncate font-medium">
-                {excelFileName || "No file chosen"}
-              </span>
+          {/* 3. Tire Brand */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Tire Brand :
+            </label>
+            <div className="flex-1 min-w-0">
+              <SelectDropdown
+                value={tireBrand}
+                options={TIRE_BRAND_OPTIONS}
+                onChange={setTireBrand}
+                placeholder="Select Tire Brand"
+              />
+            </div>
+          </div>
+
+          {/* 4. Tire Model */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Tire Model :
+            </label>
+            <div className="flex-1 min-w-0">
+              <SelectDropdown
+                value={tireModel}
+                options={TIRE_MODEL_OPTIONS}
+                onChange={setTireModel}
+                placeholder="Select Tire Model"
+              />
+            </div>
+          </div>
+
+          {/* 5. Excel File */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Excel File :
+            </label>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3">
+                <label className="inline-flex h-8 items-center justify-center rounded-md border border-input/80 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3.5 text-xs font-semibold text-foreground cursor-pointer transition-all shadow-2xs active:scale-98 shrink-0">
+                  <Upload className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+                  <span>Choose File</span>
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setExcelFileName(file.name);
+                    }}
+                  />
+                </label>
+                <span className="text-xs text-muted-foreground truncate font-medium">
+                  {excelFileName || "No file chosen"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 6. Sample File */}
+          <div className="flex items-center gap-4 min-h-[32px]">
+            <label className="w-36 sm:w-40 text-left text-xs font-semibold text-foreground shrink-0">
+              Sample File :
+            </label>
+            <div className="flex-1 min-w-0 flex items-center">
+              <button
+                type="button"
+                onClick={handleDownloadSampleFile}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0089FF] hover:underline cursor-pointer transition-colors"
+              >
+                <ArrowDownToLine className="h-3.5 w-3.5" />
+                <span>Download sample file</span>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* 6. Sample File */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-h-[36px]">
-          <label className="w-36 sm:w-44 text-left text-xs font-semibold text-foreground shrink-0">
-            Sample File :
-          </label>
-          <div className="w-80 sm:w-96 max-w-md flex items-center">
+        {/* Horizontal divider */}
+        <div className="mx-6 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+
+        {/* Standard Bottom Footer Frame with Action Buttons */}
+        <footer className="flex h-14 items-center justify-between px-6 bg-white dark:bg-slate-900 shrink-0 select-none">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#DFE3EB] dark:border-slate-700 bg-background px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-[#0089FF]/40 transition-all cursor-pointer shadow-2xs active:scale-98"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+            <span>Reset</span>
+          </button>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleDownloadSampleFile}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0089FF] hover:underline cursor-pointer transition-colors"
+              onClick={onClose}
+              className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs"
             >
-              <ArrowDownToLine className="h-3.5 w-3.5" />
-              <span>Download sample file</span>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleUploadSubmit}
+              disabled={isProcessing}
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-5 text-xs font-semibold text-white shadow-xs transition-all cursor-pointer active:scale-98 disabled:opacity-50"
+            >
+              <Upload className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>{isProcessing ? "Importing..." : "Upload & Import"}</span>
             </button>
           </div>
-        </div>
-
-        
-      </div>
-    </div>
+        </footer>
+      </aside>
+    </>
   );
 }
+
+export { TireUploadDrawer as TireUploadFormView };

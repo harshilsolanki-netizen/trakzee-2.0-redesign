@@ -361,7 +361,7 @@ export function TemperatureSummaryReport() {
           <table className="w-full border-collapse text-left text-xs whitespace-nowrap">
             <thead className="sticky top-0 z-10 bg-nav text-nav-foreground text-[11px] select-none">
               {/* Header Level 1 */}
-              <tr className="border-b border-border/40 divide-x divide-white/10">
+              <tr className="border-b border-[#DFE3EB] dark:border-slate-700">
                 <th
                   rowSpan={2}
                   className="w-10 px-2 py-2 text-center font-semibold"
@@ -410,7 +410,7 @@ export function TemperatureSummaryReport() {
                 </th>
               </tr>
               {/* Header Level 2 */}
-              <tr className="border-b border-border/60 divide-x divide-white/10 text-[10px] bg-nav/95">
+              <tr className="border-b border-[#DFE3EB] dark:border-slate-700 text-[10px] bg-nav/95">
                 <th className="px-2.5 py-1 text-center font-medium">
                   Temperature
                 </th>
@@ -436,7 +436,7 @@ export function TemperatureSummaryReport() {
                     <tr
                       onClick={() => toggleExpand(row.id)}
                       className={cn(
-                        "transition-colors duration-75 cursor-pointer divide-x divide-border/50",
+                        "transition-colors duration-75 cursor-pointer border-b border-[#DFE3EB] dark:border-slate-700",
                         isExpanded
                           ? "bg-amber-100/50 dark:bg-amber-950/40 font-medium"
                           : "hover:bg-muted/50",
@@ -550,7 +550,7 @@ export function TemperatureSummaryReport() {
                           <div className="overflow-hidden rounded border border-border/80 bg-surface shadow-xs">
                             <table className="w-full border-collapse text-left text-xs">
                               <thead className="bg-muted/70 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border">
-                                <tr className="divide-x divide-border/60">
+                                <tr>
                                   <th className="px-3 py-2">Date</th>
                                   <th className="px-3 py-2 text-right">
                                     Distance (km)
@@ -584,7 +584,7 @@ export function TemperatureSummaryReport() {
                                 {row.daily.map((d, i) => (
                                   <tr
                                     key={i}
-                                    className="hover:bg-muted/40 divide-x divide-border/40"
+                                    className="hover:bg-muted/40"
                                   >
                                     <td className="px-3 py-1.5 font-medium text-foreground">
                                       {d.date}

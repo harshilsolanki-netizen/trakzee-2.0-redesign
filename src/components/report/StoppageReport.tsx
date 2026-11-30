@@ -760,9 +760,9 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900 select-none font-sans">
-      {/* ── 1. HEADER TITLE ROW (Matches ReportPage.tsx single view: text-[24px] font-medium tracking-tight px-5 pt-5 pb-2.5) ── */}
+      {/* ── 1. HEADER TITLE ROW (Matches ReportPage.tsx single view: text-[20px] font-semibold tracking-tight px-5 pt-[15px] pb-1.5) ── */}
       {(!hideTitle || level === 1) && (
-        <div className="flex items-center justify-between px-5 pt-5 pb-2.5 select-none shrink-0 bg-white dark:bg-slate-900">
+        <div className="flex items-center justify-between px-5 pt-[15px] pb-1.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
             {level === 1 ? (
               <button
@@ -792,15 +792,15 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
               </button>
             )}
 
-            <h1 className="text-[24px] font-medium text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-[20px] font-semibold text-slate-900 dark:text-white tracking-tight leading-tight">
               {level === 0 ? "Stoppage Summary" : "Stoppage Detailed Report"}
             </h1>
           </div>
         </div>
       )}
 
-      {/* ── 2. QUICK FILTER TOOLBAR ROW (Matches ReportPage.tsx: px-5 pt-3.5 pb-3.5 with exact pill styles) ── */}
-      <div className="relative z-10 flex min-h-[48px] items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 pt-3.5 pb-3.5 shrink-0 select-none">
+      {/* ── 2. QUICK FILTER TOOLBAR ROW (Matches ReportPage.tsx single view: px-5 pt-0.5 pb-2.5) ── */}
+      <div className="relative z-10 flex min-h-[40px] items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 pt-0.5 pb-2.5 shrink-0 select-none">
         {/* Left: Quick Filters */}
         <div className="flex items-center min-w-0 flex-1 overflow-x-auto scrollbar-none gap-2 text-xs text-muted-foreground shrink-0 whitespace-nowrap">
           {/* Date Range Dropdown Popover */}
@@ -1440,14 +1440,14 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
       {/* ── 3. HORIZONTAL DIVIDER WITH 20px (mx-5) MARGIN ── */}
       <div className="mx-5 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
 
-      {/* ── 4. TABLE SCROLL AREA (Matches ReportPage.tsx: pt-1 mx-5 bg-white dark:bg-slate-900) ── */}
-      <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth pt-1 mx-5 bg-white dark:bg-slate-900">
+      {/* ── 4. TABLE SCROLL AREA (Matches ReportPage.tsx: mx-5 bg-white dark:bg-slate-900) ── */}
+      <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain scroll-smooth mx-5 bg-white dark:bg-slate-900">
         {level === 0 ? (
           /* ========================================================================= */
           /* STOPPAGE SUMMARY TABLE (Exact typography, row heights, and borders)      */
           /* ========================================================================= */
           <table className="w-full min-w-[1700px] text-xs border-collapse">
-            <thead className="sticky top-0 z-20 shadow-xs">
+            <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
               <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none">
                 <th
                   scope="col"
@@ -1578,7 +1578,7 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
           /* STOPPAGE DETAILED REPORT TABLE (With grouped SPEED and TEMPERATURE)      */
           /* ========================================================================= */
           <table className="w-full min-w-[1900px] text-xs border-collapse">
-            <thead className="sticky top-0 z-20 shadow-xs">
+            <thead className="sticky top-0 z-20 shadow-xs bg-white dark:bg-slate-900">
               <tr className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold tracking-wider text-[11px] uppercase border-b border-[#DFE3EB] dark:border-slate-700 select-none">
                 <th rowSpan={2} className="sticky left-0 z-30 w-[110px] min-w-[110px] max-w-[110px] bg-white dark:bg-slate-900 px-2.5 py-2 text-left whitespace-nowrap border-b border-[#DFE3EB] dark:border-slate-700 align-middle">
                   <div className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
