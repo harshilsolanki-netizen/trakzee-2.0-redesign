@@ -28,6 +28,209 @@ export type ZioResponseResult = {
   scoreData?: VehicleScoreContext | null | undefined;
 };
 
+const GENERIC_ZIO_TITLES = new Set([
+  "Zio",
+  "Fleet Assistant Chat",
+  "New Conversation",
+  "Trakzee 2.0 Telematics Copilot",
+]);
+
+export function isGenericZioTitle(title?: string | null): boolean {
+  if (!title) return true;
+  return GENERIC_ZIO_TITLES.has(title.trim());
+}
+
+function cleanMarkdownHeading(raw: string): string {
+  return raw
+    .replace(/^###\s*/, "")
+    .replace(/\*\*/g, "")
+    .replace(/\[[^\]]+\]/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatCustomPromptTitle(rawQuery: string): string | null {
+  const cleaned = rawQuery
+    .trim()
+    .replace(/^###?\s*/, "")
+    .replace(/[?;!.,:]+$/g, "")
+    .replace(
+      /^(please|can you|could you|would you|show me|provide me|give me|tell me|i want to|help me)\s+/i,
+      "",
+    )
+    .replace(/^(the|a|an)\s+/i, "")
+    .trim();
+
+  if (!cleaned) return null;
+
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  const meaningfulWords = words.filter((w) => /[a-zA-Z]{2,}/.test(w));
+  const lowered = cleaned.toLowerCase();
+  const greetingOnly = new Set([
+    "hi",
+    "hii",
+    "hello",
+    "hey",
+    "test",
+    "testing",
+    "ok",
+    "okay",
+    "thanks",
+    "thank you",
+    "yo",
+    "sup",
+  ]);
+
+  if (greetingOnly.has(lowered)) return null;
+  if (meaningfulWords.length < 2 && cleaned.length < 6) return null;
+  if (words.length === 1 && !/[aeiouAEIOU]/.test(cleaned)) return null;
+
+  const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return capitalized.length > 44
+    ? capitalized.slice(0, 44).trimEnd() + "..."
+    : capitalized;
+}
+
+/** Derive a concise, contextual header title for a Zio chat conversation. */
+export function deriveZioChatTitle(
+  query: string,
+  options?: {
+    responseContent?: string;
+    appScreenType?: ApplicationScreenType | null;
+    scoreData?: VehicleScoreContext | null;
+  },
+): string {
+  const q = query.toLowerCase().trim();
+  const appScreen = options?.appScreenType;
+  const scoreData = options?.scoreData;
+  const responseContent = options?.responseContent;
+
+  if (q.includes("idle report")) return "Idle Report by Driver";
+  if (q.includes("daily briefing")) return "Daily Fleet Briefing";
+
+  if (appScreen === "travel-history") return "Travel History Report";
+  if (
+    appScreen === "travel-summary" ||
+    appScreen === "travel-question-1" ||
+    appScreen === "travel-question-2" ||
+    appScreen === "travel-question-3"
+  ) {
+    return q.includes("history")
+      ? "Travel History Report"
+      : "Travel Summary Report";
+  }
+  if (
+    appScreen === "fuel-report" ||
+    appScreen === "fuel-report-questions" ||
+    appScreen === "fuel-question-1" ||
+    appScreen === "fuel-question-2" ||
+    appScreen === "fuel-question-3"
+  ) {
+    return q.includes("fill-drain") || q.includes("fill drain")
+      ? "Fill-Drain Fuel Telemetry Report"
+      : "Fuel Report (Last 15 Days)";
+  }
+  if (appScreen === "trip-summary") return "Trip Summary & Route Logs";
+  if (appScreen === "safety-distribution") return "Driver Safety Distribution";
+  if (appScreen === "fleet-map") return "Live GPS Fleet Tracking";
+  if (appScreen === "today-activity") return "Today's Activity Timeline";
+  if (appScreen === "add-object-walkthrough") return "Add Vehicle Walkthrough";
+  if (appScreen === "company-walkthrough") return "Create Company Account Guide";
+
+  if (appScreen === "vehicle-score") {
+    const vehicleSuffix = scoreData?.name ? ` — ${scoreData.name}` : "";
+    if (q.includes("why is the safety low") || (q.includes("safety") && q.includes("low"))) {
+      return `Safety Analysis${vehicleSuffix}`;
+    }
+    if (q.includes("issue") || q.includes("biggest")) {
+      return `Primary Issue${vehicleSuffix}`;
+    }
+    if (q.includes("improve") || q.includes("how to")) {
+      return `Score Roadmap${vehicleSuffix}`;
+    }
+    return vehicleSuffix
+      ? `Vehicle Scorecard${vehicleSuffix}`
+      : "Fleet Safety & Score Analysis";
+  }
+
+  // Extract heading from streamed assistant response if present
+  if (responseContent) {
+    const firstHeading = responseContent
+      .split("\n")
+      .find((line) => line.startsWith("### "));
+    if (firstHeading) {
+      const cleanedHeading = cleanMarkdownHeading(firstHeading);
+      if (cleanedHeading && cleanedHeading.toLowerCase() !== "zio") {
+        // Prefer user's meaningful custom topic over generic copilot heading
+        if (cleanedHeading === "Trakzee 2.0 Telematics Copilot") {
+          return formatCustomPromptTitle(query) || cleanedHeading;
+        }
+        return cleanedHeading;
+      }
+    }
+  }
+
+  // Early query-based matching (while streaming or before assistant responds)
+  if (
+    q.includes("insight") ||
+    q.includes("analyze this widget") ||
+    q.includes("insights of this widget") ||
+    q.includes("insights on this widget")
+  ) {
+    if (q.includes("battery")) return "AI Insights — Battery Status";
+    if (q.includes("lock") || q.includes("remote")) return "AI Insights — Remotely Lock Status";
+    if (q.includes("alert") || q.includes("breakdown")) return "AI Insights — Alerts Breakdown";
+    if (q.includes("heat") || q.includes("event")) return "AI Insights — Event Heatmap";
+    return "AI Insights — Fleet Status";
+  }
+
+  if (q.includes("saved artifacts")) return "Saved Reports & Artifacts";
+  if (q.includes("available templates")) return "Templates & Starting Points";
+  if (q.includes("scheduled reports")) return "Scheduled Reports & Deliveries";
+  if (q.includes("shared artifacts")) return "Shared Artifacts & Permissions";
+  if (q.includes("idle report")) return "Idle Report by Driver";
+  if (q.includes("daily briefing")) return "Daily Fleet Briefing";
+
+  if (q.includes("company") && (q.includes("create") || q.includes("add") || q.includes("how") || q.includes("walkthrough"))) {
+    return "Create Company Account Guide";
+  }
+  if ((q.includes("add") || q.includes("create")) && (q.includes("vehicle") || q.includes("object"))) {
+    return "Add Vehicle Walkthrough";
+  }
+  if (q.includes("travel")) {
+    return q.includes("history") ? "Travel History Report" : "Travel Summary Report";
+  }
+  if (q.includes("fuel") || q.includes("fill-drain") || q.includes("fill drain")) {
+    return "Fuel Report (Last 15 Days)";
+  }
+  if (q.includes("trip summary") || q.includes("trip report")) {
+    return "Trip Summary & Route Logs";
+  }
+  if (q.includes("safety distribution")) return "Driver Safety Distribution";
+  if (q.includes("where are my vehicles") || q.includes("live tracking") || q.includes("live gps")) {
+    return "Live GPS Fleet Tracking";
+  }
+  if (q.includes("today activity") || q.includes("activity timeline")) {
+    return "Today's Activity Timeline";
+  }
+  if (q.includes("overspeed")) return "Overspeeding Analysis";
+  if (q.includes("harsh") || q.includes("brak") || q.includes("decel")) {
+    return "Harsh Deceleration Analysis";
+  }
+  if (q.includes("fatigue") || q.includes("dms") || q.includes("distraction")) {
+    return "DMS Driver Fatigue & Distraction";
+  }
+  if (q.includes("fleet dashboard") || q.includes("dashboard")) {
+    return "Executive Fleet Dashboard";
+  }
+  if (q.includes("safety") || q.includes("score") || q.includes("rating")) {
+    return "Fleet Safety & Score Analysis";
+  }
+
+  return formatCustomPromptTitle(query) || "Fleet Assistant Chat";
+}
+
 export function getVehicleScoreData(v: FleetObject): VehicleScoreContext {
   const hash = (s: string) =>
     [...s].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) | 0, 7);

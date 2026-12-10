@@ -48,6 +48,12 @@ import { ScoreDistributionWidget } from "./widgets/ScoreDistributionWidget";
 import { CameraStatusWidget } from "./widgets/CameraStatusWidget";
 import { ShiftComplianceWidget } from "./widgets/ShiftComplianceWidget";
 import { TariffWidget } from "./widgets/TariffWidget";
+import { TemperatureSummaryWidget } from "./widgets/TemperatureSummaryWidget";
+import {
+  DriverReminderWidget,
+  MaintenanceReminderWidget,
+  RenewalReminderWidget,
+} from "./widgets/ReminderWidgets";
 
 const MAP: Record<WidgetId, (props: { id?: WidgetId }) => ReactElement> = {
   // Row 1
@@ -112,6 +118,10 @@ const MAP: Record<WidgetId, (props: { id?: WidgetId }) => ReactElement> = {
 
   // Row 12
   "tariff": TariffWidget,
+  "temperature-alert": TemperatureSummaryWidget,
+  "driver-reminder": DriverReminderWidget,
+  "maintenance-reminder": MaintenanceReminderWidget,
+  "renewal-reminder": RenewalReminderWidget,
 };
 
 const SIZE_CLASSES: Record<WidgetSize, string> = {

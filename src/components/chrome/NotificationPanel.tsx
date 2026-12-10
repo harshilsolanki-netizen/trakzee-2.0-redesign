@@ -1,7 +1,11 @@
-import { AlertTriangle, Car, MapPin, TriangleAlert, User, X } from "lucide-react";
+import { AlertTriangle, Car, MapPin, RotateCcw, TriangleAlert, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useSidebarState } from "@/lib/useSidebarState";
+import {
+  resetAllOverlayPositions,
+  useFloatingOverlayVisibility,
+} from "@/lib/useFloatingOverlays";
 import { cn } from "@/lib/utils";
 
 type Severity = "high" | "medium" | "low";
@@ -103,6 +107,10 @@ export function NotificationPanel({
   );
   const [severity, setSeverity] = useState<Severity | null>(null);
   const [cleared, setCleared] = useState(false);
+  const [showAnnouncements, setShowAnnouncements] =
+    useFloatingOverlayVisibility("announcements");
+  const [showAIPriority, setShowAIPriority] =
+    useFloatingOverlayVisibility("ai-priority");
 
   // Close on Escape key
   useEffect(() => {
@@ -355,6 +363,100 @@ export function NotificationPanel({
             </article>
           </div>
         )}
+
+        {/* Footer: Floating Overlay Visibility Controls */}
+        <div className="border-t border-border bg-muted/20 px-4 py-3 space-y-2.5 shrink-0 select-none">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Floating Overlays
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                resetAllOverlayPositions();
+                toast.success("Floating overlay positions reset");
+              }}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0089FF] hover:underline cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset position</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showAnnouncements}
+              onClick={() => {
+                const next = !showAnnouncements;
+                setShowAnnouncements(next);
+                toast.success(
+                  next
+                    ? "Floating Announcements enabled"
+                    : "Floating Announcements hidden"
+                );
+              }}
+              className={cn(
+                "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer",
+                showAnnouncements
+                  ? "border-[#0089FF]/40 bg-[#0089FF]/5 text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span className="text-xs font-medium truncate">Announcements</span>
+              <span
+                className={cn(
+                  "inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  showAnnouncements ? "bg-[#0089FF]" : "bg-slate-300 dark:bg-slate-700"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-3 w-3 rounded-full bg-white shadow-xs transition-transform",
+                    showAnnouncements ? "translate-x-3" : "translate-x-0"
+                  )}
+                />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showAIPriority}
+              onClick={() => {
+                const next = !showAIPriority;
+                setShowAIPriority(next);
+                toast.success(
+                  next
+                    ? "AI Priority feed enabled"
+                    : "AI Priority feed hidden"
+                );
+              }}
+              className={cn(
+                "flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer",
+                showAIPriority
+                  ? "border-[#CC0000]/40 bg-[#CC0000]/5 text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span className="text-xs font-medium truncate">AI Priority</span>
+              <span
+                className={cn(
+                  "inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                  showAIPriority ? "bg-[#CC0000]" : "bg-slate-300 dark:bg-slate-700"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-3 w-3 rounded-full bg-white shadow-xs transition-transform",
+                    showAIPriority ? "translate-x-3" : "translate-x-0"
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
       </aside>
     </>
   );

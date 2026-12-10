@@ -38,6 +38,22 @@ const DASHBOARD_OPTIONS: DashboardOption[] = [
     iconBg: "bg-blue-500/15 border-blue-500/30",
   },
   {
+    id: "temperature",
+    title: "Temperature Dashboard",
+    path: "/temperature-dashboard",
+    icon: Thermometer,
+    iconColor: "text-cyan-400",
+    iconBg: "bg-cyan-500/15 border-cyan-500/30",
+  },
+  {
+    id: "fuel",
+    title: "Fuel Dashboard",
+    path: "/fuel-dashboard",
+    icon: Fuel,
+    iconColor: "text-emerald-400",
+    iconBg: "bg-emerald-500/15 border-emerald-500/30",
+  },
+  {
     id: "safety",
     title: "Safety Dashboard",
     path: "/safety-dashboard",
@@ -58,6 +74,8 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
 
   const isDashboardRoute =
     location.pathname === "/" ||
+    location.pathname.startsWith("/temperature-dashboard") ||
+    location.pathname.startsWith("/fuel-dashboard") ||
     location.pathname.startsWith("/safety-dashboard");
 
   // Click outside, ESC listeners, and trigger position update (open beside dashboard icon)
@@ -249,7 +267,7 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
                 </div>
               </div>
 
-              {/* Direct List of 3 Dashboard Options (Clean: Only Icon, Title & Active Checkmark) */}
+              {/* Direct List of Dashboard Options (Clean: Only Icon, Title & Active Checkmark) */}
               <div className="p-2 space-y-1.5 max-h-[65vh] overflow-y-auto">
                 {filteredOptions.length === 0 ? (
                   <div className="py-8 text-center text-xs text-slate-400">

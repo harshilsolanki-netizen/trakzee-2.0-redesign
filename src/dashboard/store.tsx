@@ -57,13 +57,17 @@ export const ALL_REFERENCE_WIDGETS: WidgetId[] = [
   // Row 6 (1 + 2 = 3)
   "job-status",
   "fleet-fuel",
-  // Row 7 (6 Individual Mini Alarm Indicator Widgets)
+  // Row 7 (6 Individual Mini Alarm Indicator Widgets + Temperature + Reminders)
   "overspeed-alarm",
   "harsh-cornering-alarm",
   "ac-freeze-alarm",
   "high-temp-alarm",
   "panic-sos-alarm",
   "collision-alarm",
+  "temperature-alert",
+  "driver-reminder",
+  "maintenance-reminder",
+  "renewal-reminder",
   // Row 8 (Fleet Usage + 4 Individual 0.5x0.5 Operational Metric Widgets)
   "fleet-usage",
   "fleet-efficiency",
@@ -141,6 +145,10 @@ export const DEFAULT_WIDGET_SIZES: Record<string, WidgetSize> = {
   "shift-compliance": "small",
   // Row 13
   "tariff": "mini",
+  "temperature-alert": "mini",
+  "driver-reminder": "mini",
+  "maintenance-reminder": "mini",
+  "renewal-reminder": "mini",
 };
 
 const DEFAULT_STATE: State = {
@@ -169,6 +177,7 @@ const DEFAULT_STATE: State = {
         "battery-degradation",
         "engine-efficiency",
         "camera-status",
+        "temperature-alert",
       ],
       widgetSizes: DEFAULT_WIDGET_SIZES,
       range: "7d",
@@ -185,6 +194,7 @@ const DEFAULT_STATE: State = {
         "high-temp-alarm",
         "panic-sos-alarm",
         "collision-alarm",
+        "temperature-alert",
         "alerts-breakdown",
         "geo-calibration-alerts",
         "sos-alerts",
@@ -206,6 +216,7 @@ const DEFAULT_STATE: State = {
         "fleet-stress-index",
         "risky-drivers",
         "shift-compliance",
+        "driver-reminder",
       ],
       widgetSizes: DEFAULT_WIDGET_SIZES,
       range: "7d",
@@ -226,6 +237,8 @@ const DEFAULT_STATE: State = {
         "carbon-emission",
         "active-alerts",
         "fleet-status",
+        "maintenance-reminder",
+        "renewal-reminder",
       ],
       widgetSizes: DEFAULT_WIDGET_SIZES,
       range: "7d",
@@ -289,6 +302,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<State>;
+        const tempMigrated =
+          localStorage.getItem("fleet-dashboard-temp-widget-v2") === "done";
+        const remindersMigrated =
+          localStorage.getItem("fleet-dashboard-reminders-v1") === "done";
         if (parsed?.tabs?.length) {
           const validIds = new Set(WIDGET_CATALOG.map((w) => w.id));
           const mergedTabs = parsed.tabs.map((t) => {
@@ -312,6 +329,45 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
                 );
               } else if (validIds.has(id)) {
                 expandedWidgets.push(id);
+              }
+            }
+            if (
+              !tempMigrated &&
+              (t.id === "overview" || t.id === "hardware" || t.id === "safety") &&
+              !expandedWidgets.includes("temperature-alert")
+            ) {
+              const collisionIdx = expandedWidgets.indexOf("collision-alarm");
+              if (collisionIdx >= 0) {
+                expandedWidgets.splice(collisionIdx + 1, 0, "temperature-alert");
+              } else {
+                expandedWidgets.push("temperature-alert");
+              }
+            }
+            if (!remindersMigrated) {
+              if (t.id === "overview") {
+                const toInsert = (
+                  ["driver-reminder", "maintenance-reminder", "renewal-reminder"] as WidgetId[]
+                ).filter((w) => !expandedWidgets.includes(w));
+                if (toInsert.length > 0) {
+                  const tempIdx = expandedWidgets.indexOf("temperature-alert");
+                  if (tempIdx >= 0) {
+                    expandedWidgets.splice(tempIdx + 1, 0, ...toInsert);
+                  } else {
+                    expandedWidgets.push(...toInsert);
+                  }
+                }
+              } else if (
+                t.id === "drivers" &&
+                !expandedWidgets.includes("driver-reminder")
+              ) {
+                expandedWidgets.push("driver-reminder");
+              } else if (t.id === "operations") {
+                for (const w of [
+                  "maintenance-reminder",
+                  "renewal-reminder",
+                ] as WidgetId[]) {
+                  if (!expandedWidgets.includes(w)) expandedWidgets.push(w);
+                }
               }
             }
             const cleanSizes: Record<string, WidgetSize> = {
@@ -356,6 +412,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem("fleet-dashboard-temp-widget-v2", "done");
+      localStorage.setItem("fleet-dashboard-reminders-v1", "done");
     } catch {
       /* storage full or unavailable */
     }

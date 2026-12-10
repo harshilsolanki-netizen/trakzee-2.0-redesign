@@ -197,3 +197,25 @@ export const SHIFT_COMPLIANCE_DATA = {
     { day: "Sun", hours: 7.5 },
   ],
 };
+
+export const TEMPERATURE_WIDGET_DATA = {
+  minTemp: "13 C",
+  maxTemp: "48 C",
+  alertsCount: 35,
+  vehiclesPctLabel: "10% vehicles",
+};
+
+export const REMINDER_WIDGETS_DATA = {
+  "driver-reminder": {
+    due: 6,
+    overdue: 19,
+  },
+  "maintenance-reminder": {
+    due: 8,
+    overdue: 11,
+  },
+  "renewal-reminder": {
+    due: 3,
+    overdue: 15,
+  },
+} as const;

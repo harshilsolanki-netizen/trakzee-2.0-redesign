@@ -46,6 +46,7 @@ export function WidgetCard({
   range,
   onRangeChange,
   extraControls,
+  hideFilterPill = false,
 }: {
   id: WidgetId;
   info?: string;
@@ -55,6 +56,7 @@ export function WidgetCard({
   range?: Range;
   onRangeChange?: (r: Range) => void;
   extraControls?: ReactNode;
+  hideFilterPill?: boolean;
 }) {
   const meta = widgetMeta(id);
   const { settings, activeTab } = useDashboard();
@@ -107,18 +109,26 @@ export function WidgetCard({
   const header = (
     <div
       className={cn(
-        "flex items-center justify-between bg-transparent rounded-t-xl select-none shrink-0",
-        isMini ? "px-2 py-1 min-h-[36px] gap-1" : "px-3 py-1.5 min-h-[44px] gap-1.5",
+        "relative flex items-center justify-between bg-transparent rounded-t-xl select-none shrink-0",
+        isMini
+          ? hideFilterPill
+            ? "px-2.5 pt-2 pb-0.5 min-h-[28px] gap-1"
+            : "px-2 py-1 min-h-[36px] gap-1"
+          : "px-3 py-1.5 min-h-[44px] gap-1.5",
         headerClassName,
       )}
     >
-      <div className="flex flex-col min-w-0 justify-center">
+      <div className="flex flex-col min-w-0 justify-center flex-1">
         <div className="flex items-center gap-1 min-w-0">
           <h2
             title={meta.title}
             className={cn(
-              "font-bold text-foreground tracking-tight truncate",
-              isMini ? "text-[13px] max-w-[95px]" : "text-[14px] max-w-[200px] sm:max-w-[260px]",
+              "font-bold text-foreground tracking-tight",
+              isMini
+                ? hideFilterPill
+                  ? "text-[13px] max-w-full pr-5 line-clamp-2 leading-tight"
+                  : "text-[13px] max-w-[125px] pr-4 truncate"
+                : "text-[14px] max-w-[200px] sm:max-w-[260px] truncate",
             )}
           >
             {meta.title}
@@ -140,16 +150,18 @@ export function WidgetCard({
         </div>
 
         {/* Applied Filter Pill (matching reference image: [Today] / [Yesterday]) */}
-        <div className="flex items-center gap-1 mt-0.5">
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            title="Filter applied: click to change"
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-all cursor-pointer shadow-2xs active:scale-95"
-          >
-            <span>{selectedFilter}</span>
-          </button>
-        </div>
+        {!hideFilterPill && (
+          <div className="flex items-center gap-1 mt-0.5">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              title="Filter applied: click to change"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 transition-all cursor-pointer shadow-2xs active:scale-95"
+            >
+              <span>{selectedFilter}</span>
+            </button>
+          </div>
+        )}
       </div>
       <div
         className="flex items-center gap-0.5 shrink-0"
@@ -161,6 +173,8 @@ export function WidgetCard({
         <div
           className={cn(
             "flex items-center gap-0.5 transition-opacity duration-150",
+            isMini &&
+              "absolute right-7 top-1 z-10 rounded-md bg-white/95 dark:bg-slate-900/95 shadow-sm border border-border/60 px-0.5 backdrop-blur-xs",
             menuOpen
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-events-none group-hover:pointer-events-auto focus-within:pointer-events-auto",

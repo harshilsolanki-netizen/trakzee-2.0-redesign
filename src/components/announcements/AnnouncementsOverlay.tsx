@@ -4,13 +4,20 @@ import {
   X,
   ArrowLeft,
   ChevronRight,
+  GripVertical,
+  Minus,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AnnouncementBullhornIcon } from "@/components/icons/AnnouncementBullhornIcon";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  useFloatingDrag,
+  useFloatingOverlayVisibility,
+} from "@/lib/useFloatingOverlays";
 import { cn } from "@/lib/utils";
 
 export interface AnnouncementItem {
@@ -66,12 +73,15 @@ export function AnnouncementsOverlay({
   onClose,
   className,
 }: AnnouncementsOverlayProps) {
+  const [isVisible, setIsVisible] = useFloatingOverlayVisibility("announcements");
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [isHistoryView, setIsHistoryView] = useState(false);
   const [items, setItems] = useState<AnnouncementItem[]>(announcements);
   const [selectedId, setSelectedId] = useState<string>(
     announcements[0]?.id || ""
   );
+  const { elementRef, position, isDragging, didDragRef, handlePointerDown } =
+    useFloatingDrag("announcements", `${isVisible}-${isOpen}-${isHistoryView}`);
 
   // Allow other components to trigger announcements via custom DOM event
   useEffect(() => {
@@ -80,6 +90,7 @@ export function AnnouncementsOverlay({
       if (customEvent.detail) {
         setItems((prev) => [customEvent.detail, ...prev]);
         setSelectedId(customEvent.detail.id);
+        setIsVisible(true);
         setIsOpen(true);
         setIsHistoryView(false);
       }
@@ -94,57 +105,113 @@ export function AnnouncementsOverlay({
         "trakzee:show-announcement",
         handleAddAnnouncement
       );
-  }, []);
+  }, [setIsVisible]);
 
   const activeAnnouncement =
     items.find((item) => item.id === selectedId) || items[0];
 
-  const handleClose = () => {
+  const handleMinimize = () => {
     setIsOpen(false);
-    if (onClose) onClose();
   };
 
-  // If dismissed, provide a clean, subtle floating pill in the bottom-right corner to reopen anytime
+  const handleHide = () => {
+    setIsVisible(false);
+    if (onClose) onClose();
+    toast("Announcements hidden", {
+      description:
+        "Re-enable anytime from Notifications or Profile → Customisation.",
+      action: {
+        label: "Undo",
+        onClick: () => setIsVisible(true),
+      },
+    });
+  };
+
+  if (!isVisible) {
+    return null;
+  }
+
+  // If minimized, provide a draggable floating pill with quick Hide (×) button
   if (!isOpen) {
     return (
       <div
+        ref={elementRef}
+        style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
         className={cn(
           "fixed bottom-14 right-4 z-50 pointer-events-auto",
+          isDragging ? "transition-none" : "transition-shadow duration-200",
           className
         )}
       >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(true);
-                setIsHistoryView(false);
-              }}
-              className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0089FF] hover:bg-[#0077E6] text-white shadow-xl hover:shadow-2xl transition-all duration-200 cursor-pointer animate-in fade-in select-none border border-white/20 active:scale-95"
+        <div
+          className={cn(
+            "flex items-center rounded-full bg-[#0089FF] hover:bg-[#0077E6] text-white shadow-xl hover:shadow-2xl border border-white/20 select-none animate-in fade-in",
+            isDragging && "ring-2 ring-white/40 shadow-2xl"
+          )}
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onPointerDown={handlePointerDown}
+                onClick={() => {
+                  if (didDragRef.current) return;
+                  setIsOpen(true);
+                  setIsHistoryView(false);
+                }}
+                className={cn(
+                  "group flex items-center gap-2 pl-2.5 pr-2 py-1.5 rounded-l-full transition-colors cursor-grab active:cursor-grabbing",
+                  isDragging && "cursor-grabbing"
+                )}
+              >
+                <GripVertical className="h-3 w-3 text-white/75 shrink-0" />
+                <AnnouncementBullhornIcon className="h-3.5 w-3.5 text-white transition-transform group-hover:scale-110" />
+                <span className="text-xs font-semibold tracking-tight">
+                  Announcements
+                </span>
+                <span className="text-[10px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full">
+                  {items.length}
+                </span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent
+              side="left"
+              className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
             >
-              <AnnouncementBullhornIcon className="h-3.5 w-3.5 text-white transition-transform group-hover:scale-110" />
-              <span className="text-xs font-semibold tracking-tight">
-                Announcements
-              </span>
-              <span className="text-[10px] font-bold bg-white/25 px-1.5 py-0.2 rounded-full">
-                {items.length}
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent
-            side="left"
-            className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
-          >
-            Click to view announcements
-          </TooltipContent>
-        </Tooltip>
+              Drag to move or click to open
+            </TooltipContent>
+          </Tooltip>
+
+          <div className="h-3.5 w-px bg-white/25 shrink-0" />
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                data-no-drag
+                onClick={handleHide}
+                aria-label="Hide announcements"
+                className="pl-1.5 pr-2.5 py-1.5 rounded-r-full text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent
+              side="top"
+              className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
+            >
+              Hide announcements
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </div>
     );
   }
 
   return (
     <div
+      ref={elementRef}
+      style={{ transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
       className={cn(
         "fixed bottom-14 right-4 z-50 pointer-events-auto",
         className
@@ -153,18 +220,27 @@ export function AnnouncementsOverlay({
       <div
         className={cn(
           "w-[320px] sm:w-[340px] bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden select-none",
-          "animate-in fade-in-0 slide-in-from-bottom-3 duration-200"
+          "animate-in fade-in-0 slide-in-from-bottom-3 duration-200",
+          isDragging && "ring-2 ring-[#0089FF]/40"
         )}
       >
         {/* =========================================================================
-            HEADER: Announcements with Bullhorn icon, History button & Close button
-            Styled according to our theme (#0089FF), no extra badges
+            HEADER: Draggable header with Bullhorn icon, History, Minimize & Hide
             ========================================================================= */}
-        <div className="bg-[#0089FF] dark:bg-sky-600 text-white px-3.5 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
+        <div
+          onPointerDown={handlePointerDown}
+          title="Drag to move"
+          className={cn(
+            "bg-[#0089FF] dark:bg-sky-600 text-white px-3.5 py-2.5 flex items-center justify-between",
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          )}
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <GripVertical className="h-3.5 w-3.5 text-white/70 shrink-0 -ml-1" />
             {isHistoryView ? (
               <button
                 type="button"
+                data-no-drag
                 onClick={() => setIsHistoryView(false)}
                 className="p-0.5 rounded text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer mr-0.5"
                 title="Back to announcement"
@@ -181,8 +257,8 @@ export function AnnouncementsOverlay({
             </h3>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* History Toggle Button matching reference clock icon */}
+          <div data-no-drag className="flex items-center gap-1 shrink-0">
+            {/* History Toggle Button */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -205,14 +281,34 @@ export function AnnouncementsOverlay({
               </TooltipContent>
             </Tooltip>
 
-            {/* Close button */}
+            {/* Minimize to floating pill */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  onClick={handleClose}
+                  onClick={handleMinimize}
                   className="p-1 rounded text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-                  aria-label="Close"
+                  aria-label="Minimize announcements"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
+              >
+                Minimize to pill
+              </TooltipContent>
+            </Tooltip>
+
+            {/* Hide completely */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={handleHide}
+                  className="p-1 rounded text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+                  aria-label="Hide announcements"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -221,7 +317,7 @@ export function AnnouncementsOverlay({
                 side="bottom"
                 className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
               >
-                Dismiss
+                Hide announcements
               </TooltipContent>
             </Tooltip>
           </div>

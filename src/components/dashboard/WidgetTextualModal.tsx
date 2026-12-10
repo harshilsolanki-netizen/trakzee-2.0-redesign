@@ -43,6 +43,8 @@ import {
   ALERTS_DAY_TIME,
   ALERTS_OBJECT_TYPE,
   SHIFT_COMPLIANCE_DATA,
+  TEMPERATURE_WIDGET_DATA,
+  REMINDER_WIDGETS_DATA,
 } from "@/data/oldAppFleet";
 import { cn } from "@/lib/utils";
 
@@ -528,6 +530,36 @@ export function WidgetTextualModal({
             { status: "Video Loss / Tampered", count: 20, pct: "20%", health: "Alert" },
           ],
         };
+
+      case "temperature-alert":
+        return {
+          columns: [
+            { key: "metric", label: "Metric" },
+            { key: "value", label: "Value", align: "right" },
+          ],
+          rows: [
+            { metric: "Min Temp.", value: TEMPERATURE_WIDGET_DATA.minTemp },
+            { metric: "Max Temp.", value: TEMPERATURE_WIDGET_DATA.maxTemp },
+            { metric: "Alerts", value: TEMPERATURE_WIDGET_DATA.alertsCount },
+            { metric: "Vehicles", value: TEMPERATURE_WIDGET_DATA.vehiclesPctLabel },
+          ],
+        };
+
+      case "driver-reminder":
+      case "maintenance-reminder":
+      case "renewal-reminder": {
+        const reminder = REMINDER_WIDGETS_DATA[widgetId];
+        return {
+          columns: [
+            { key: "status", label: "Status" },
+            { key: "count", label: "Count", align: "right" },
+          ],
+          rows: [
+            { status: "Due", count: reminder.due },
+            { status: "Overdue", count: reminder.overdue },
+          ],
+        };
+      }
 
       default:
         return {

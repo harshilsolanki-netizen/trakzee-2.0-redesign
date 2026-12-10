@@ -119,7 +119,11 @@ export type WidgetId =
   | "event-heatmap"
   | "shift-compliance"
   // Row 12
-  | "tariff";
+  | "tariff"
+  | "temperature-alert"
+  | "driver-reminder"
+  | "maintenance-reminder"
+  | "renewal-reminder";
 
 export type WidgetDefinition = {
   id: WidgetId;
@@ -456,6 +460,38 @@ export const WIDGET_CATALOG: WidgetDefinition[] = [
     title: "Tariff",
     category: "OPERATIONS & FLEET",
     description: "SIM tariff expiry status: Expired and Expiring Soon counts with quick recharge",
+    hasRange: false,
+    defaultSize: "mini",
+  },
+  {
+    id: "temperature-alert",
+    title: "Temperature",
+    category: "HARDWARE & SENSORS",
+    description: "Min/Max temperature thresholds, alerts count, and affected vehicles percentage",
+    hasRange: false,
+    defaultSize: "mini",
+  },
+  {
+    id: "driver-reminder",
+    title: "Driver Reminder",
+    category: "DRIVER PERFORMANCE",
+    description: "Driver compliance & license reminders showing Due and Overdue counts",
+    hasRange: false,
+    defaultSize: "mini",
+  },
+  {
+    id: "maintenance-reminder",
+    title: "Maintenance Reminder",
+    category: "OPERATIONS & FLEET",
+    description: "Vehicle service & preventive maintenance reminders showing Due and Overdue counts",
+    hasRange: false,
+    defaultSize: "mini",
+  },
+  {
+    id: "renewal-reminder",
+    title: "Renewal Reminder",
+    category: "OPERATIONS & FLEET",
+    description: "Document, permit, and insurance renewal reminders showing Due and Overdue counts",
     hasRange: false,
     defaultSize: "mini",
   },

@@ -9,7 +9,9 @@ import {
 } from "react";
 import { fleetObjects } from "@/data/fleet";
 import {
+  deriveZioChatTitle,
   getVehicleScoreData,
+  isGenericZioTitle,
   streamZioResponse,
   type VehicleScoreContext,
 } from "./zio-service";
@@ -332,22 +334,37 @@ export function ZioProvider({ children }: { children: ReactNode }) {
 
       // Manage session creation or update
       let currentSessionId = activeSessionId;
+      const promptText = (displayText || text).trim();
+      const initialDerivedTitle = deriveZioChatTitle(promptText);
+      const wasEmptyConversation = messages.length === 0;
+
       if (!currentSessionId) {
         currentSessionId = "session-" + Date.now();
         setActiveSessionId(currentSessionId);
-        // Generate neat title from first user prompt
-        const rawTitle = (displayText || text).trim().replace(/^###?\s*/, "");
-        const formattedTitle =
-          rawTitle.length > 38 ? rawTitle.slice(0, 38) + "..." : rawTitle;
 
         const newSession: ZioChatSession = {
           id: currentSessionId,
-          title: formattedTitle,
+          title: initialDerivedTitle,
           createdAt: Date.now(),
           updatedAt: Date.now(),
           messages: [userMsg, placeholderAssistantMsg],
         };
         setSessions((prev) => [newSession, ...prev]);
+      } else {
+        const sid = currentSessionId;
+        setSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== sid) return s;
+            const shouldUpgradeTitle =
+              wasEmptyConversation ||
+              (isGenericZioTitle(s.title) && !isGenericZioTitle(initialDerivedTitle));
+            return {
+              ...s,
+              title: shouldUpgradeTitle ? initialDerivedTitle : s.title,
+              updatedAt: Date.now(),
+            };
+          }),
+        );
       }
 
       try {
@@ -368,6 +385,27 @@ export function ZioProvider({ children }: { children: ReactNode }) {
                   : m,
               ),
             );
+            if (currentSessionId && (appScreen || chunk.includes("\n"))) {
+              const sid = currentSessionId;
+              const liveTitle = deriveZioChatTitle(promptText, {
+                responseContent: chunk,
+                appScreenType: appScreen,
+                scoreData,
+              });
+              if (liveTitle !== "Fleet Assistant Chat") {
+                setSessions((prev) =>
+                  prev.map((s) => {
+                    if (s.id !== sid) return s;
+                    const shouldRefine =
+                      s.title === "Fleet Assistant Chat" ||
+                      (isGenericZioTitle(s.title) && !isGenericZioTitle(liveTitle));
+                    return shouldRefine && s.title !== liveTitle
+                      ? { ...s, title: liveTitle }
+                      : s;
+                  }),
+                );
+              }
+            }
           },
         );
 
@@ -395,17 +433,27 @@ export function ZioProvider({ children }: { children: ReactNode }) {
           } catch {}
         }
 
-        // Update session messages in sessions state
+        // Update session messages & refine session title from assistant context
         if (currentSessionId) {
           const sid = currentSessionId;
+          const refinedTitle = deriveZioChatTitle(promptText, {
+            responseContent: result.content,
+            appScreenType: result.appScreenType,
+            scoreData: result.scoreData,
+          });
           setSessions((prev) =>
             prev.map((s) => {
               if (s.id === sid) {
                 const existingWithoutStreaming = s.messages.filter(
                   (m) => m.id !== assistantMsgId && m.id !== userMsg.id,
                 );
+                const shouldRefineTitle =
+                  wasEmptyConversation ||
+                  s.title === "Fleet Assistant Chat" ||
+                  (isGenericZioTitle(s.title) && !isGenericZioTitle(refinedTitle));
                 return {
                   ...s,
+                  title: shouldRefineTitle ? refinedTitle : s.title,
                   updatedAt: Date.now(),
                   messages: [
                     ...existingWithoutStreaming,

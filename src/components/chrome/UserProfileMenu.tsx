@@ -45,6 +45,11 @@ import { cn } from "@/lib/utils";
 import { getStoredLayoutMode, setStoredLayoutMode, type ScreenLayoutMode } from "@/lib/useLayoutMode";
 import { getStoredTrackingViewMode, setStoredTrackingViewMode, type TrackingViewMode } from "@/lib/useTrackingViewMode";
 import { type SideMenuViewMode, getStoredSideMenuViewMode, setStoredSideMenuViewMode } from "@/lib/useSideMenuViewMode";
+import {
+  getStoredOverlayVisibility,
+  resetAllOverlayPositions,
+  setStoredOverlayVisibility,
+} from "@/lib/useFloatingOverlays";
 import { useAuth } from "@/auth/AuthContext";
 
 type UserModalKind =
@@ -954,13 +959,21 @@ export function UserProfileMenu() {
     }
   });
 
-  const [customisationTab, setCustomisationTab] = useState<"color" | "layout" | "sideMenu" | "ui" | "trackingView">("color");
+  const [customisationTab, setCustomisationTab] = useState<
+    "color" | "layout" | "sideMenu" | "ui" | "trackingView" | "floatingWidgets"
+  >("color");
   const [activeSideMenuViewMode, setActiveSideMenuViewMode] = useState<SideMenuViewMode>(() => getStoredSideMenuViewMode());
   const [draftSideMenuViewMode, setDraftSideMenuViewMode] = useState<SideMenuViewMode>(activeSideMenuViewMode);
   const [activeLayoutMode, setActiveLayoutMode] = useState<ScreenLayoutMode>(() => getStoredLayoutMode());
   const [draftLayoutMode, setDraftLayoutMode] = useState<ScreenLayoutMode>(activeLayoutMode);
   const [activeTrackingViewMode, setActiveTrackingViewMode] = useState<TrackingViewMode>(() => getStoredTrackingViewMode());
   const [draftTrackingViewMode, setDraftTrackingViewMode] = useState<TrackingViewMode>(activeTrackingViewMode);
+  const [draftShowAnnouncements, setDraftShowAnnouncements] = useState<boolean>(() =>
+    getStoredOverlayVisibility("announcements")
+  );
+  const [draftShowAIPriority, setDraftShowAIPriority] = useState<boolean>(() =>
+    getStoredOverlayVisibility("ai-priority")
+  );
   const [draftThemeId, setDraftThemeId] = useState<string>(activeThemeId);
   const [draftUiStyle, setDraftUiStyle] = useState<UiElementStyle>(activeUiStyle);
 
@@ -993,6 +1006,8 @@ export function UserProfileMenu() {
       setDraftLayoutMode(activeLayoutMode);
       setDraftTrackingViewMode(activeTrackingViewMode);
       setDraftSideMenuViewMode(activeSideMenuViewMode);
+      setDraftShowAnnouncements(getStoredOverlayVisibility("announcements"));
+      setDraftShowAIPriority(getStoredOverlayVisibility("ai-priority"));
       setCustomisationTab("color");
     }
   }, [activeModal, activeThemeId, activeUiStyle, activeTrackingViewMode]);
@@ -1687,8 +1702,8 @@ export function UserProfileMenu() {
           }}
         >
           <div className="space-y-4">
-            {/* Top Tab Bar: Color Theme | UI Elements */}
-            <div className="flex items-center gap-6 border-b border-border/70 pb-0 select-none">
+            {/* Top Tab Bar */}
+            <div className="flex items-center gap-5 overflow-x-auto border-b border-border/70 pb-0 select-none">
               <button
                 type="button"
                 role="tab"
@@ -1751,13 +1766,27 @@ export function UserProfileMenu() {
                 aria-selected={customisationTab === "trackingView"}
                 onClick={() => setCustomisationTab("trackingView")}
                 className={cn(
-                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none",
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
                   customisationTab === "trackingView"
                     ? "border-[#0089FF] text-[#0089FF]"
                     : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 Live Tracking View
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customisationTab === "floatingWidgets"}
+                onClick={() => setCustomisationTab("floatingWidgets")}
+                className={cn(
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
+                  customisationTab === "floatingWidgets"
+                    ? "border-[#0089FF] text-[#0089FF]"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Floating Widgets
               </button>
             </div>
 
@@ -2517,6 +2546,109 @@ export function UserProfileMenu() {
               </div>
             )}
 
+            {/* TAB 6: FLOATING WIDGETS */}
+            {customisationTab === "floatingWidgets" && (
+              <div className="space-y-3.5 animate-in fade-in-50 duration-150">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-xs text-foreground">
+                      Floating Overlays
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      Choose whether to keep Announcements and AI Priority feed floating on screen. You can also drag them anywhere.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetAllOverlayPositions();
+                      toast.success("Floating overlay positions reset");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-muted cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Reset Position</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setDraftShowAnnouncements((v) => !v)}
+                    className={cn(
+                      "relative rounded-xl border p-3.5 text-left cursor-pointer transition-all duration-150 bg-card hover:shadow-md select-none flex flex-col justify-between",
+                      draftShowAnnouncements
+                        ? "border-[#0089FF] ring-2 ring-[#0089FF]/30 shadow-sm"
+                        : "border-border/80 hover:border-border",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-foreground">
+                        Announcements
+                      </h4>
+                      <span
+                        className={cn(
+                          "inline-flex h-4.5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                          draftShowAnnouncements
+                            ? "bg-[#0089FF]"
+                            : "bg-slate-300 dark:bg-slate-700",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform",
+                            draftShowAnnouncements ? "translate-x-3.5" : "translate-x-0",
+                          )}
+                        />
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">
+                      {draftShowAnnouncements
+                        ? "Visible as a draggable floating widget across pages."
+                        : "Hidden from screen so it never blocks dashboards or tables."}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDraftShowAIPriority((v) => !v)}
+                    className={cn(
+                      "relative rounded-xl border p-3.5 text-left cursor-pointer transition-all duration-150 bg-card hover:shadow-md select-none flex flex-col justify-between",
+                      draftShowAIPriority
+                        ? "border-[#CC0000] ring-2 ring-[#CC0000]/25 shadow-sm"
+                        : "border-border/80 hover:border-border",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-foreground">
+                        AI Priority Feed
+                      </h4>
+                      <span
+                        className={cn(
+                          "inline-flex h-4.5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                          draftShowAIPriority
+                            ? "bg-[#CC0000]"
+                            : "bg-slate-300 dark:bg-slate-700",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform",
+                            draftShowAIPriority ? "translate-x-3.5" : "translate-x-0",
+                          )}
+                        />
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">
+                      {draftShowAIPriority
+                        ? "Visible as a draggable floating feed on Live Tracking."
+                        : "Hidden from Live Tracking map until re-enabled."}
+                    </p>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Footer */}
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border/70 mt-3">
               <button
@@ -2546,6 +2678,8 @@ export function UserProfileMenu() {
                   setStoredTrackingViewMode(draftTrackingViewMode);
                   setActiveSideMenuViewMode(draftSideMenuViewMode);
                   setStoredSideMenuViewMode(draftSideMenuViewMode);
+                  setStoredOverlayVisibility("announcements", draftShowAnnouncements);
+                  setStoredOverlayVisibility("ai-priority", draftShowAIPriority);
                   toast.success(
                     `Saved customisation: ${draftTrackingViewMode === "tree" ? "Tree List View" : "Standard View"} enabled`,
                   );

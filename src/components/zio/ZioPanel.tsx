@@ -34,6 +34,7 @@ import {
   type ZioChatSession,
   type ZioPanelMode,
 } from "@/zio/ZioContext";
+import { deriveZioChatTitle } from "@/zio/zio-service";
 import { ApplicationScreenPreview } from "./ApplicationScreenPreview";
 import { TrakzeeWalkthroughScreen } from "./TrakzeeWalkthroughScreen";
 import { cn } from "@/lib/utils";
@@ -364,7 +365,38 @@ export function ZioPanel({
     setIsHistoryOpen,
     toggleHistory,
     createNewChat,
+    sessions,
+    activeSessionId,
   } = useZio();
+
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeSessionId),
+    [sessions, activeSessionId],
+  );
+
+  const headerTitle = useMemo(() => {
+    if (isHistoryOpen) return "Chat History";
+    if (messages.length === 0) return "Zio";
+
+    if (
+      activeSession?.title &&
+      activeSession.title.trim() &&
+      activeSession.title.trim().toLowerCase() !== "zio"
+    ) {
+      return activeSession.title;
+    }
+
+    const firstUserMsg = messages.find((m) => m.role === "user");
+    const lastAssistantMsg = [...messages]
+      .reverse()
+      .find((m) => m.role === "assistant" && (m.content || m.appScreenType));
+
+    return deriveZioChatTitle(firstUserMsg?.content || "", {
+      responseContent: lastAssistantMsg?.content,
+      appScreenType: lastAssistantMsg?.appScreenType,
+      scoreData: lastAssistantMsg?.scoreData,
+    });
+  }, [isHistoryOpen, messages, activeSession]);
 
   const mode = forcedMode || contextMode;
   const isFullscreen = mode === "fullscreen";
@@ -527,7 +559,7 @@ export function ZioPanel({
         {/* Header */}
         <header
           className={cn(
-            "flex items-center justify-between border-b border-slate-100 bg-white/90 px-4 py-2.5 transition-all duration-300 ease-out shrink-0 select-none z-10",
+            "flex items-center justify-between gap-3 border-b border-slate-100 bg-white/90 px-4 py-2.5 transition-all duration-300 ease-out shrink-0 select-none z-10",
             isFullscreen && "px-6 pt-5 pb-3 border-transparent bg-transparent",
           )}
         >
@@ -542,17 +574,18 @@ export function ZioPanel({
               <ChevronLeft className={cn("stroke-[2.5]", isFullscreen ? "h-5 w-5" : "h-4 w-4")} />
             </button>
             <h1
+              title={headerTitle}
               className={cn(
                 "font-medium text-slate-900 dark:text-white tracking-tight truncate",
                 isFullscreen ? "text-[24px]" : "text-[16px] font-semibold"
               )}
             >
-              {isHistoryOpen ? "Chat History" : "Zio"}
+              {headerTitle}
             </h1>
           </div>
 
         {/* Right header controls: All action buttons consistently formatted */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {/* New Chat Icon Button */}
           <button
             type="button"
