@@ -127,7 +127,7 @@ export function WidgetCard({
               isMini
                 ? hideFilterPill
                   ? "text-[13px] max-w-full pr-5 line-clamp-2 leading-tight"
-                  : "text-[13px] max-w-[125px] pr-4 truncate"
+                  : "text-[12.5px] max-w-full pr-4 line-clamp-2 leading-tight"
                 : "text-[14px] max-w-[200px] sm:max-w-[260px] truncate",
             )}
           >

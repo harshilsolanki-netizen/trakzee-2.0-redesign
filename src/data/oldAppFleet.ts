@@ -219,3 +219,32 @@ export const REMINDER_WIDGETS_DATA = {
     overdue: 15,
   },
 } as const;
+
+export const TRAILER_ALLOCATION_DATA = [
+  { name: "Allocated", value: 6, pct: 18.75, color: "#10b981" },
+  { name: "Not Allocated", value: 10, pct: 31.25, color: "#f59e0b" },
+  { name: "Total", value: 16, pct: 50, color: "#ef4444" },
+] as const;
+
+export const INVENTORY_UTILIZATION_DATA = {
+  percentage: 37,
+  byRange: {
+    today: 37,
+    "7d": 44,
+    "30d": 52,
+  },
+} as const;
+
+export const NEED_ON_ORDER_DATA = [
+  { category: "For work", needed: 10, onOrder: 82 },
+  { category: "Out of stock", needed: 4, onOrder: 11 },
+  { category: "Low stock", needed: 8, onOrder: 24 },
+] as const;
+
+export const RPM_USAGE_DATA = [
+  { bracket: "0-50", vehicles: 42, rpm: 3900 },
+  { bracket: "50-100", vehicles: 85, rpm: 6010 },
+  { bracket: "100-150", vehicles: 64, rpm: 5200 },
+  { bracket: "150-200", vehicles: 118, rpm: 9800 },
+  { bracket: "200-250", vehicles: 104, rpm: 8800 },
+] as const;

@@ -21,7 +21,6 @@ import {
   RotateCcw,
   Search,
   Settings2,
-  SlidersHorizontal,
   Trash2,
   Truck,
   Underline,
@@ -48,7 +47,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { type ReportFilters } from "@/components/report/ReportConfigPanel";
+import {
+  CompanyBranchFilterTags,
+  MultiSelectChecklistOverlay,
+  type ReportFilters,
+} from "@/components/report/ReportConfigPanel";
 import {
   ColumnConfigModal,
   DEFAULT_COLUMN_SETTINGS,
@@ -738,7 +741,9 @@ export function ScheduleModal({
   // Custom Vehicle Selection & Filter Options Overlay State
   const [vehicleOverlayOpen, setVehicleOverlayOpen] = useState(false);
   const [customVehicleSearch, setCustomVehicleSearch] = useState("");
-  const [customFilterOverlayOpen, setCustomFilterOverlayOpen] = useState(false);
+  const [activeCustomTagOverlay, setActiveCustomTagOverlay] = useState<
+    "company" | "branch" | null
+  >(null);
   const [customCompanies, setCustomCompanies] = useState<string[]>([]);
   const [customBranches, setCustomBranches] = useState<string[]>([]);
   const [customGroups, setCustomGroups] = useState<string[]>([]);
@@ -785,12 +790,14 @@ export function ScheduleModal({
     return getGroupsForBranches(customActiveBranches);
   }, [customActiveBranches]);
 
-  const customActiveFilterCount = useMemo(() => {
-    let count = 0;
-    if (customCompanies.length > 0 && !customCompanies.includes("All")) count++;
-    if (customBranches.length > 0 && !customBranches.includes("All")) count++;
-    return count;
-  }, [customCompanies, customBranches]);
+  const customCompanyCount = useMemo(
+    () => customCompanies.filter((c) => c !== "All").length,
+    [customCompanies],
+  );
+  const customBranchCount = useMemo(
+    () => customBranches.filter((b) => b !== "All").length,
+    [customBranches],
+  );
 
   const allAvailableCustomVehicles = useMemo(() => {
     return getVehiclesForBranches(customActiveBranches);
@@ -2156,7 +2163,7 @@ export function ScheduleModal({
             <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 custom-scrollbar">
               {/* 1. Top Search Bar with Embedded Filter/Edit Button */}
               <div className="relative shrink-0">
-                <div className="flex h-7.5 items-center gap-1.5 rounded-md border border-input/80 bg-background px-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] hover:border-[#0089FF]/60 transition-all">
+                <div className="flex h-7.5 items-center gap-1.5 rounded-md border border-input/80 bg-background pl-2.5 pr-1 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] hover:border-[#0089FF]/60 transition-all">
                   <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   <input
                     type="text"
@@ -2177,89 +2184,55 @@ export function ScheduleModal({
                     </button>
                   )}
 
-                  {/* Filter Button */}
-                  <button
-                    type="button"
-                    onClick={() => setCustomFilterOverlayOpen(!customFilterOverlayOpen)}
-                    className="flex items-center gap-1 px-1 py-0.5 text-xs font-semibold text-[#0089FF] hover:text-[#0070d6] transition-colors cursor-pointer select-none shrink-0 active:scale-95"
-                    title="Filter by Company and Branch"
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#0089FF]" />
-                    <span>Filter</span>
-                    {customActiveFilterCount > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold leading-tight bg-[#0089FF] text-white">
-                        {customActiveFilterCount}
-                      </span>
-                    )}
-                  </button>
+                  {/* Separate Company and Branch Filter Tags */}
+                  <CompanyBranchFilterTags
+                    activeOverlay={activeCustomTagOverlay}
+                    onToggleCompany={() =>
+                      setActiveCustomTagOverlay((prev) =>
+                        prev === "company" ? null : "company",
+                      )
+                    }
+                    onToggleBranch={() =>
+                      setActiveCustomTagOverlay((prev) =>
+                        prev === "branch" ? null : "branch",
+                      )
+                    }
+                    companyCount={customCompanyCount}
+                    branchCount={customBranchCount}
+                    compact
+                  />
                 </div>
 
-                {/* Company & Branch Filter Popover */}
-                {customFilterOverlayOpen && (
+                {/* Direct Company or Branch Selection Overlay */}
+                {activeCustomTagOverlay && (
                   <>
                     <div
                       className="fixed inset-0 z-40 bg-black/10"
-                      onClick={() => setCustomFilterOverlayOpen(false)}
+                      onClick={() => setActiveCustomTagOverlay(null)}
                     />
-                    <div className="absolute top-full left-0 right-0 z-50 mt-1.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95 space-y-3 custom-scrollbar">
-                      {/* Company */}
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-foreground">
-                          Company
-                        </label>
-                        <UniversalMultiSelectDropdown
-                          label="Company"
-                          selected={customCompanies}
-                          options={COMPANIES.filter((c) => c !== "All")}
-                          onChange={handleCustomCompanyChange}
-                          placeholder="Select Company"
-                        />
-                      </div>
-
-                      {/* Branch */}
-                      <div className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-foreground">
-                          Branch
-                        </label>
-                        <UniversalMultiSelectDropdown
-                          label="Branch"
-                          selected={customBranches}
-                          options={customAvailableBranches}
-                          onChange={handleCustomBranchChange}
-                          placeholder="Select Branch"
-                        />
-                      </div>
-
-                      {/* Overlay Popover Footer */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border/60">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCustomCompanies([]);
-                            setCustomBranches([]);
-                          }}
-                          className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
-                        >
-                          Reset
-                        </button>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setCustomFilterOverlayOpen(false)}
-                            className="px-2.5 py-1 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
-                          >
-                            Close
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCustomFilterOverlayOpen(false)}
-                            className="px-3.5 py-1 rounded-md bg-[#0089FF] text-white text-xs font-semibold hover:bg-[#0070d6] cursor-pointer shadow-xs transition-all active:scale-98"
-                          >
-                            Done
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                    <MultiSelectChecklistOverlay
+                      label={activeCustomTagOverlay === "company" ? "Company" : "Branch"}
+                      selected={
+                        activeCustomTagOverlay === "company"
+                          ? customCompanies
+                          : customBranches
+                      }
+                      options={
+                        activeCustomTagOverlay === "company"
+                          ? COMPANIES.filter((c) => c !== "All")
+                          : customAvailableBranches
+                      }
+                      onApply={(next) => {
+                        if (activeCustomTagOverlay === "company") {
+                          handleCustomCompanyChange(next);
+                        } else {
+                          handleCustomBranchChange(next);
+                        }
+                        setActiveCustomTagOverlay(null);
+                      }}
+                      onCancel={() => setActiveCustomTagOverlay(null)}
+                      className="mt-1.5"
+                    />
                   </>
                 )}
               </div>

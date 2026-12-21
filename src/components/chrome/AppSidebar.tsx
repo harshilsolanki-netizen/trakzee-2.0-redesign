@@ -19,6 +19,7 @@ import {
   ExternalLink,
   Globe,
   Plus,
+  X,
 } from "lucide-react";
 import { useState, useRef, useEffect, type ComponentType } from "react";
 import { createPortal } from "react-dom";
@@ -29,6 +30,7 @@ import { FavoritesMenu } from "@/components/chrome/FavoritesMenu";
 import { ReportsMenu } from "@/components/chrome/ReportsMenu";
 import { SettingsMenu } from "@/components/chrome/SettingsMenu";
 import { AddThirdPartyAppModal, APP_ICONS } from "@/components/chrome/AddThirdPartyAppModal";
+import { BrandLogoUploader } from "@/components/chrome/BrandLogoUploader";
 import { useThirdPartyApps } from "@/lib/useThirdPartyApps";
 import { ZioIcon } from "@/components/zio/ZioLogo";
 import {
@@ -39,6 +41,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useDashboard } from "@/dashboard/store";
 import { useSidebarState } from "@/lib/useSidebarState";
+import { useBrandBranding, type BrandBrandingConfig } from "@/lib/useBrandBranding";
 import { useActiveApp } from "@/lib/useActiveApp";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +102,9 @@ function getAppIconComponent(name: string, iconName?: string) {
 export function AppSidebar() {
   const { pinnedMoreItems, toggleMorePin } = useDashboard();
   const { isCollapsed, toggleSidebar } = useSidebarState();
+  const { branding, setBranding } = useBrandBranding();
+  const [isBrandingModalOpen, setIsBrandingModalOpen] = useState(false);
+  const [draftBranding, setDraftBranding] = useState<BrandBrandingConfig>(branding);
   const { isRoster } = useActiveApp();
   const [moreOpen, setMoreOpen] = useState(false);
   const [hoveredAppId, setHoveredAppId] = useState<string | null>("keka");
@@ -157,31 +163,79 @@ export function AppSidebar() {
           isCollapsed ? "w-[60px]" : "w-[200px]"
         )}
       >
-        {/* Brand Logo Header: Circular white pill with uffizio script logo */}
-        <div className="flex items-center mb-3 w-full h-10 px-2.5 overflow-hidden">
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-            <Link
-              to="/"
-              aria-label="Home"
-              className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-white shadow-md shadow-black/25 hover:scale-105 transition-all duration-200 shrink-0"
+        {/* Brand Logo Header: Unified 44px slot (Full Logo expanded, proportional Favicon collapsed) */}
+        <div
+          className={cn(
+            "flex items-center mb-2.5 w-full h-11",
+            isCollapsed ? "justify-center px-0" : "px-1.5"
+          )}
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftBranding(branding);
+                  setIsBrandingModalOpen(true);
+                }}
+                aria-label="Upload Brand Logo & Favicon"
+                className={cn(
+                  "flex items-center rounded-lg transition-all duration-200 cursor-pointer group focus:outline-none hover:bg-white/5",
+                  isCollapsed
+                    ? "h-10 w-10 justify-center shrink-0 hover:scale-105"
+                    : "h-11 w-full px-1 gap-3 text-left"
+                )}
+              >
+                {isCollapsed ? (
+                  branding.faviconUrl ? (
+                    <img
+                      src={branding.faviconUrl}
+                      alt="Brand Favicon"
+                      className="h-[26px] w-[26px] rounded-md object-contain"
+                    />
+                  ) : (
+                    <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white shadow-md shadow-black/25">
+                      <span className="text-[9px] font-black italic tracking-tighter text-slate-900 lowercase font-serif select-none">
+                        uffizio
+                      </span>
+                    </span>
+                  )
+                ) : branding.fullLogoUrl ? (
+                  <img
+                    src={branding.fullLogoUrl}
+                    alt="Brand Full Logo"
+                    className="h-[26px] w-auto max-w-[176px] object-contain object-left"
+                  />
+                ) : (
+                  <>
+                    {branding.faviconUrl ? (
+                      <img
+                        src={branding.faviconUrl}
+                        alt="Brand Favicon"
+                        className="h-[26px] w-[26px] rounded-md object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white shadow-md shadow-black/25 group-hover:scale-105 transition-all duration-200 shrink-0">
+                        <span className="text-[9px] font-black italic tracking-tighter text-slate-900 lowercase font-serif select-none">
+                          uffizio
+                        </span>
+                      </span>
+                    )}
+                    <span className="font-bold text-sm tracking-tight text-white font-sans truncate block">
+                      {isRoster ? "Roaster" : "Trakzee"}
+                    </span>
+                  </>
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent
+              side="right"
+              sideOffset={12}
+              className="bg-[#18191b] text-white text-xs px-2.5 py-1 rounded shadow-xl border border-white/10 font-medium"
             >
-              <span className="text-[11px] font-black italic tracking-tighter text-slate-900 lowercase font-serif select-none">
-                uffizio
-              </span>
-            </Link>
-          </div>
-          <div
-            className={cn(
-              "overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out",
-              isCollapsed
-                ? "max-w-0 opacity-0 -translate-x-2 pointer-events-none"
-                : "max-w-[130px] opacity-100 translate-x-0 ml-3"
-            )}
-          >
-            <span className="font-bold text-sm tracking-tight text-white font-sans truncate block">
-              {isRoster ? "Roaster" : "Trakzee"}
-            </span>
-          </div>
+              Click to upload Brand Logo &amp; Favicon
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Navigation Items */}
@@ -321,6 +375,60 @@ export function AppSidebar() {
           onAdd={addApp}
         />
       </aside>
+
+      {/* Brand Logo & Favicon Upload Modal (opened directly from clicking sidebar logo) */}
+      {isBrandingModalOpen && typeof document !== "undefined" && (
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Brand Logo & Favicon"
+              className="w-full max-w-2xl rounded-xl border border-border bg-background shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150"
+            >
+              <div className="flex h-[56px] items-center justify-between px-5 border-b border-border bg-card shrink-0">
+                <h2 className="text-sm font-bold text-foreground tracking-tight">
+                  Brand Logo &amp; Favicon
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setIsBrandingModalOpen(false)}
+                  aria-label="Close"
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto custom-scrollbar">
+                <BrandLogoUploader value={draftBranding} onChange={setDraftBranding} />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 px-5 py-3 border-t border-border bg-card shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsBrandingModalOpen(false)}
+                  className="h-9 px-4 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBranding(draftBranding);
+                    toast.success("Brand logo & favicon updated");
+                    setIsBrandingModalOpen(false);
+                  }}
+                  className="h-9 px-5 rounded-lg bg-[#0089FF] hover:bg-[#0070d6] text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+                >
+                  Save &amp; Apply
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      )}
 
       {/* Flyout & Backdrop for More Apps - Portal to body matching Reports, Charts, Dashboard */}
       {moreOpen && typeof document !== "undefined" && (

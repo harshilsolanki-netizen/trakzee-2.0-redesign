@@ -18,18 +18,8 @@ export function AlertsDayTimeWidget() {
       info="Daily alarm distribution and peak incident severity index."
     >
       <div className="flex flex-col h-full min-h-0 justify-between select-none py-1">
-        {/* Simple Legend at Top */}
-        <div className="flex items-center justify-end gap-4 text-xs font-medium pb-1 text-slate-700 dark:text-slate-300">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-xs bg-[#7c3aed] shrink-0" /> Alerts
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" /> Severity
-          </span>
-        </div>
-
         {/* Tall Composed Chart */}
-        <div className="flex-1 w-full min-h-[220px] pt-1">
+        <div className="flex-1 w-full min-h-[210px] pt-1">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={ALERTS_DAY_TIME} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-border/40" />
@@ -52,6 +42,16 @@ export function AlertsDayTimeWidget() {
               <Line type="monotone" dataKey="severity" stroke="#ef4444" strokeWidth={2.5} dot={{ r: 3, fill: "#ef4444" }} name="severity" />
             </ComposedChart>
           </ResponsiveContainer>
+        </div>
+
+        {/* Bottom Centered Legend matching application format */}
+        <div className="flex items-center justify-center gap-6 pt-2 border-t border-border/50 text-xs font-medium text-slate-700 dark:text-slate-300 shrink-0">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#7c3aed] shrink-0" /> Alerts
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-rose-500 shrink-0" /> Severity
+          </span>
         </div>
       </div>
     </WidgetCard>

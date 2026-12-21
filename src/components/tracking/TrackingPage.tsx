@@ -6,7 +6,12 @@ import { LiveTrackingMap } from "@/components/tracking/LiveTrackingMap";
 import { VehicleTelemetryDrawer } from "@/components/tracking/VehicleTelemetryDrawer";
 import { RoutePlaybackBar } from "@/components/tracking/RoutePlaybackBar";
 import { LiveDashcamModal } from "@/components/tracking/LiveDashcamModal";
-import { IntercomPanel, type IntercomDevice } from "@/components/tracking/IntercomPanel";
+import {
+  IntercomPanel,
+  isDeviceIntercomOn,
+  isIntercomDeviceMatch,
+  type IntercomDevice,
+} from "@/components/tracking/IntercomPanel";
 import { PlaybackHistoryPanel, type PlaybackDeviceProps } from "@/components/tracking/PlaybackHistoryPanel";
 import { MapVideoPanel, type VideoChannelFeed } from "@/components/tracking/MapVideoPanel";
 import { AddVehiclePage } from "@/components/tracking/AddVehiclePage";
@@ -174,7 +179,65 @@ export function TrackingPage() {
   );
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [selectedColumns, setSelectedColumns] = useState<string[]>(DEFAULT_COLUMNS);
-  const [intercomDevice, setIntercomDevice] = useState<IntercomDevice | null>(null);
+  const [activeIntercomDevices, setActiveIntercomDevices] = useState<IntercomDevice[]>([
+    { id: "v-1", name: "H20P TRACKNOW", location: "At Uffizio - Head Office" },
+    { id: "v-2", name: "HP Bonga Streamax Object 1", location: "At Uffizio - Head Office" },
+    { id: "v-6", name: "HP FaceID Object 1", location: "At Uffizio - Head Office" },
+  ]);
+  const [focusedIntercomDevice, setFocusedIntercomDevice] = useState<IntercomDevice | null>(null);
+
+  const handleToggleIntercom = (dev: IntercomDevice) => {
+    const currentlyOn = isDeviceIntercomOn(activeIntercomDevices, dev);
+    if (currentlyOn) {
+      setActiveIntercomDevices((prev) =>
+        prev.filter((d) => !isIntercomDeviceMatch(d, dev)),
+      );
+      if (isIntercomDeviceMatch(focusedIntercomDevice, dev)) {
+        setFocusedIntercomDevice(null);
+      }
+      toast.info(`Intercom turned OFF for ${dev.name}`);
+      return;
+    }
+    setActiveIntercomDevices((prev) => [...prev, dev]);
+    setPlaybackHistoryDevice(null);
+    if (!isMapVideoPanelOpen || activeVideoFeeds.length === 0) {
+      setFocusedIntercomDevice(dev);
+    }
+    toast.success(`Intercom turned ON for ${dev.name}`);
+  };
+
+  const handleFocusIntercom = (dev: IntercomDevice) => {
+    if (!isDeviceIntercomOn(activeIntercomDevices, dev)) {
+      setActiveIntercomDevices((prev) => [...prev, dev]);
+    }
+    setPlaybackHistoryDevice(null);
+    setFocusedIntercomDevice(dev);
+  };
+
+  const handleTurnOffIntercom = (dev: IntercomDevice) => {
+    setActiveIntercomDevices((prev) =>
+      prev.filter((d) => !isIntercomDeviceMatch(d, dev)),
+    );
+    if (isIntercomDeviceMatch(focusedIntercomDevice, dev)) {
+      setFocusedIntercomDevice(null);
+    }
+  };
+
+  const handleTurnOffAllIntercom = () => {
+    if (activeIntercomDevices.length === 0) return;
+    const previousDevices = activeIntercomDevices;
+    setActiveIntercomDevices([]);
+    setFocusedIntercomDevice(null);
+    toast.info(`Turned off Intercom for ${previousDevices.length} vehicle(s)`, {
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setActiveIntercomDevices(previousDevices);
+          toast.success(`Restored Intercom on ${previousDevices.length} vehicle(s)`);
+        },
+      },
+    });
+  };
   const [playbackHistoryDevice, setPlaybackHistoryDevice] = useState<PlaybackDeviceProps | null>(null);
 
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] = useState(false);
@@ -258,7 +321,7 @@ export function TrackingPage() {
     },
     {
       id: "v-4",
-      deviceName: "HP Bonga Stream...",
+      deviceName: "HP Bonga Streamax Object 1",
       channelName: "DMS Yawning Alert",
       location: "At Uffizio - Head Office",
       status: "Active",
@@ -271,7 +334,7 @@ export function TrackingPage() {
     },
     {
       id: "v-5",
-      deviceName: "HP Bonga Stream...",
+      deviceName: "HP Bonga Streamax Object 1",
       channelName: "Night IR Phone Call",
       location: "At Uffizio - Head Office",
       status: "Active",
@@ -284,7 +347,7 @@ export function TrackingPage() {
     },
     {
       id: "v-6",
-      deviceName: "HP CL M920",
+      deviceName: "HP CL M920 Object 1",
       channelName: "Night Sleeper Phone",
       location: "Sector 14, Gandhinagar Highway, Gujarat",
       status: "Active",
@@ -297,7 +360,7 @@ export function TrackingPage() {
     },
     {
       id: "v-7",
-      deviceName: "HP CV200",
+      deviceName: "HP CV200 Object 1",
       channelName: "DMS Distraction",
       location: "At Uffizio - Head Office",
       status: "Active",
@@ -310,7 +373,7 @@ export function TrackingPage() {
     },
     {
       id: "v-8",
-      deviceName: "HP DB3 Riumor",
+      deviceName: "HP DB3 Riumor Object 1",
       channelName: "Cargo Hold Cam",
       location: "Surat Logistics Hub Warehouse 3",
       status: "Active",
@@ -354,17 +417,43 @@ export function TrackingPage() {
     }
   }, [activeTab]);
 
+  const [focusFeedRequest, setFocusFeedRequest] = useState<{
+    id: string;
+    deviceName: string;
+    nonce: number;
+  } | null>(null);
+
   const handleOpenVideoChannel = (feed: VideoChannelFeed) => {
-    setActiveVideoFeeds((prev) => {
-      const exists = prev.some((c) => c.id === feed.id);
-      if (exists) {
-        toast.info(`${feed.deviceName} (${feed.channelName}) is already active`);
-        return prev;
-      }
+    const existing = activeVideoFeeds.find(
+      (c) =>
+        c.id === feed.id ||
+        (c.deviceName === feed.deviceName && c.channelName === feed.channelName),
+    );
+    if (existing) {
+      setFocusFeedRequest({
+        id: existing.id,
+        deviceName: existing.deviceName,
+        nonce: Date.now(),
+      });
+    } else {
+      setActiveVideoFeeds((prev) => {
+        const lastSameVehicleIdx = prev
+          .map((c) => c.deviceName)
+          .lastIndexOf(feed.deviceName);
+        if (lastSameVehicleIdx !== -1) {
+          const next = [...prev];
+          next.splice(lastSameVehicleIdx + 1, 0, feed);
+          return next;
+        }
+        return [...prev, feed];
+      });
       toast.success(`Added ${feed.deviceName} (${feed.channelName}) to video panel`);
-      return [...prev, feed];
-    });
-    setIntercomDevice(null);
+      setFocusFeedRequest({
+        id: feed.id,
+        deviceName: feed.deviceName,
+        nonce: Date.now(),
+      });
+    }
     setPlaybackHistoryDevice(null);
     if (!isMapVideoPanelOpen) {
       const saved = localStorage.getItem("trakzee_pinned_video_view");
@@ -607,14 +696,14 @@ export function TrackingPage() {
                 }
               }}
               onOpenVideoChannel={handleOpenVideoChannel}
-              onOpenIntercom={(dev) => {
-                setIntercomDevice(dev);
-                setPlaybackHistoryDevice(null);
-                setIsMapVideoPanelOpen(false);
-              }}
+              activeIntercomDevices={activeIntercomDevices}
+              focusedIntercomDevice={focusedIntercomDevice}
+              onOpenIntercom={handleToggleIntercom}
+              onFocusIntercom={handleFocusIntercom}
+              onTurnOffAllIntercom={handleTurnOffAllIntercom}
               onOpenPlayback={(dev) => {
                 setPlaybackHistoryDevice(dev);
-                setIntercomDevice(null);
+                setFocusedIntercomDevice(null);
                 setIsMapVideoPanelOpen(false);
               }}
               style={{ width: `${panelWidth}px` }}
@@ -713,7 +802,7 @@ export function TrackingPage() {
           )}
         </div>
       {/* 3. Right Floating Map + Video Live Camera Feeds Panel */}
-      {isMapVideoPanelOpen && activeVideoFeeds.length > 0 && !intercomDevice && !playbackHistoryDevice && (
+      {isMapVideoPanelOpen && activeVideoFeeds.length > 0 && !focusedIntercomDevice && !playbackHistoryDevice && (
         <div
           className={cn(
             "absolute top-2.5 bottom-2.5 z-20 flex flex-col pointer-events-none animate-in slide-in-from-right-4 duration-200",
@@ -751,21 +840,23 @@ export function TrackingPage() {
                 localStorage.removeItem("trakzee_pinned_video_view");
               }
             }}
-            onOpenIntercom={(dev) => {
-              setIntercomDevice(dev);
-              setPlaybackHistoryDevice(null);
-              setIsMapVideoPanelOpen(false);
-            }}
+            activeIntercomDevices={activeIntercomDevices}
+            onOpenIntercom={handleToggleIntercom}
+            onFocusIntercom={handleFocusIntercom}
+            onTurnOffAllIntercom={handleTurnOffAllIntercom}
+            focusFeedRequest={focusFeedRequest}
           />
         </div>
       )}
 
       {/* 3.5 Right Floating Standalone Live Intercom Panel (Matches Object Panel top-2.5 bottom-2.5 height) */}
-      {intercomDevice && !playbackHistoryDevice && (
-        <div className="absolute top-2.5 bottom-2.5 right-2.5 z-20 flex flex-col pointer-events-none animate-in slide-in-from-right-4 duration-200">
+      {focusedIntercomDevice && !playbackHistoryDevice && (
+        <div className="absolute top-2.5 bottom-2.5 right-2.5 z-40 flex flex-col pointer-events-none animate-in slide-in-from-right-4 duration-200">
           <IntercomPanel
-            device={intercomDevice}
-            onClose={() => setIntercomDevice(null)}
+            key={focusedIntercomDevice.id}
+            device={focusedIntercomDevice}
+            onMinimize={() => setFocusedIntercomDevice(null)}
+            onClose={() => handleTurnOffIntercom(focusedIntercomDevice)}
             className="w-[398px] h-full pointer-events-auto"
           />
         </div>

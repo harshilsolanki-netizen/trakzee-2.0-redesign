@@ -2,7 +2,7 @@ import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useDashboard } from "@/dashboard/store";
-import { WIDGET_CATALOG, type WidgetId, type WidgetCategory } from "@/dashboard/widgets";
+import { WIDGET_CATALOG, WIDGET_SIZE_META, type WidgetId, type WidgetCategory } from "@/dashboard/widgets";
 import { useSidebarState } from "@/lib/useSidebarState";
 import { cn } from "@/lib/utils";
 
@@ -218,7 +218,7 @@ export function DashboardConfigDrawer({
                             {w.title}
                           </span>
                           <span className="text-[11px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/60 shrink-0">
-                            {w.defaultSize === "mini" ? "0.5×0.5" : w.defaultSize === "compact" ? "1×0.5" : "1×1"}
+                            {WIDGET_SIZE_META[w.defaultSize]?.label ?? "1×1"}
                           </span>
                         </label>
                       );

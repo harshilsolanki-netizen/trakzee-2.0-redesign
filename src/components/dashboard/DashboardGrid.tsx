@@ -54,6 +54,10 @@ import {
   MaintenanceReminderWidget,
   RenewalReminderWidget,
 } from "./widgets/ReminderWidgets";
+import { TrailerAllocationWidget } from "./widgets/TrailerAllocationWidget";
+import { InventoryUtilizationWidget } from "./widgets/InventoryUtilizationWidget";
+import { NeedOnOrderWidget } from "./widgets/NeedOnOrderWidget";
+import { RpmUsageWidget } from "./widgets/RpmUsageWidget";
 
 const MAP: Record<WidgetId, (props: { id?: WidgetId }) => ReactElement> = {
   // Row 1
@@ -122,6 +126,10 @@ const MAP: Record<WidgetId, (props: { id?: WidgetId }) => ReactElement> = {
   "driver-reminder": DriverReminderWidget,
   "maintenance-reminder": MaintenanceReminderWidget,
   "renewal-reminder": RenewalReminderWidget,
+  "trailer-allocation": TrailerAllocationWidget,
+  "inventory-utilization": InventoryUtilizationWidget,
+  "need-on-order": NeedOnOrderWidget,
+  "rpm-usage": RpmUsageWidget,
 };
 
 const SIZE_CLASSES: Record<WidgetSize, string> = {

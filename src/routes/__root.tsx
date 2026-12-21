@@ -32,8 +32,9 @@ import { CloudDownloadProvider } from "@/components/cloud/CloudDownloadContext";
 import { CloudDownloadTopBarButton } from "@/components/cloud/CloudDownloadTopBarButton";
 import { SupportHeadsetIcon } from "@/components/icons/SupportHeadsetIcon";
 import { cn } from "@/lib/utils";
-import { AuthProvider, useAuth } from "@/auth/AuthContext";
+import { useAuth, AuthProvider } from "@/auth/AuthContext";
 import { useActiveApp } from "@/lib/useActiveApp";
+import { applyDocumentFavicon, useBrandBranding } from "@/lib/useBrandBranding";
 import { LoginPage } from "@/components/auth/LoginPage";
 import { AvoidServiceInterruptionModal } from "@/components/recharge/AvoidServiceInterruptionModal";
 import { AnnouncementsOverlay } from "@/components/announcements/AnnouncementsOverlay";
@@ -189,9 +190,14 @@ function RootComponent() {
 function AppLayout() {
   const { isAuthenticated, isTrakzeeAuthenticated, isRosterAuthenticated } = useAuth();
   const { isRoster } = useActiveApp();
+  const { branding } = useBrandBranding();
   const { isOpen, mode, openZio, closeZio } = useZio();
   const location = useRouterState({ select: (s) => s.location });
   const [showInterruptionModal, setShowInterruptionModal] = useState(true);
+
+  useEffect(() => {
+    applyDocumentFavicon(branding.faviconUrl);
+  }, [branding.faviconUrl]);
 
   useEffect(() => {
     if (isRoster && isOpen) {

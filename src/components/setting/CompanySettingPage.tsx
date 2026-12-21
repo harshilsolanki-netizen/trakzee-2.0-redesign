@@ -61,6 +61,8 @@ import {
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { cn } from "@/lib/utils";
 import { useLayoutMode } from "@/lib/useLayoutMode";
+import { BrandLogoUploader } from "@/components/chrome/BrandLogoUploader";
+import { useBrandBranding } from "@/lib/useBrandBranding";
 import {
   ColumnConfigModal,
   type ColumnConfigItem,
@@ -1335,6 +1337,7 @@ function CompanyDrawer({
   const [mobileAccess, setMobileAccess] = useState<"All" | "None" | "Specific">("All");
   const [singleModeLogin, setSingleModeLogin] = useState(false);
   const [uploadLogo, setUploadLogo] = useState(false);
+  const { branding: companyBranding, setBranding: setCompanyBranding } = useBrandBranding();
   const [uploadObjectLogo, setUploadObjectLogo] = useState(true);
   const [objectListSettings, setObjectListSettings] = useState(true);
   const [objectTooltipSettings, setObjectTooltipSettings] = useState(true);
@@ -2643,18 +2646,32 @@ function CompanyDrawer({
               </div>
 
               {/* 21. Upload Logo */}
-              <div className="flex items-center gap-4 min-h-[32px]">
-                <label className="w-40 sm:w-48 text-left text-xs font-semibold text-foreground shrink-0">
-                  Upload Logo
-                </label>
-                <div className="flex-1 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={uploadLogo}
-                    onChange={(e) => setUploadLogo(e.target.checked)}
-                    className="h-4 w-4 rounded border-input text-[#0089FF] focus:ring-[#0089FF]/20 accent-[#0089FF] cursor-pointer"
-                  />
+              <div className="space-y-3">
+                <div className="flex items-center gap-4 min-h-[32px]">
+                  <label className="w-40 sm:w-48 text-left text-xs font-semibold text-foreground shrink-0">
+                    Upload Logo
+                  </label>
+                  <div className="flex-1 min-w-0 flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={uploadLogo}
+                      onChange={(e) => setUploadLogo(e.target.checked)}
+                      className="h-4 w-4 rounded border-input text-[#0089FF] focus:ring-[#0089FF]/20 accent-[#0089FF] cursor-pointer"
+                    />
+                    <span className="text-[11px] text-muted-foreground">
+                      Customize sidebar full logo (expanded) &amp; favicon icon (collapsed)
+                    </span>
+                  </div>
                 </div>
+                {uploadLogo && (
+                  <div className="pl-0 sm:pl-44 lg:pl-52">
+                    <BrandLogoUploader
+                      compact
+                      value={companyBranding}
+                      onChange={setCompanyBranding}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* 22. Upload Object Logo */}

@@ -41,6 +41,14 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { FleetObject, ObjectStatus } from "@/data/fleet";
 import type { TrackingTab } from "./FleetExplorerPanel";
+import {
+  IntercomBranchCountBadge,
+  IntercomRowControl,
+  filterAndSortVideoDevices,
+  isDeviceIntercomOn,
+  isIntercomDeviceMatch,
+  type IntercomDevice,
+} from "./IntercomPanel";
 
 export interface TrackingTreeViewProps {
   activeTab: TrackingTab;
@@ -66,7 +74,11 @@ export interface TrackingTreeViewProps {
   onSelectTrailer?: (trailer: any) => void;
   onSelectBeacon?: (beacon: any) => void;
   onSelectVideoDevice?: (device: any) => void;
+  activeIntercomDevices?: IntercomDevice[];
+  focusedIntercomDevice?: IntercomDevice | null;
+  pinIntercomOnFirst?: boolean;
   onOpenIntercom?: (driver: any) => void;
+  onFocusIntercom?: (driver: any) => void;
   jobData?: any[];
   driverData?: any[];
   addressData?: any[];
@@ -111,7 +123,11 @@ export function TrackingTreeView({
   onSelectTrailer,
   onSelectBeacon,
   onSelectVideoDevice,
+  activeIntercomDevices = [],
+  focusedIntercomDevice,
+  pinIntercomOnFirst = true,
   onOpenIntercom,
+  onFocusIntercom,
   jobData = [],
   driverData = [],
   addressData = [],
@@ -2096,17 +2112,11 @@ export function TrackingTreeView({
           const filteredSubgroups = (groupItem.subgroups || [])
             .map((subGroup: any) => ({
               ...subGroup,
-              devices: (subGroup.devices || []).filter((d: any) => {
-                const matchesStatus =
-                  !activeVideoStatus || activeVideoStatus === "all" || d.status === activeVideoStatus;
-
-                const q = query.trim().toLowerCase();
-                const matchesQuery =
-                  q === "" ||
-                  d.name.toLowerCase().includes(q) ||
-                  (d.channels && d.channels.some((c: any) => c.name.toLowerCase().includes(q)));
-
-                return matchesStatus && matchesQuery;
+              devices: filterAndSortVideoDevices(subGroup.devices || [], {
+                query,
+                activeVideoStatus,
+                activeIntercomDevices,
+                pinIntercomOnFirst,
               }),
             }))
             .filter((subGroup: any) => subGroup.devices.length > 0);
@@ -2115,6 +2125,14 @@ export function TrackingTreeView({
 
           const groupTotalCount = filteredSubgroups.reduce(
             (acc: number, sub: any) => acc + sub.devices.length,
+            0
+          );
+          const groupIntercomOnCount = (groupItem.subgroups || []).reduce(
+            (acc: number, sub: any) =>
+              acc +
+              (sub.devices || []).filter((d: any) =>
+                isDeviceIntercomOn(activeIntercomDevices, d)
+              ).length,
             0
           );
 
@@ -2153,9 +2171,12 @@ export function TrackingTreeView({
                     {groupItem.group}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono font-medium text-slate-500 shrink-0">
-                  [{groupTotalCount}]
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <IntercomBranchCountBadge count={groupIntercomOnCount} />
+                  <span className="text-[11px] font-mono font-medium text-slate-500 shrink-0">
+                    [{groupTotalCount}]
+                  </span>
+                </div>
               </div>
 
               {/* 2. Subgroups & Video Telematics Devices */}
@@ -2163,6 +2184,9 @@ export function TrackingTreeView({
                 filteredSubgroups.map((subGroup: any) => {
                   const subKey = "vid-sub-" + groupItem.group + "-" + subGroup.name;
                   const isSubCollapsed = isCollapsed(subKey);
+                  const subIntercomOnCount = subGroup.devices.filter((d: any) =>
+                    isDeviceIntercomOn(activeIntercomDevices, d)
+                  ).length;
 
                   const isSubAllChecked = subGroup.devices.length > 0 && subGroup.devices.every((d: any) => d.checked !== false);
                   const isSubSomeChecked = subGroup.devices.some((d: any) => d.checked !== false) && !isSubAllChecked;
@@ -2198,9 +2222,12 @@ export function TrackingTreeView({
                             {subGroup.name}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono font-medium text-slate-500 shrink-0">
-                          [{subGroup.devices.length}]
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <IntercomBranchCountBadge count={subIntercomOnCount} />
+                          <span className="text-[11px] font-mono font-medium text-slate-500 shrink-0">
+                            [{subGroup.devices.length}]
+                          </span>
+                        </div>
                       </div>
 
                       {/* Level 3: Device Rows & Nested Channels */}
@@ -2210,13 +2237,20 @@ export function TrackingTreeView({
                             const devKey = "vid-dev-" + dev.id;
                             const isDevCollapsed = isCollapsed(devKey, false);
                             const isDeviceActive = dev.status === "running" || dev.status === "idle";
+                            const isIntercomOn = isDeviceIntercomOn(activeIntercomDevices, dev);
+                            const isIntercomFocused = isIntercomDeviceMatch(focusedIntercomDevice, dev);
 
                             return (
                               <div key={dev.id} className="relative">
                                 {/* Device Item Row */}
                                 <div
                                   onClick={() => onSelectVideoDevice && onSelectVideoDevice(dev)}
-                                  className="flex items-center justify-between px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer select-none group"
+                                  className={cn(
+                                    "flex items-center justify-between px-3 py-1.5 transition-colors cursor-pointer select-none group",
+                                    isIntercomOn
+                                      ? "bg-sky-50/85 dark:bg-sky-950/35 border-l-2 border-l-[#0089FF] hover:bg-sky-100/70 dark:hover:bg-sky-950/50"
+                                      : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                  )}
                                 >
                                   {/* Left: Checkbox + ChevronDown + Status Dot + Device Name & Timestamp */}
                                   <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
@@ -2256,8 +2290,15 @@ export function TrackingTreeView({
                                     />
 
                                     {/* Device Name & Timestamp */}
-                                    <div className="flex flex-col min-w-0 truncate">
-                                      <span className="font-semibold text-xs text-slate-800 dark:text-slate-200 truncate leading-tight">
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span
+                                        className={cn(
+                                          "font-semibold text-xs truncate leading-tight",
+                                          isIntercomOn
+                                            ? "text-[#0089FF] dark:text-sky-300"
+                                            : "text-slate-800 dark:text-slate-200"
+                                        )}
+                                      >
                                         {dev.name}
                                       </span>
                                       <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 truncate leading-tight mt-0.5">
@@ -2266,33 +2307,32 @@ export function TrackingTreeView({
                                     </div>
                                   </div>
 
-                                  {/* Right: Live Intercom Broadcast Button ((•)) */}
-                                  <div className="flex items-center shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (onOpenIntercom) {
-                                          onOpenIntercom({
-                                            id: dev.id,
-                                            name: dev.name,
-                                            location: "At Uffizio - Head Office",
-                                          });
-                                        } else {
-                                          toast.info(`Starting Intercom session with ${dev.name}...`);
-                                        }
-                                      }}
-                                      className={cn(
-                                        "p-1 rounded-md transition-colors cursor-pointer",
-                                        isDeviceActive
-                                          ? "text-emerald-500 hover:text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
-                                          : "text-rose-500 hover:text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                                      )}
-                                      title={`Live Intercom / Two-Way Audio - ${dev.name}`}
-                                    >
-                                      <Radio className="h-3.5 w-3.5 stroke-[2]" />
-                                    </button>
-                                  </div>
+                                  {/* Right: Always-visible zero-hover Intercom status & toggle */}
+                                  <IntercomRowControl
+                                    deviceName={dev.name}
+                                    isOn={isIntercomOn}
+                                    isFocused={isIntercomFocused}
+                                    onToggle={(e) => {
+                                      e.stopPropagation();
+                                      if (onOpenIntercom) {
+                                        onOpenIntercom({
+                                          id: dev.id,
+                                          name: dev.name,
+                                          location: "At Uffizio - Head Office",
+                                        });
+                                      } else {
+                                        toast.info(`Toggling Intercom session for ${dev.name}...`);
+                                      }
+                                    }}
+                                    onFocusAudio={(e) => {
+                                      e.stopPropagation();
+                                      onFocusIntercom?.({
+                                        id: dev.id,
+                                        name: dev.name,
+                                        location: "At Uffizio - Head Office",
+                                      });
+                                    }}
+                                  />
                                 </div>
 
                                 {/* Channel Sub-items with clean tree lines dropping from Chevron at left-[39px] */}

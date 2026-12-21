@@ -68,6 +68,7 @@ export const ALL_REFERENCE_WIDGETS: WidgetId[] = [
   "driver-reminder",
   "maintenance-reminder",
   "renewal-reminder",
+  "trailer-allocation",
   // Row 8 (Fleet Usage + 4 Individual 0.5x0.5 Operational Metric Widgets)
   "fleet-usage",
   "fleet-efficiency",
@@ -90,6 +91,9 @@ export const ALL_REFERENCE_WIDGETS: WidgetId[] = [
   "shift-compliance",
   // Row 13
   "tariff",
+  "inventory-utilization",
+  "need-on-order",
+  "rpm-usage",
 ];
 
 export const DEFAULT_WIDGET_SIZES: Record<string, WidgetSize> = {
@@ -149,6 +153,10 @@ export const DEFAULT_WIDGET_SIZES: Record<string, WidgetSize> = {
   "driver-reminder": "mini",
   "maintenance-reminder": "mini",
   "renewal-reminder": "mini",
+  "trailer-allocation": "mini",
+  "inventory-utilization": "mini",
+  "need-on-order": "small",
+  "rpm-usage": "small",
 };
 
 const DEFAULT_STATE: State = {
@@ -178,6 +186,7 @@ const DEFAULT_STATE: State = {
         "engine-efficiency",
         "camera-status",
         "temperature-alert",
+        "rpm-usage",
       ],
       widgetSizes: DEFAULT_WIDGET_SIZES,
       range: "7d",
@@ -239,6 +248,10 @@ const DEFAULT_STATE: State = {
         "fleet-status",
         "maintenance-reminder",
         "renewal-reminder",
+        "trailer-allocation",
+        "inventory-utilization",
+        "need-on-order",
+        "rpm-usage",
       ],
       widgetSizes: DEFAULT_WIDGET_SIZES,
       range: "7d",
@@ -306,6 +319,14 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
           localStorage.getItem("fleet-dashboard-temp-widget-v2") === "done";
         const remindersMigrated =
           localStorage.getItem("fleet-dashboard-reminders-v1") === "done";
+        const trailerMigrated =
+          localStorage.getItem("fleet-dashboard-trailer-v1") === "done";
+        const inventoryRpmMigrated =
+          localStorage.getItem("fleet-dashboard-inventory-rpm-v1") === "done";
+        const needRpmSmallMigrated =
+          localStorage.getItem("fleet-dashboard-need-rpm-1x1-v1") === "done";
+        const invMiniMigrated =
+          localStorage.getItem("fleet-dashboard-inv-mini-v1") === "done";
         if (parsed?.tabs?.length) {
           const validIds = new Set(WIDGET_CATALOG.map((w) => w.id));
           const mergedTabs = parsed.tabs.map((t) => {
@@ -370,10 +391,59 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
                 }
               }
             }
+            if (!trailerMigrated) {
+              if (
+                t.id === "overview" &&
+                !expandedWidgets.includes("trailer-allocation")
+              ) {
+                const renewalIdx = expandedWidgets.indexOf("renewal-reminder");
+                if (renewalIdx >= 0) {
+                  expandedWidgets.splice(renewalIdx + 1, 0, "trailer-allocation");
+                } else {
+                  expandedWidgets.push("trailer-allocation");
+                }
+              } else if (
+                t.id === "operations" &&
+                !expandedWidgets.includes("trailer-allocation")
+              ) {
+                expandedWidgets.push("trailer-allocation");
+              }
+            }
+            if (!inventoryRpmMigrated) {
+              if (t.id === "overview") {
+                for (const w of [
+                  "inventory-utilization",
+                  "need-on-order",
+                  "rpm-usage",
+                ] as WidgetId[]) {
+                  if (!expandedWidgets.includes(w)) expandedWidgets.push(w);
+                }
+              } else if (t.id === "operations") {
+                for (const w of [
+                  "inventory-utilization",
+                  "need-on-order",
+                  "rpm-usage",
+                ] as WidgetId[]) {
+                  if (!expandedWidgets.includes(w)) expandedWidgets.push(w);
+                }
+              } else if (
+                t.id === "hardware" &&
+                !expandedWidgets.includes("rpm-usage")
+              ) {
+                expandedWidgets.push("rpm-usage");
+              }
+            }
             const cleanSizes: Record<string, WidgetSize> = {
               ...DEFAULT_WIDGET_SIZES,
               ...(t.widgetSizes || {}),
             };
+            if (!needRpmSmallMigrated) {
+              cleanSizes["need-on-order"] = "small";
+              cleanSizes["rpm-usage"] = "small";
+            }
+            if (!invMiniMigrated) {
+              cleanSizes["inventory-utilization"] = "mini";
+            }
             // Strictly enforce fleet-score as small (1x1) if legacy medium/large was stored
             if (
               cleanSizes["fleet-score"] === "medium" ||
@@ -414,6 +484,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       localStorage.setItem("fleet-dashboard-temp-widget-v2", "done");
       localStorage.setItem("fleet-dashboard-reminders-v1", "done");
+      localStorage.setItem("fleet-dashboard-trailer-v1", "done");
+      localStorage.setItem("fleet-dashboard-inventory-rpm-v1", "done");
+      localStorage.setItem("fleet-dashboard-need-rpm-1x1-v1", "done");
+      localStorage.setItem("fleet-dashboard-inv-mini-v1", "done");
     } catch {
       /* storage full or unavailable */
     }

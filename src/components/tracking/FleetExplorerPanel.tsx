@@ -90,6 +90,15 @@ import {
 import { useTrackingViewMode } from "@/lib/useTrackingViewMode";
 import { TrackingTreeView } from "./TrackingTreeView";
 import { ShuttleTrackingPanel, type ShuttleTrip } from "./ShuttleTrackingPanel";
+import {
+  IntercomBranchCountBadge,
+  IntercomFleetTriageBar,
+  IntercomRowControl,
+  filterAndSortVideoDevices,
+  isDeviceIntercomOn,
+  isIntercomDeviceMatch,
+  type IntercomDevice,
+} from "./IntercomPanel";
 
 export type TrackingTab =
   | "object"
@@ -141,7 +150,11 @@ export function FleetExplorerPanel({
   activeTab: propActiveTab,
   onTabChange,
   onOpenVideoChannel,
+  activeIntercomDevices = [],
+  focusedIntercomDevice,
   onOpenIntercom,
+  onFocusIntercom,
+  onTurnOffAllIntercom,
   onOpenPlayback,
   style,
   className,
@@ -174,7 +187,12 @@ export function FleetExplorerPanel({
   activeTab?: TrackingTab;
   onTabChange?: (tab: TrackingTab) => void;
   onOpenVideoChannel?: (channelFeed: any) => void;
+  activeIntercomDevices?: IntercomDevice[];
+  focusedIntercomDevice?: IntercomDevice | null;
   onOpenIntercom?: (device: { id: string; name: string; location?: string }) => void;
+  onFocusIntercom?: (device: { id: string; name: string; location?: string }) => void;
+  onTurnOffAllIntercom?: () => void;
+  onOpenPlayback?: (device: { id: string; name: string; location?: string }) => void;
   style?: React.CSSProperties;
   className?: string;
 }) {
@@ -1088,7 +1106,10 @@ export function FleetExplorerPanel({
   const [collapsedBeaconSubgroups, setCollapsedBeaconSubgroups] = useState<Record<string, boolean>>({});
 
   // Video Telematics Tab state & data matching media_1791365930946.png reference
-  const [activeVideoStatus, setActiveVideoStatus] = useState<"all" | "running" | "idle" | "stopped" | "inactive">("all");
+  const [activeVideoStatus, setActiveVideoStatus] = useState<
+    "all" | "running" | "idle" | "stopped" | "inactive" | "intercom_on"
+  >("all");
+  const [pinIntercomOnFirst, setPinIntercomOnFirst] = useState(true);
   const [collapsedVideoGroups, setCollapsedVideoGroups] = useState<Record<string, boolean>>({});
   const [collapsedVideoSubgroups, setCollapsedVideoSubgroups] = useState<Record<string, boolean>>({});
   const [collapsedVideoDevices, setCollapsedVideoDevices] = useState<Record<string, boolean>>({});
@@ -1283,6 +1304,7 @@ export function FleetExplorerPanel({
     let idle = 0;
     let stopped = 0;
     let inactive = 0;
+    let intercomOn = 0;
     let total = 0;
     for (const g of videoTelematicsData) {
       for (const sub of g.subgroups) {
@@ -1292,11 +1314,12 @@ export function FleetExplorerPanel({
           else if (d.status === "idle") idle++;
           else if (d.status === "stopped") stopped++;
           else if (d.status === "inactive") inactive++;
+          if (isDeviceIntercomOn(activeIntercomDevices, d)) intercomOn++;
         }
       }
     }
-    return { running, idle, stopped, inactive, total };
-  }, [videoTelematicsData]);
+    return { running, idle, stopped, inactive, intercomOn, total };
+  }, [videoTelematicsData, activeIntercomDevices]);
 
   const isVideoAllChecked = useMemo(() => {
     return videoTelematicsData.every((g) =>
@@ -2298,7 +2321,7 @@ export function FleetExplorerPanel({
         </div>
       ) : activeTab === "video_telematics" ? (
         <div className="px-2 py-1.5 bg-slate-50/50 dark:bg-slate-950/40 select-none shrink-0 border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-6 gap-1">
             {/* Running */}
             <button
               type="button"
@@ -2432,6 +2455,44 @@ export function FleetExplorerPanel({
               </div>
               <span className="text-[10px] font-bold tracking-wide uppercase leading-tight mt-0.5">
                 INACTIVE
+              </span>
+            </button>
+
+            {/* Intercom ON */}
+            <button
+              type="button"
+              onClick={() =>
+                setActiveVideoStatus(
+                  activeVideoStatus === "intercom_on" ? "all" : "intercom_on",
+                )
+              }
+              style={{
+                backgroundColor: activeVideoStatus === "intercom_on" ? "#0089FF" : "#EFF6FF",
+                borderColor: activeVideoStatus === "intercom_on" ? "#0089FF" : "#BFDBFE",
+                color: activeVideoStatus === "intercom_on" ? "#FFFFFF" : "#0070D6",
+              }}
+              className={cn(
+                "flex flex-col items-center justify-center h-[42px] px-0.5 rounded-xl transition-all duration-150 cursor-pointer select-none border font-sans",
+                activeVideoStatus === "intercom_on" && "shadow-sm shadow-[#0089FF]/25 font-bold scale-[1.02]",
+              )}
+              title="Filter to vehicles with Intercom ON"
+            >
+              <div className="flex items-center gap-1 leading-none">
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full shrink-0",
+                    videoCounts.intercomOn > 0 && "animate-pulse",
+                  )}
+                  style={{
+                    backgroundColor: activeVideoStatus === "intercom_on" ? "#FFFFFF" : "#0089FF",
+                  }}
+                />
+                <span className="text-[13px] font-bold tabular-nums leading-none">
+                  {videoCounts.intercomOn}
+                </span>
+              </div>
+              <span className="text-[9px] font-bold tracking-tight uppercase leading-tight mt-0.5">
+                INTERCOM
               </span>
             </button>
 
@@ -6550,6 +6611,24 @@ export function FleetExplorerPanel({
         {/* Video Telematics Tab View (1:1 with reference screenshot media_1791365930946.png) */}
         {activeTab === "video_telematics" && (
           <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-slate-900 select-none rounded-b-2xl overflow-hidden">
+            {(videoCounts.intercomOn > 0 || activeVideoStatus === "intercom_on") && (
+              <IntercomFleetTriageBar
+                activeCount={videoCounts.intercomOn}
+                totalCount={videoCounts.total}
+                isOnlyOnFilter={activeVideoStatus === "intercom_on"}
+                pinOnFirst={pinIntercomOnFirst}
+                onToggleOnlyOn={() =>
+                  setActiveVideoStatus((prev) => (prev === "intercom_on" ? "all" : "intercom_on"))
+                }
+                onTogglePinFirst={() => setPinIntercomOnFirst((prev) => !prev)}
+                onTurnOffAll={() => {
+                  onTurnOffAllIntercom?.();
+                  if (activeVideoStatus === "intercom_on") {
+                    setActiveVideoStatus("all");
+                  }
+                }}
+              />
+            )}
             {isTrackingViewTree ? (
               <TrackingTreeView
                 activeTab="video_telematics"
@@ -6569,7 +6648,11 @@ export function FleetExplorerPanel({
                 onUpdateVideoTelematicsData={setVideoTelematicsData}
                 onOpenVideoChannel={onOpenVideoChannel}
                 onOpenPlayback={onOpenPlayback}
+                activeIntercomDevices={activeIntercomDevices}
+                focusedIntercomDevice={focusedIntercomDevice}
+                pinIntercomOnFirst={pinIntercomOnFirst}
                 onOpenIntercom={onOpenIntercom}
+                onFocusIntercom={onFocusIntercom}
               />
             ) : (
               <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-[#DFE3EB]/60 dark:divide-slate-800/60 rounded-b-2xl">
@@ -6579,23 +6662,25 @@ export function FleetExplorerPanel({
                 const filteredSubgroups = groupItem.subgroups
                   .map((subGroup) => ({
                     ...subGroup,
-                    devices: subGroup.devices.filter((d) => {
-                      const q = query.trim().toLowerCase();
-                      const matchesQuery =
-                        q === "" ||
-                        d.name.toLowerCase().includes(q) ||
-                        d.channels.some((c) => c.name.toLowerCase().includes(q));
-
-                      const matchesStatus =
-                        activeVideoStatus === "all" || d.status === activeVideoStatus;
-
-                      return matchesQuery && matchesStatus;
+                    devices: filterAndSortVideoDevices(subGroup.devices, {
+                      query,
+                      activeVideoStatus,
+                      activeIntercomDevices,
+                      pinIntercomOnFirst,
                     }),
                   }))
                   .filter((s) => s.devices.length > 0);
 
-                const groupTotalCount = groupItem.subgroups.reduce(
+                if (filteredSubgroups.length === 0) return null;
+
+                const groupTotalCount = filteredSubgroups.reduce(
                   (acc, s) => acc + s.devices.length,
+                  0,
+                );
+                const groupIntercomOnCount = groupItem.subgroups.reduce(
+                  (acc, s) =>
+                    acc +
+                    s.devices.filter((d) => isDeviceIntercomOn(activeIntercomDevices, d)).length,
                   0,
                 );
 
@@ -6628,15 +6713,21 @@ export function FleetExplorerPanel({
                           <span className="truncate">{groupItem.group}</span>
                         </button>
                       </div>
-                      <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400 shrink-0">
-                        [{groupTotalCount}]
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <IntercomBranchCountBadge count={groupIntercomOnCount} />
+                        <span className="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400 shrink-0">
+                          [{groupTotalCount}]
+                        </span>
+                      </div>
                     </div>
 
                     {/* Subgroups & Video Telematics Devices */}
                     {!isGroupCollapsed &&
                       filteredSubgroups.map((subGroup) => {
                         const isSubCollapsed = collapsedVideoSubgroups[subGroup.name] ?? false;
+                        const subIntercomOnCount = subGroup.devices.filter((d) =>
+                          isDeviceIntercomOn(activeIntercomDevices, d),
+                        ).length;
 
                         return (
                           <div key={subGroup.name} className="divide-y divide-slate-100 dark:divide-slate-800/40">
@@ -6667,20 +6758,32 @@ export function FleetExplorerPanel({
                                   <span className="truncate">{subGroup.name}</span>
                                 </button>
                               </div>
-                              <span className="text-[10px] font-mono text-slate-500 shrink-0 font-semibold">
-                                [{subGroup.devices.length}]
-                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <IntercomBranchCountBadge count={subIntercomOnCount} />
+                                <span className="text-[10px] font-mono text-slate-500 shrink-0 font-semibold">
+                                  [{subGroup.devices.length}]
+                                </span>
+                              </div>
                             </div>
 
                             {/* Device & Nested Channels Items */}
                             {!isSubCollapsed &&
                               subGroup.devices.map((device) => {
                                 const isDeviceCollapsed = collapsedVideoDevices[device.id] ?? false;
+                                const isIntercomOn = isDeviceIntercomOn(activeIntercomDevices, device);
+                                const isIntercomFocused = isIntercomDeviceMatch(focusedIntercomDevice, device);
 
                                 return (
                                   <div key={device.id} className="divide-y divide-slate-50 dark:divide-slate-800/20">
                                     {/* Device Main Row */}
-                                    <div className="px-3 py-1.5 pl-8 hover:bg-slate-50 dark:hover:bg-slate-800/50 flex items-center justify-between text-xs transition-colors group">
+                                    <div
+                                      className={cn(
+                                        "px-3 py-1.5 pl-8 flex items-center justify-between text-xs transition-colors group",
+                                        isIntercomOn
+                                          ? "bg-sky-50/85 dark:bg-sky-950/35 border-l-2 border-l-[#0089FF] hover:bg-sky-100/70 dark:hover:bg-sky-950/50"
+                                          : "hover:bg-slate-50 dark:hover:bg-slate-800/50",
+                                      )}
+                                    >
                                       {/* Left: Checkbox + ChevronDown + Status Dot + Device Name & Timestamp */}
                                       <div className="flex items-center gap-1.5 min-w-0 flex-1 pr-2">
                                         <input
@@ -6739,10 +6842,15 @@ export function FleetExplorerPanel({
                                         />
 
                                         {/* Device Name & Timestamp */}
-                                        <div className="flex flex-col min-w-0 truncate">
+                                        <div className="flex flex-col min-w-0 flex-1">
                                           <div
                                             onClick={() => toast.info(`Viewing camera stream for "${device.name}"`)}
-                                            className="font-semibold text-slate-800 dark:text-slate-100 hover:text-[#0089FF] cursor-pointer truncate text-xs"
+                                            className={cn(
+                                              "font-semibold hover:text-[#0089FF] cursor-pointer truncate text-xs",
+                                              isIntercomOn
+                                                ? "text-[#0089FF] dark:text-sky-300"
+                                                : "text-slate-800 dark:text-slate-100",
+                                            )}
                                             title={device.name}
                                           >
                                             {device.name}
@@ -6753,27 +6861,32 @@ export function FleetExplorerPanel({
                                         </div>
                                       </div>
 
-                                      {/* Right Action Icons: Intercom (Radio/Mic) button */}
-                                      <div className="flex items-center gap-1 shrink-0">
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (onOpenIntercom) {
-                                              onOpenIntercom({
-                                                id: device.id,
-                                                name: device.name,
-                                                location: "At Uffizio - Head Office",
-                                              });
-                                            } else {
-                                              toast.info(`Starting Intercom session with ${device.name}...`);
-                                            }
-                                          }}
-                                          className="p-1 rounded-md text-slate-400 hover:text-[#0089FF] hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors cursor-pointer"
-                                          title="Live Intercom / Two-Way Audio"
-                                        >
-                                          <Radio className="h-3.5 w-3.5 stroke-[2]" />
-                                        </button>
-                                      </div>
+                                      {/* Right Action: Always-visible zero-hover Intercom status & toggle */}
+                                      <IntercomRowControl
+                                        deviceName={device.name}
+                                        isOn={isIntercomOn}
+                                        isFocused={isIntercomFocused}
+                                        onToggle={(e) => {
+                                          e.stopPropagation();
+                                          if (onOpenIntercom) {
+                                            onOpenIntercom({
+                                              id: device.id,
+                                              name: device.name,
+                                              location: "At Uffizio - Head Office",
+                                            });
+                                          } else {
+                                            toast.info(`Toggling Intercom session for ${device.name}...`);
+                                          }
+                                        }}
+                                        onFocusAudio={(e) => {
+                                          e.stopPropagation();
+                                          onFocusIntercom?.({
+                                            id: device.id,
+                                            name: device.name,
+                                            location: "At Uffizio - Head Office",
+                                          });
+                                        }}
+                                      />
                                     </div>
 
                                     {/* Nested Channel Rows under Device */}

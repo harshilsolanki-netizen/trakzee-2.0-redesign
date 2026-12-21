@@ -50,6 +50,12 @@ import {
   resetAllOverlayPositions,
   setStoredOverlayVisibility,
 } from "@/lib/useFloatingOverlays";
+import { BrandLogoUploader } from "@/components/chrome/BrandLogoUploader";
+import {
+  getStoredBranding,
+  setStoredBranding,
+  type BrandBrandingConfig,
+} from "@/lib/useBrandBranding";
 import { useAuth } from "@/auth/AuthContext";
 
 type UserModalKind =
@@ -960,8 +966,11 @@ export function UserProfileMenu() {
   });
 
   const [customisationTab, setCustomisationTab] = useState<
-    "color" | "layout" | "sideMenu" | "ui" | "trackingView" | "floatingWidgets"
+    "color" | "layout" | "sideMenu" | "ui" | "trackingView" | "floatingWidgets" | "branding"
   >("color");
+  const [draftBranding, setDraftBranding] = useState<BrandBrandingConfig>(() =>
+    getStoredBranding()
+  );
   const [activeSideMenuViewMode, setActiveSideMenuViewMode] = useState<SideMenuViewMode>(() => getStoredSideMenuViewMode());
   const [draftSideMenuViewMode, setDraftSideMenuViewMode] = useState<SideMenuViewMode>(activeSideMenuViewMode);
   const [activeLayoutMode, setActiveLayoutMode] = useState<ScreenLayoutMode>(() => getStoredLayoutMode());
@@ -1008,6 +1017,7 @@ export function UserProfileMenu() {
       setDraftSideMenuViewMode(activeSideMenuViewMode);
       setDraftShowAnnouncements(getStoredOverlayVisibility("announcements"));
       setDraftShowAIPriority(getStoredOverlayVisibility("ai-priority"));
+      setDraftBranding(getStoredBranding());
       setCustomisationTab("color");
     }
   }, [activeModal, activeThemeId, activeUiStyle, activeTrackingViewMode]);
@@ -1694,7 +1704,7 @@ export function UserProfileMenu() {
       {activeModal === "customisation" && (
         <ModalShell
           title="Customisation"
-          maxWidth="max-w-2xl"
+          maxWidth="max-w-3xl"
           onClose={() => {
             applyTheme(activeThemeId);
             applyUiStyle(activeUiStyle);
@@ -1703,14 +1713,14 @@ export function UserProfileMenu() {
         >
           <div className="space-y-4">
             {/* Top Tab Bar */}
-            <div className="flex items-center gap-5 overflow-x-auto border-b border-border/70 pb-0 select-none">
+            <div className="flex items-center gap-4 overflow-x-auto border-b border-border/70 pb-0 select-none">
               <button
                 type="button"
                 role="tab"
                 aria-selected={customisationTab === "color"}
                 onClick={() => setCustomisationTab("color")}
                 className={cn(
-                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none",
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
                   customisationTab === "color"
                     ? "border-[#0089FF] text-[#0089FF]"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -1724,7 +1734,7 @@ export function UserProfileMenu() {
                 aria-selected={customisationTab === "layout"}
                 onClick={() => setCustomisationTab("layout")}
                 className={cn(
-                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none",
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
                   customisationTab === "layout"
                     ? "border-[#0089FF] text-[#0089FF]"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -1738,7 +1748,7 @@ export function UserProfileMenu() {
                 aria-selected={customisationTab === "sideMenu"}
                 onClick={() => setCustomisationTab("sideMenu")}
                 className={cn(
-                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none",
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
                   customisationTab === "sideMenu"
                     ? "border-[#0089FF] text-[#0089FF]"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -1752,7 +1762,7 @@ export function UserProfileMenu() {
                 aria-selected={customisationTab === "ui"}
                 onClick={() => setCustomisationTab("ui")}
                 className={cn(
-                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none",
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
                   customisationTab === "ui"
                     ? "border-[#0089FF] text-[#0089FF]"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -1787,6 +1797,20 @@ export function UserProfileMenu() {
                 )}
               >
                 Floating Widgets
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customisationTab === "branding"}
+                onClick={() => setCustomisationTab("branding")}
+                className={cn(
+                  "pb-2.5 text-xs font-semibold cursor-pointer transition-all border-b-2 -mb-px !rounded-none line-tab focus:outline-none whitespace-nowrap",
+                  customisationTab === "branding"
+                    ? "border-[#0089FF] text-[#0089FF]"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Brand Logo
               </button>
             </div>
 
@@ -2649,6 +2673,13 @@ export function UserProfileMenu() {
               </div>
             )}
 
+            {/* TAB 7: BRAND LOGO & FAVICON */}
+            {customisationTab === "branding" && (
+              <div className="animate-in fade-in-50 duration-150">
+                <BrandLogoUploader value={draftBranding} onChange={setDraftBranding} />
+              </div>
+            )}
+
             {/* Footer */}
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border/70 mt-3">
               <button
@@ -2680,8 +2711,11 @@ export function UserProfileMenu() {
                   setStoredSideMenuViewMode(draftSideMenuViewMode);
                   setStoredOverlayVisibility("announcements", draftShowAnnouncements);
                   setStoredOverlayVisibility("ai-priority", draftShowAIPriority);
+                  setStoredBranding(draftBranding);
                   toast.success(
-                    `Saved customisation: ${draftTrackingViewMode === "tree" ? "Tree List View" : "Standard View"} enabled`,
+                    customisationTab === "branding"
+                      ? "Saved brand logo & favicon settings"
+                      : `Saved customisation: ${draftTrackingViewMode === "tree" ? "Tree List View" : "Standard View"} enabled`,
                   );
                   setActiveModal(null);
                 }}

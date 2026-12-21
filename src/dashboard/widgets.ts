@@ -123,7 +123,11 @@ export type WidgetId =
   | "temperature-alert"
   | "driver-reminder"
   | "maintenance-reminder"
-  | "renewal-reminder";
+  | "renewal-reminder"
+  | "trailer-allocation"
+  | "inventory-utilization"
+  | "need-on-order"
+  | "rpm-usage";
 
 export type WidgetDefinition = {
   id: WidgetId;
@@ -494,6 +498,38 @@ export const WIDGET_CATALOG: WidgetDefinition[] = [
     description: "Document, permit, and insurance renewal reminders showing Due and Overdue counts",
     hasRange: false,
     defaultSize: "mini",
+  },
+  {
+    id: "trailer-allocation",
+    title: "Trailer Allocation",
+    category: "OPERATIONS & FLEET",
+    description: "Trailer allocation breakdown across Allocated, Not Allocated, and Total counts",
+    hasRange: false,
+    defaultSize: "mini",
+  },
+  {
+    id: "inventory-utilization",
+    title: "Inventory Utilizations",
+    category: "OPERATIONS & FLEET",
+    description: "Overall parts & fleet inventory utilization percentage gauge",
+    hasRange: true,
+    defaultSize: "mini",
+  },
+  {
+    id: "need-on-order",
+    title: "Need / On order",
+    category: "OPERATIONS & FLEET",
+    description: "Stock procurement comparison of Needed vs On order quantities across categories",
+    hasRange: false,
+    defaultSize: "small",
+  },
+  {
+    id: "rpm-usage",
+    title: "RPM usage",
+    category: "FUEL & EFFICIENCY",
+    description: "Engine RPM distribution segmented by fleet object count brackets",
+    hasRange: false,
+    defaultSize: "small",
   },
 ];
 

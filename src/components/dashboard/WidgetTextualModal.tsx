@@ -45,6 +45,10 @@ import {
   SHIFT_COMPLIANCE_DATA,
   TEMPERATURE_WIDGET_DATA,
   REMINDER_WIDGETS_DATA,
+  TRAILER_ALLOCATION_DATA,
+  INVENTORY_UTILIZATION_DATA,
+  NEED_ON_ORDER_DATA,
+  RPM_USAGE_DATA,
 } from "@/data/oldAppFleet";
 import { cn } from "@/lib/utils";
 
@@ -560,6 +564,63 @@ export function WidgetTextualModal({
           ],
         };
       }
+
+      case "trailer-allocation":
+        return {
+          columns: [
+            { key: "status", label: "Allocation Status" },
+            { key: "count", label: "Count", align: "right" },
+            { key: "pct", label: "Share (%)", align: "right" },
+          ],
+          rows: TRAILER_ALLOCATION_DATA.map((item) => ({
+            status: item.name,
+            count: item.value,
+            pct: `${item.pct}%`,
+          })),
+        };
+
+      case "inventory-utilization":
+        return {
+          columns: [
+            { key: "timeframe", label: "Timeframe" },
+            { key: "utilization", label: "Utilization (%)", align: "right" },
+          ],
+          rows: [
+            { timeframe: "Today", utilization: `${INVENTORY_UTILIZATION_DATA.byRange.today}%` },
+            { timeframe: "This week (7d)", utilization: `${INVENTORY_UTILIZATION_DATA.byRange["7d"]}%` },
+            { timeframe: "This month (30d)", utilization: `${INVENTORY_UTILIZATION_DATA.byRange["30d"]}%` },
+          ],
+        };
+
+      case "need-on-order":
+        return {
+          columns: [
+            { key: "category", label: "Category" },
+            { key: "onOrder", label: "On order", align: "right" },
+            { key: "needed", label: "Needed", align: "right" },
+            { key: "total", label: "Total", align: "right" },
+          ],
+          rows: NEED_ON_ORDER_DATA.map((row) => ({
+            category: row.category,
+            onOrder: row.onOrder,
+            needed: row.needed,
+            total: row.onOrder + row.needed,
+          })),
+        };
+
+      case "rpm-usage":
+        return {
+          columns: [
+            { key: "bracket", label: "Object count" },
+            { key: "vehicles", label: "Vehicle", align: "right" },
+            { key: "rpm", label: "RPM", align: "right" },
+          ],
+          rows: RPM_USAGE_DATA.map((row) => ({
+            bracket: row.bracket,
+            vehicles: row.vehicles,
+            rpm: row.rpm,
+          })),
+        };
 
       default:
         return {

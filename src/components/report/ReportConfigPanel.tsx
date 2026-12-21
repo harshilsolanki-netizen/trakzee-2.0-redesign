@@ -9,11 +9,8 @@ import {
   FileCode,
   FileSpreadsheet,
   FileText,
-  Maximize2,
-  Minimize2,
   RotateCcw,
   Search,
-  SlidersHorizontal,
   Trash2,
   Truck,
   X,
@@ -40,6 +37,7 @@ import {
 } from "@/data/reports";
 import { fleetObjects } from "@/data/fleet";
 import { useSidebarState } from "@/lib/useSidebarState";
+import { ReportDateRangeFilter } from "@/components/report/ReportQuickFilterBar";
 import { cn } from "@/lib/utils";
 
 export type ReportFilters = {
@@ -151,6 +149,94 @@ export type ExportFormat = "XLS" | "PDF" | "CSV";
 export type ExportScope = "summary" | "detail";
 
 /**
+ * Separate Company and Branch filter tags for the vehicle search bar.
+ * Each tag is styled in neutral black/grey before filters are applied,
+ * and switches to #0089FF blue only when applied (count > 0).
+ */
+export function CompanyBranchFilterTags({
+  activeOverlay,
+  onToggleCompany,
+  onToggleBranch,
+  companyCount,
+  branchCount,
+  compact = false,
+}: {
+  activeOverlay: "company" | "branch" | null;
+  onToggleCompany: () => void;
+  onToggleBranch: () => void;
+  companyCount: number;
+  branchCount: number;
+  compact?: boolean;
+}) {
+  const tags = [
+    {
+      key: "company" as const,
+      label: "Company",
+      count: companyCount,
+      isOpen: activeOverlay === "company",
+      onClick: onToggleCompany,
+      title:
+        companyCount > 0
+          ? `${companyCount} ${companyCount === 1 ? "Company" : "Companies"} applied — Click to edit`
+          : "Filter by Company",
+      ariaLabel: `Filter by Company (${companyCount} selected)`,
+    },
+    {
+      key: "branch" as const,
+      label: "Branch",
+      count: branchCount,
+      isOpen: activeOverlay === "branch",
+      onClick: onToggleBranch,
+      title:
+        branchCount > 0
+          ? `${branchCount} ${branchCount === 1 ? "Branch" : "Branches"} applied — Click to edit`
+          : "Filter by Branch",
+      ariaLabel: `Filter by Branch (${branchCount} selected)`,
+    },
+  ];
+
+  return (
+    <div className="flex items-center gap-1.5 shrink-0">
+      {tags.map((tag) => {
+        const isApplied = tag.count > 0;
+        return (
+          <button
+            key={tag.key}
+            type="button"
+            onClick={tag.onClick}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md border px-2 text-[11px] font-semibold transition-all cursor-pointer select-none shrink-0 active:scale-95",
+              compact ? "h-6" : "h-6.5",
+              isApplied
+                ? "bg-[#0089FF]/10 text-[#0089FF] border-[#0089FF]/25 hover:bg-[#0089FF]/15 dark:bg-[#0089FF]/20 dark:border-[#0089FF]/35 dark:hover:bg-[#0089FF]/28"
+                : cn(
+                    "bg-slate-100 text-slate-900 border-slate-200/90 hover:bg-slate-200/80 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700/80",
+                    tag.isOpen && "bg-slate-200/90 border-slate-300 dark:bg-slate-700 dark:border-slate-600",
+                  ),
+            )}
+            title={tag.title}
+            aria-label={tag.ariaLabel}
+            aria-expanded={tag.isOpen}
+          >
+            <span>{tag.label}</span>
+            <span
+              className={cn(
+                "inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums transition-colors",
+                isApplied
+                  ? "bg-[#0089FF] text-white"
+                  : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+              )}
+            >
+              {tag.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * Single Select Dropdown visually matching the report design system:
  * - h-7.5 sleek trigger
  * - Clear placeholder
@@ -245,54 +331,35 @@ function SelectDropdown({
 }
 
 /**
- * Universal Multi-Select Dropdown matching the title frame styling visually:
- * - h-7.5 sleek trigger
- * - FirstItem +Count formatted display
- * - Real-time search box
- * - Select all checkbox
- * - Red warning message when 0 items selected
+ * Shared floating multi-select checklist overlay panel:
+ * - Header with Select {label} and live selected badge
+ * - Search box
+ * - Select All checkbox
+ * - Scrollable checklist
  * - Clear / Cancel / Apply footer
  */
-function UniversalMultiSelectDropdown({
+export function MultiSelectChecklistOverlay({
   label,
   selected,
   options,
-  onChange,
+  onApply,
+  onCancel,
   className,
-  placeholder,
 }: {
   label: string;
   selected: string[];
   options: string[];
-  onChange: (next: string[]) => void;
+  onApply: (next: string[]) => void;
+  onCancel: () => void;
   className?: string;
-  placeholder?: string;
 }) {
-  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState<string[]>(selected);
-  const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setDraft(selected);
-      setSearch("");
-    }
-  }, [open, selected]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [open]);
+    setDraft(selected);
+    setSearch("");
+  }, [label, selected]);
 
   const filteredOptions = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -320,19 +387,163 @@ function UniversalMultiSelectDropdown({
     }
   };
 
-  const handleApply = () => {
-    onChange(draft);
-    setOpen(false);
-  };
+  return (
+    <div
+      className={cn(
+        "absolute top-full left-0 right-0 z-50 mt-1 w-full rounded-xl border border-border/80 bg-popover/95 backdrop-blur-md shadow-2xl animate-in fade-in-0 zoom-in-95 select-none overflow-hidden flex flex-col",
+        className,
+      )}
+    >
+      {/* Header Row */}
+      <div className="p-2.5 pb-2 border-b border-border/60 bg-muted/20 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-foreground">
+            Select {label}
+          </span>
+          <span
+            className={cn(
+              "text-[10px] font-semibold px-2 py-0.5 rounded-full",
+              draft.length > 0
+                ? "text-[#0089FF] bg-[#0089FF]/10"
+                : "text-muted-foreground bg-muted",
+            )}
+          >
+            {draft.length} selected
+          </span>
+        </div>
 
-  const handleCancel = () => {
-    setDraft(selected);
-    setOpen(false);
-  };
+        {/* Search Box */}
+        <div className="flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] transition-all">
+          <Search className="h-3 w-3 text-muted-foreground shrink-0" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={`Search ${label.toLowerCase()}...`}
+            className="h-full flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="rounded-md p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="h-2.5 w-2.5" />
+            </button>
+          )}
+        </div>
+      </div>
 
-  const handleClear = () => {
-    setDraft([]);
-  };
+      {/* Select All Checkbox */}
+      <div className="px-3 py-1.5 border-b border-border/60 flex items-center justify-between bg-muted/10">
+        <label className="flex items-center gap-2 cursor-pointer select-none w-full text-xs font-semibold text-foreground">
+          <input
+            type="checkbox"
+            checked={isAllDraftSelected}
+            onChange={toggleAllDraft}
+            className="h-3.5 w-3.5 rounded border-input text-brand focus:ring-brand accent-[#0089FF] cursor-pointer"
+          />
+          <span>Select All</span>
+        </label>
+      </div>
+
+      {/* Options List */}
+      <div className="max-h-48 overflow-y-auto p-1 space-y-0.5 custom-scrollbar">
+        {filteredOptions.map((opt) => {
+          const isChecked = draft.includes(opt);
+          return (
+            <label
+              key={opt}
+              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground transition-colors cursor-pointer select-none hover:bg-muted/80 font-medium"
+            >
+              <input
+                type="checkbox"
+                checked={isChecked}
+                onChange={() => toggleDraft(opt)}
+                className="rounded border-input text-[#0089FF] cursor-pointer h-3.5 w-3.5 accent-[#0089FF]"
+              />
+              <span className={cn("truncate", isChecked && "font-semibold text-foreground")}>
+                {opt}
+              </span>
+            </label>
+          );
+        })}
+
+        {filteredOptions.length === 0 && (
+          <div className="p-3 text-center text-xs text-muted-foreground italic">
+            No {label.toLowerCase()} found
+          </div>
+        )}
+      </div>
+
+      {/* Footer Toolbar */}
+      <div className="p-2 px-3 border-t border-border/70 flex items-center justify-between bg-muted/20">
+        <button
+          type="button"
+          onClick={() => setDraft([])}
+          className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
+        >
+          Clear
+        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-2.5 py-1 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => onApply(draft)}
+            className="px-3.5 py-1 text-xs rounded-md font-semibold text-white bg-[#0089FF] hover:bg-[#0070d6] shadow-xs transition-all active:scale-98 cursor-pointer"
+          >
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Universal Multi-Select Dropdown matching the title frame styling visually:
+ * - h-7.5 sleek trigger
+ * - FirstItem +Count formatted display
+ * - Real-time search box
+ * - Select all checkbox
+ * - Clear / Cancel / Apply footer
+ */
+function UniversalMultiSelectDropdown({
+  label,
+  selected,
+  options,
+  onChange,
+  className,
+  placeholder,
+}: {
+  label: string;
+  selected: string[];
+  options: string[];
+  onChange: (next: string[]) => void;
+  className?: string;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open]);
 
   return (
     <div ref={ref} className={cn("relative", className)}>
@@ -371,108 +582,16 @@ function UniversalMultiSelectDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 right-0 z-50 mt-1 w-full rounded-xl border border-border/80 bg-popover/95 backdrop-blur-md shadow-2xl animate-in fade-in-0 zoom-in-95 select-none overflow-hidden flex flex-col">
-          {/* Header Row */}
-          <div className="p-2.5 pb-2 border-b border-border/60 bg-muted/20 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">
-                Select {label}
-              </span>
-              <span className="text-[10px] font-semibold text-[#0089FF] bg-[#0089FF]/10 px-2 py-0.5 rounded-full">
-                {draft.length} selected
-              </span>
-            </div>
-
-            {/* Search Box */}
-            <div className="flex h-7 items-center gap-1.5 rounded-md border border-input bg-background px-2 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] transition-all">
-              <Search className="h-3 w-3 text-muted-foreground shrink-0" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={`Search ${label.toLowerCase()}...`}
-                className="h-full flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="rounded-md p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Select All Checkbox */}
-          <div className="px-3 py-1.5 border-b border-border/60 flex items-center justify-between bg-muted/10">
-            <label className="flex items-center gap-2 cursor-pointer select-none w-full text-xs font-semibold text-foreground">
-              <input
-                type="checkbox"
-                checked={isAllDraftSelected}
-                onChange={toggleAllDraft}
-                className="h-3.5 w-3.5 rounded border-input text-brand focus:ring-brand accent-[#0089FF] cursor-pointer"
-              />
-              <span>Select All</span>
-            </label>
-          </div>
-
-          {/* Options List */}
-          <div className="max-h-48 overflow-y-auto p-1 space-y-0.5 custom-scrollbar">
-            {filteredOptions.map((opt) => {
-              const isChecked = draft.includes(opt);
-              return (
-                <label
-                  key={opt}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground transition-colors cursor-pointer select-none hover:bg-muted/80 font-medium"
-                >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => toggleDraft(opt)}
-                    className="rounded border-input text-[#0089FF] cursor-pointer h-3.5 w-3.5 accent-[#0089FF]"
-                  />
-                  <span className={cn("truncate", isChecked && "font-semibold text-foreground")}>
-                    {opt}
-                  </span>
-                </label>
-              );
-            })}
-
-            {filteredOptions.length === 0 && (
-              <div className="p-3 text-center text-xs text-muted-foreground italic">
-                No {label.toLowerCase()} found
-              </div>
-            )}
-          </div>
-
-          {/* Footer Toolbar */}
-          <div className="p-2 px-3 border-t border-border/70 flex items-center justify-between bg-muted/20">
-            <button
-              type="button"
-              onClick={handleClear}
-              className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
-            >
-              Clear
-            </button>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="px-2.5 py-1 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApply}
-                className="px-3.5 py-1 text-xs rounded-md font-semibold text-white bg-[#0089FF] hover:bg-[#0070d6] shadow-xs transition-all active:scale-98 cursor-pointer"
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-        </div>
+        <MultiSelectChecklistOverlay
+          label={label}
+          selected={selected}
+          options={options}
+          onApply={(next) => {
+            onChange(next);
+            setOpen(false);
+          }}
+          onCancel={() => setOpen(false)}
+        />
       )}
     </div>
   );
@@ -502,8 +621,10 @@ export function ReportConfigPanel({
   const selectedTypes = filters.types || [];
   const selectedVehicleIds = filters.objects || [];
 
-  // Filter Overlay Popover State
-  const [filterOverlayOpen, setFilterOverlayOpen] = useState(false);
+  // Active tag overlay state ("company" | "branch" | null)
+  const [activeFilterTagOverlay, setActiveFilterTagOverlay] = useState<
+    "company" | "branch" | null
+  >(null);
 
   // Saved Filters State
   const [savedFilters, setSavedFilters] = useState<SavedFilterPreset[]>(() => {
@@ -540,14 +661,6 @@ export function ReportConfigPanel({
   const selectedSavedFilter = useMemo(() => {
     return savedFilters.find((f) => f.id === selectedSavedFilterId) || null;
   }, [savedFilters, selectedSavedFilterId]);
-
-  const handleApplySavedPreset = (preset: SavedFilterPreset) => {
-    setSelectedSavedFilterId(preset.id);
-    onChange({
-      ...preset.filters,
-    });
-    toast.success(`Loaded filter preset: "${preset.name}"`);
-  };
 
   const handleSavePresetSubmit = () => {
     const trimmed = savePresetName.trim();
@@ -669,15 +782,15 @@ export function ReportConfigPanel({
     return allFilteredVehicles.map((v) => v.id);
   }, [allFilteredVehicles]);
 
-  // Active Secondary Filter Count for Badge
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (selectedCompanies.length > 0 && !selectedCompanies.includes("All"))
-      count++;
-    if (selectedBranches.length > 0 && !selectedBranches.includes("All"))
-      count++;
-    return count;
-  }, [selectedCompanies, selectedBranches]);
+  // Selected Company and Branch Filter Counts for Search Bar Tag (matches dropdown selection counts: 0 when unselected)
+  const selectedCompanyCount = useMemo(
+    () => selectedCompanies.filter((c) => c !== "All").length,
+    [selectedCompanies],
+  );
+  const selectedBranchCount = useMemo(
+    () => selectedBranches.filter((b) => b !== "All").length,
+    [selectedBranches],
+  );
 
   // Cascading Company and Branch change handlers
   const handleCompanyChange = (companies: string[]) => {
@@ -930,65 +1043,19 @@ export function ReportConfigPanel({
           </button>
         </header>
 
-        {/* Main Body: Scrollable with top filter bar, chips, vehicle list box, and form dropdowns below */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 custom-scrollbar">
-          {/* 0. Saved Filter Presets Dropdown Bar */}
-          <div className="rounded-xl border border-border/80 bg-slate-50/70 dark:bg-slate-900/40 p-2.5 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Bookmark className="h-3.5 w-3.5 text-[#0089FF]" />
-                <span className="text-[11px] font-semibold text-foreground">Saved Filter Preset</span>
-              </div>
-              {selectedSavedFilter ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Active Preset
-                </span>
-              ) : (
-                <span className="text-[10px] font-medium text-muted-foreground/70 italic">
-                  Custom / Unsaved
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <div className="relative flex-1 min-w-0">
-                <SelectDropdown
-                  value={selectedSavedFilter?.name || ""}
-                  options={savedFilters.map((f) => f.name)}
-                  onChange={(presetName) => {
-                    const match = savedFilters.find((f) => f.name === presetName);
-                    if (match) {
-                      handleApplySavedPreset(match);
-                    }
-                  }}
-                  placeholder={
-                    savedFilters.length > 0
-                      ? `Select saved preset (${savedFilters.length} available)...`
-                      : "No saved presets yet"
-                  }
-                />
-              </div>
-
-              {selectedSavedFilter && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedSavedFilterId(null);
-                    toast.info("Unlinked saved preset (filters kept)");
-                  }}
-                  title="Unlink active preset"
-                  className="h-9 px-2 text-[11px] font-medium rounded-lg border border-border/80 bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0"
-                >
-                  Unlink
-                </button>
-              )}
-            </div>
-          </div>
+        {/* Main Body: Scrollable with date filter, search bar, vehicle list box, and form dropdowns below */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
+          {/* 0. Date & Time Filter (Reusing existing ReportDateRangeFilter above search) */}
+          <ReportDateRangeFilter
+            filters={filters}
+            onChange={onChange}
+            fullWidth
+            align="end"
+          />
 
           {/* 1. Top Search Bar with Embedded Filter/Edit Button */}
           <div className="relative shrink-0">
-            <div className="flex h-9 items-center gap-2 rounded-lg border border-input/80 bg-background px-3 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] hover:border-[#0089FF]/60 transition-all">
+            <div className="flex h-9 items-center gap-2 rounded-lg border border-input/80 bg-background pl-3 pr-1.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] hover:border-[#0089FF]/60 transition-all">
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input
                 type="text"
@@ -1009,97 +1076,54 @@ export function ReportConfigPanel({
                 </button>
               )}
 
-              {/* Filter Button */}
-              <button
-                type="button"
-                onClick={() => setFilterOverlayOpen(!filterOverlayOpen)}
-                className="flex items-center gap-1 px-1.5 py-1 text-xs font-semibold text-[#0089FF] hover:text-[#0070d6] transition-colors cursor-pointer select-none shrink-0 active:scale-95"
-                title="Filter by Company and Branch"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#0089FF]" />
-                <span>Filter</span>
-                {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold leading-tight bg-[#0089FF] text-white">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
+              {/* Separate Company and Branch Filter Tags */}
+              <CompanyBranchFilterTags
+                activeOverlay={activeFilterTagOverlay}
+                onToggleCompany={() =>
+                  setActiveFilterTagOverlay((prev) =>
+                    prev === "company" ? null : "company",
+                  )
+                }
+                onToggleBranch={() =>
+                  setActiveFilterTagOverlay((prev) =>
+                    prev === "branch" ? null : "branch",
+                  )
+                }
+                companyCount={selectedCompanyCount}
+                branchCount={selectedBranchCount}
+              />
             </div>
 
-            {/* Floating Filter Options Overlay Popover for Company and Branch */}
-            {filterOverlayOpen && (
+            {/* Direct Company or Branch Selection Overlay */}
+            {activeFilterTagOverlay && (
               <>
                 <div
                   className="fixed inset-0 z-40 bg-black/10"
-                  onClick={() => setFilterOverlayOpen(false)}
+                  onClick={() => setActiveFilterTagOverlay(null)}
                 />
-                <div className="absolute top-full left-0 right-0 z-50 mt-1.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95 space-y-3 custom-scrollbar">
-                  {/* Company */}
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold text-foreground">
-                      Company
-                    </label>
-                    <UniversalMultiSelectDropdown
-                      label="Company"
-                      selected={selectedCompanies}
-                      options={companyOptions}
-                      onChange={handleCompanyChange}
-                      placeholder="Select Company"
-                    />
-                  </div>
-
-                  {/* Branch */}
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-semibold text-foreground">
-                      Branch
-                    </label>
-                    <UniversalMultiSelectDropdown
-                      label="Branch"
-                      selected={selectedBranches}
-                      options={branchOptions}
-                      onChange={handleBranchChange}
-                      placeholder="Select Branch"
-                    />
-                  </div>
-
-                  {/* Overlay Footer */}
-                  <div className="flex items-center justify-between pt-2 border-t border-border/60">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const allVehicles = getVehiclesForBranches(BRANCHES);
-                        const allIds = allVehicles.map((v) => v.id);
-                        const nextObjects = (filters.objects || []).filter((id) =>
-                          allIds.includes(id),
-                        );
-                        onChange({
-                          companies: [],
-                          branches: [],
-                          objects: nextObjects,
-                        });
-                      }}
-                      className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
-                    >
-                      Reset
-                    </button>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setFilterOverlayOpen(false)}
-                        className="px-2.5 py-1 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
-                      >
-                        Close
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFilterOverlayOpen(false)}
-                        className="px-3.5 py-1 rounded-md bg-[#0089FF] text-white text-xs font-semibold hover:bg-[#0070d6] cursor-pointer shadow-xs transition-all active:scale-98"
-                      >
-                        Done
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <MultiSelectChecklistOverlay
+                  label={activeFilterTagOverlay === "company" ? "Company" : "Branch"}
+                  selected={
+                    activeFilterTagOverlay === "company"
+                      ? selectedCompanies
+                      : selectedBranches
+                  }
+                  options={
+                    activeFilterTagOverlay === "company"
+                      ? companyOptions
+                      : branchOptions
+                  }
+                  onApply={(next) => {
+                    if (activeFilterTagOverlay === "company") {
+                      handleCompanyChange(next);
+                    } else {
+                      handleBranchChange(next);
+                    }
+                    setActiveFilterTagOverlay(null);
+                  }}
+                  onCancel={() => setActiveFilterTagOverlay(null)}
+                  className="mt-1.5"
+                />
               </>
             )}
           </div>
@@ -1121,7 +1145,7 @@ export function ReportConfigPanel({
                 <span>Select all</span>
               </label>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <span className="text-[11px] font-medium text-muted-foreground">
                   {selectedVehicleIds.length === 0
                     ? `All (${allFilteredVehicleIds.length})`
@@ -1130,28 +1154,10 @@ export function ReportConfigPanel({
                 <button
                   type="button"
                   onClick={toggleAllBranchAccordions}
-                  className="text-[10px] text-muted-foreground hover:text-[#0089FF] font-semibold flex items-center gap-0.5 cursor-pointer p-0.5 rounded hover:bg-muted"
+                  className="text-[10px] text-muted-foreground hover:text-[#0089FF] font-semibold flex items-center cursor-pointer p-0.5 rounded hover:bg-muted"
                   title="Expand/Collapse All Branches"
                 >
                   <ChevronsUpDown className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVehicleListHeight((prev) => (prev > 220 ? 190 : 340))
-                  }
-                  className="text-[10px] text-muted-foreground hover:text-[#0089FF] font-semibold flex items-center gap-0.5 cursor-pointer p-0.5 rounded hover:bg-muted ml-0.5"
-                  title={
-                    vehicleListHeight > 220
-                      ? "Compact height"
-                      : "Expand height"
-                  }
-                >
-                  {vehicleListHeight > 220 ? (
-                    <Minimize2 className="h-3 w-3" />
-                  ) : (
-                    <Maximize2 className="h-3 w-3" />
-                  )}
                 </button>
               </div>
             </div>

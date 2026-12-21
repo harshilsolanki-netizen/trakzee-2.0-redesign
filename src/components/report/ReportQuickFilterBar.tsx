@@ -349,29 +349,20 @@ function getDateRangeFromPreset(preset: string): { from: string; to: string } {
   return { from: formatDateToISO(now), to: formatDateToISO(now) };
 }
 
-export function ReportQuickFilterBar({
+export function ReportDateRangeFilter({
   filters,
   onChange,
-  onOpenFilterDrawer,
+  fullWidth = false,
+  align = "start",
   className,
 }: {
   filters: ReportFilters;
   onChange: (patch: Partial<ReportFilters>) => void;
-  onOpenFilterDrawer: () => void;
+  fullWidth?: boolean;
+  align?: "start" | "center" | "end";
   className?: string;
 }) {
-  // Popover open states
   const [dateOpen, setDateOpen] = useState(false);
-  const [companyOpen, setCompanyOpen] = useState(false);
-  const [branchOpen, setBranchOpen] = useState(false);
-  const [vehicleOpen, setVehicleOpen] = useState(false);
-
-  // Search terms inside popovers
-  const [companySearch, setCompanySearch] = useState("");
-  const [branchSearch, setBranchSearch] = useState("");
-  const [vehicleSearch, setVehicleSearch] = useState("");
-
-  // Custom Preset Dropdown Menu open state
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
   // Date Range Popover Draft State
@@ -422,7 +413,6 @@ export function ReportQuickFilterBar({
     }
   }, [dateOpen, filters]);
 
-  // Dual Month Navigation
   const prevMonth = () => {
     setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1));
   };
@@ -430,7 +420,6 @@ export function ReportQuickFilterBar({
     setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1));
   };
 
-  // Preset Selection Click Handler
   const handlePresetSelect = (preset: string) => {
     setDraftPreset(preset);
     setPresetMenuOpen(false);
@@ -445,7 +434,6 @@ export function ReportQuickFilterBar({
     setViewDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
   };
 
-  // Dual Calendar Day Selection Handler
   const handleDualCalendarDayClick = (isoDate: string) => {
     setDraftPreset("Custom Range");
     if (selectionStep === "start") {
@@ -463,7 +451,6 @@ export function ReportQuickFilterBar({
     }
   };
 
-  // Apply Date & Time
   const handleApplyDateTime = () => {
     const fTime = composeTimeTo24Hour(fromHour, fromMinute, fromAmPm);
     const tTime = composeTimeTo24Hour(toHour, toMinute, toAmPm);
@@ -474,12 +461,10 @@ export function ReportQuickFilterBar({
       fromTime: fTime,
       toTime: tTime,
       enableTimeRange: true,
-      date: draftFrom,
     });
     setDateOpen(false);
   };
 
-  // Reset / Clear handler for Date Range
   const handleResetDate = () => {
     const today = new Date();
     const todayStr = formatDateToISO(today);
@@ -496,7 +481,6 @@ export function ReportQuickFilterBar({
     setViewDate(new Date(today.getFullYear(), today.getMonth() - 1, 1));
   };
 
-  // Trigger label showing Date Range and Time Range formatted
   const dateTimeRangeTriggerLabel = useMemo(() => {
     const fDate = formatDateToDisplayDDMM(filters.from || "2026-09-02");
     const tDate = formatDateToDisplayDDMM(filters.to || "2026-09-02");
@@ -509,7 +493,6 @@ export function ReportQuickFilterBar({
     return `${fDate} ${fTime} - ${tDate} ${tTime}`;
   }, [filters.from, filters.to, filters.fromTime, filters.toTime]);
 
-  // Dual Month Calendar Generator
   const renderDualMonth = (
     year: number,
     month: number,
@@ -525,7 +508,6 @@ export function ReportQuickFilterBar({
       isCurrentMonth: boolean;
     }[] = [];
 
-    // Prev month trailing days
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const d = daysInPrevMonth - i;
       const prevM = month === 0 ? 11 : month - 1;
@@ -534,13 +516,11 @@ export function ReportQuickFilterBar({
       cells.push({ dateStr, dayNum: d, isCurrentMonth: false });
     }
 
-    // Current month days
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = formatDateToISO(new Date(year, month, d));
       cells.push({ dateStr, dayNum: d, isCurrentMonth: true });
     }
 
-    // Next month leading days
     const totalSlots = cells.length > 35 ? 42 : 35;
     const remaining = totalSlots - cells.length;
     for (let d = 1; d <= remaining; d++) {
@@ -554,7 +534,6 @@ export function ReportQuickFilterBar({
 
     return (
       <div className="flex-1 select-none">
-        {/* Month Header with Navigation Arrows */}
         <div className="flex items-center justify-between mb-2 px-1">
           <span className="font-bold text-xs text-foreground">
             {monthLabel}
@@ -579,7 +558,6 @@ export function ReportQuickFilterBar({
           </div>
         </div>
 
-        {/* Weekday Headers */}
         <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-bold text-muted-foreground uppercase mb-1">
           {WEEKDAY_NAMES.map((w) => (
             <div key={w} className="h-4 flex items-center justify-center">
@@ -588,7 +566,6 @@ export function ReportQuickFilterBar({
           ))}
         </div>
 
-        {/* Days Grid */}
         <div className="grid grid-cols-7 gap-0.5 text-center text-xs mb-3">
           {cells.map(({ dateStr, dayNum, isCurrentMonth }, idx) => {
             const isStart = dateStr === draftFrom;
@@ -632,7 +609,6 @@ export function ReportQuickFilterBar({
           })}
         </div>
 
-        {/* Time Selector below this Month */}
         <div className="pt-2 border-t border-border/70">
           <span className="block text-[11px] font-semibold text-foreground mb-1">
             {isFromMonth ? "From Time" : "To Time"}
@@ -660,6 +636,213 @@ export function ReportQuickFilterBar({
       </div>
     );
   };
+
+  return (
+    <Popover open={dateOpen} onOpenChange={setDateOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            fullWidth
+              ? "flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input/80 bg-background px-3 text-xs shadow-2xs transition-all cursor-pointer select-none hover:border-[#0089FF]/60"
+              : "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors cursor-pointer select-none hover:bg-muted/70",
+            dateOpen &&
+              (fullWidth
+                ? "border-[#0089FF] ring-2 ring-[#0089FF]/20"
+                : "bg-muted"),
+            className,
+          )}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarIcon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+            <span className="font-semibold text-slate-900 dark:text-white truncate">
+              {dateTimeRangeTriggerLabel}
+            </span>
+          </div>
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-200",
+              dateOpen && "rotate-180",
+            )}
+          />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align={align}
+        sideOffset={4}
+        className={cn(
+          "p-0 text-xs bg-popover/95 backdrop-blur-md border border-border/80 shadow-lg rounded-lg z-[60] select-none overflow-visible transition-all duration-200 space-y-0",
+          draftPreset === "Custom Range"
+            ? "w-[580px] max-w-[calc(100vw-24px)]"
+            : fullWidth
+            ? "w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-24px)]"
+            : "w-[360px] max-w-[calc(100vw-24px)]",
+        )}
+      >
+        <div className="p-4 space-y-3">
+          <div className="space-y-1.5 relative">
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-1.5">
+                <CalendarIcon className="h-3.5 w-3.5 text-[#0089FF]" />
+                <span className="text-xs font-semibold text-foreground block">
+                  Date Range
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDateOpen(false)}
+                className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPresetMenuOpen((prev) => !prev)}
+              className={cn(
+                "flex h-8.5 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground transition-all cursor-pointer shadow-2xs hover:bg-muted/40 hover:border-[#0089FF]/50",
+                presetMenuOpen && "border-[#0089FF] ring-2 ring-[#0089FF]/20",
+              )}
+            >
+              <span>{draftPreset}</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
+                  presetMenuOpen && "rotate-180",
+                )}
+              />
+            </button>
+
+            {presetMenuOpen && (
+              <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-border/80 bg-popover/95 backdrop-blur-md shadow-lg p-1 z-60 animate-in fade-in zoom-in-95 space-y-0.5">
+                {PRESET_OPTIONS.map((opt) => {
+                  const isSelected = draftPreset === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => handlePresetSelect(opt)}
+                      className={cn(
+                        "flex w-full items-center justify-between px-2.5 py-1.5 rounded-sm text-xs transition-all cursor-pointer select-none text-left",
+                        isSelected
+                          ? "bg-[#0089FF]/10 text-[#0089FF] font-bold"
+                          : "text-foreground hover:bg-muted font-medium",
+                      )}
+                    >
+                      <span>{opt}</span>
+                      {isSelected && (
+                        <Check className="h-3.5 w-3.5 text-[#0089FF] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {draftPreset === "Custom Range" ? (
+            <div className="pt-2 flex gap-4">
+              {renderDualMonth(
+                viewDate.getFullYear(),
+                viewDate.getMonth(),
+                true,
+              )}
+              <div className="w-px bg-border/60 my-1" />
+              {renderDualMonth(
+                new Date(
+                  viewDate.getFullYear(),
+                  viewDate.getMonth() + 1,
+                  1,
+                ).getFullYear(),
+                new Date(
+                  viewDate.getFullYear(),
+                  viewDate.getMonth() + 1,
+                  1,
+                ).getMonth(),
+                false,
+              )}
+            </div>
+          ) : (
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center gap-1.5 mb-1">
+                <Clock className="h-3.5 w-3.5 text-[#0089FF]" />
+                <span className="text-xs font-semibold text-foreground block">
+                  Time Range
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <ModernTimeSelector
+                  hour={fromHour}
+                  minute={fromMinute}
+                  ampm={fromAmPm}
+                  onHourChange={setFromHour}
+                  onMinuteChange={setFromMinute}
+                  onAmPmChange={setFromAmPm}
+                />
+                <ModernTimeSelector
+                  hour={toHour}
+                  minute={toMinute}
+                  ampm={toAmPm}
+                  onHourChange={setToHour}
+                  onMinuteChange={setToMinute}
+                  onAmPmChange={setToAmPm}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="p-2.5 px-4 border-t border-border/70 flex items-center justify-between bg-muted/20 rounded-b-lg">
+          <button
+            type="button"
+            onClick={handleResetDate}
+            className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
+          >
+            Clear
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDateOpen(false)}
+              className="px-3 py-1.5 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyDateTime}
+              className="px-4 py-1.5 text-xs rounded-md bg-[#0089FF] text-white font-semibold hover:bg-[#0070d6] shadow-xs cursor-pointer transition-all active:scale-98"
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+export function ReportQuickFilterBar({
+  filters,
+  onChange,
+  onOpenFilterDrawer,
+  className,
+}: {
+  filters: ReportFilters;
+  onChange: (patch: Partial<ReportFilters>) => void;
+  onOpenFilterDrawer: () => void;
+  className?: string;
+}) {
+  // Popover open states
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const [branchOpen, setBranchOpen] = useState(false);
+  const [vehicleOpen, setVehicleOpen] = useState(false);
+
+  // Search terms inside popovers
+  const [companySearch, setCompanySearch] = useState("");
+  const [branchSearch, setBranchSearch] = useState("");
+  const [vehicleSearch, setVehicleSearch] = useState("");
 
   // -------------------------------------------------------------
   // 1. Master List of Companies
@@ -1035,182 +1218,7 @@ export function ReportQuickFilterBar({
       )}
     >
       {/* 1. Date Range Dropdown Popover */}
-      <Popover open={dateOpen} onOpenChange={setDateOpen}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors cursor-pointer select-none hover:bg-muted/70",
-              dateOpen && "bg-muted",
-            )}
-          >
-            <CalendarIcon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
-            <span className="font-semibold text-slate-900 dark:text-white">
-              {dateTimeRangeTriggerLabel}
-            </span>
-            <ChevronDown
-              className={cn(
-                "h-3 w-3 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-200",
-                dateOpen && "rotate-180",
-              )}
-            />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          sideOffset={4}
-          className={cn(
-            "p-0 text-xs bg-popover/95 backdrop-blur-md border border-border/80 shadow-lg rounded-lg z-50 select-none overflow-visible transition-all duration-200 space-y-0",
-            draftPreset === "Custom Range" ? "w-[580px]" : "w-[360px]",
-          )}
-        >
-          {/* Form Body */}
-          <div className="p-4 space-y-3">
-            {/* Date Range Dropdown Trigger & Popover (Theme Styled) */}
-            <div className="space-y-1.5 relative">
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-1.5">
-                  <CalendarIcon className="h-3.5 w-3.5 text-[#0089FF]" />
-                  <span className="text-xs font-semibold text-foreground block">
-                    Date Range
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDateOpen(false)}
-                  className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setPresetMenuOpen((prev) => !prev)}
-                className={cn(
-                  "flex h-8.5 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground transition-all cursor-pointer shadow-2xs hover:bg-muted/40 hover:border-[#0089FF]/50",
-                  presetMenuOpen && "border-[#0089FF] ring-2 ring-[#0089FF]/20",
-                )}
-              >
-                <span>{draftPreset}</span>
-                <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
-                    presetMenuOpen && "rotate-180",
-                  )}
-                />
-              </button>
-
-              {/* Custom Preset Dropdown Menu matching application design system */}
-              {presetMenuOpen && (
-                <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-border/80 bg-popover/95 backdrop-blur-md shadow-lg p-1 z-60 animate-in fade-in zoom-in-95 space-y-0.5">
-                  {PRESET_OPTIONS.map((opt) => {
-                    const isSelected = draftPreset === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handlePresetSelect(opt)}
-                        className={cn(
-                          "flex w-full items-center justify-between px-2.5 py-1.5 rounded-sm text-xs transition-all cursor-pointer select-none text-left",
-                          isSelected
-                            ? "bg-[#0089FF]/10 text-[#0089FF] font-bold"
-                            : "text-foreground hover:bg-muted font-medium",
-                        )}
-                      >
-                        <span>{opt}</span>
-                        {isSelected && (
-                          <Check className="h-3.5 w-3.5 text-[#0089FF] shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* If Custom Range: Render Dual Month Calendar */}
-            {draftPreset === "Custom Range" ? (
-              <div className="pt-2 flex gap-4">
-                {renderDualMonth(
-                  viewDate.getFullYear(),
-                  viewDate.getMonth(),
-                  true,
-                )}
-                <div className="w-px bg-border/60 my-1" />
-                {renderDualMonth(
-                  new Date(
-                    viewDate.getFullYear(),
-                    viewDate.getMonth() + 1,
-                    1,
-                  ).getFullYear(),
-                  new Date(
-                    viewDate.getFullYear(),
-                    viewDate.getMonth() + 1,
-                    1,
-                  ).getMonth(),
-                  false,
-                )}
-              </div>
-            ) : (
-              /* Standard Preset: Time Range Selectors */
-              <div className="space-y-1.5 pt-1">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Clock className="h-3.5 w-3.5 text-[#0089FF]" />
-                  <span className="text-xs font-semibold text-foreground block">
-                    Time Range
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <ModernTimeSelector
-                    hour={fromHour}
-                    minute={fromMinute}
-                    ampm={fromAmPm}
-                    onHourChange={setFromHour}
-                    onMinuteChange={setFromMinute}
-                    onAmPmChange={setFromAmPm}
-                  />
-                  <ModernTimeSelector
-                    hour={toHour}
-                    minute={toMinute}
-                    ampm={toAmPm}
-                    onHourChange={setToHour}
-                    onMinuteChange={setToMinute}
-                    onAmPmChange={setToAmPm}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Footer Actions */}
-          <div className="p-2.5 px-4 border-t border-border/70 flex items-center justify-between bg-muted/20 rounded-b-lg">
-            <button
-              type="button"
-              onClick={handleResetDate}
-              className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
-            >
-              Clear
-            </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setDateOpen(false)}
-                className="px-3 py-1.5 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyDateTime}
-                className="px-4 py-1.5 text-xs rounded-md bg-[#0089FF] text-white font-semibold hover:bg-[#0070d6] shadow-xs cursor-pointer transition-all active:scale-98"
-              >
-                Apply
-              </button>
-            </div>
-          </div>
-        </PopoverContent>
-      </Popover>
+      <ReportDateRangeFilter filters={filters} onChange={onChange} />
 
       {/* Divider */}
       <div className="h-3.5 w-px bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />

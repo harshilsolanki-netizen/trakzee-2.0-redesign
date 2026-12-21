@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   X,
   LayoutGrid,
@@ -19,6 +19,7 @@ import {
   Grid3x3,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   FlipHorizontal,
   FlipVertical,
   Tv,
@@ -29,11 +30,19 @@ import {
   RotateCcw,
   Radio,
   Pin,
+  Mic,
+  Power,
+  Search,
+  Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { IntercomCard, type IntercomDevice } from "@/components/tracking/IntercomCard";
+import { type IntercomDevice } from "@/components/tracking/IntercomCard";
+import {
+  IntercomRowControl,
+  isDeviceIntercomOn,
+} from "@/components/tracking/IntercomPanel";
 
 export interface VideoChannelFeed {
   id: string;
@@ -324,9 +333,11 @@ interface MapVideoPanelProps {
   onCloseAll: () => void;
   isMatrixMode?: boolean;
   onToggleMatrixMode?: (enabled: boolean) => void;
-  intercomDevice?: IntercomDevice | null;
-  onCloseIntercom?: () => void;
+  activeIntercomDevices?: IntercomDevice[];
   onOpenIntercom?: (device: IntercomDevice) => void;
+  onFocusIntercom?: (device: IntercomDevice) => void;
+  onTurnOffAllIntercom?: () => void;
+  focusFeedRequest?: { id: string; deviceName: string; nonce: number } | null;
   className?: string;
   pinnedView?: "map_video" | "matrix" | null;
   onTogglePinView?: (view: "map_video" | "matrix" | null) => void;
@@ -338,9 +349,11 @@ export function MapVideoPanel({
   onCloseAll,
   isMatrixMode: propIsMatrixMode,
   onToggleMatrixMode,
-  intercomDevice,
-  onCloseIntercom,
+  activeIntercomDevices = [],
   onOpenIntercom,
+  onFocusIntercom,
+  onTurnOffAllIntercom,
+  focusFeedRequest,
   className,
   pinnedView: propPinnedView,
   onTogglePinView,
@@ -396,18 +409,91 @@ export function MapVideoPanel({
   const [isAutoPlay, setIsAutoPlay] = useState(true);
   const [isAllPlaying, setIsAllPlaying] = useState(true);
   const [activePage, setActivePage] = useState(1);
+  const [feedQuery, setFeedQuery] = useState("");
+  const [collapsedVehicleGroups, setCollapsedVehicleGroups] = useState<Record<string, boolean>>({});
+  const [highlightedFeedId, setHighlightedFeedId] = useState<string | null>(null);
+  const [previousPageBeforeJump, setPreviousPageBeforeJump] = useState<number | null>(null);
+  const [previousScrollBeforeJump, setPreviousScrollBeforeJump] = useState<number | null>(null);
+  const stackScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const filteredChannels = useMemo(() => {
+    const q = feedQuery.trim().toLowerCase();
+    if (!q) return channels;
+    return channels.filter(
+      (c) =>
+        c.deviceName.toLowerCase().includes(q) ||
+        c.channelName.toLowerCase().includes(q)
+    );
+  }, [channels, feedQuery]);
 
   // Dynamic Pagination Calculation based on selected Matrix Layout Mode
-  const pageSize = layoutMode === "1x1" ? 1 : layoutMode === "2x2" ? 4 : layoutMode === "2x3" ? 6 : layoutMode === "3x3" ? 9 : channels.length;
-  const totalPages = Math.max(1, Math.ceil(channels.length / pageSize));
+  const pageSize = layoutMode === "1x1" ? 1 : layoutMode === "2x2" ? 4 : layoutMode === "2x3" ? 6 : layoutMode === "3x3" ? 9 : filteredChannels.length;
+  const totalPages = Math.max(1, Math.ceil(filteredChannels.length / Math.max(1, pageSize)));
   const currentPage = Math.min(Math.max(1, activePage), totalPages);
   const startIndex = (currentPage - 1) * pageSize;
-  const visibleFeeds = isMatrixMode ? channels.slice(startIndex, startIndex + pageSize) : channels;
+  const visibleFeeds = isMatrixMode ? filteredChannels.slice(startIndex, startIndex + pageSize) : filteredChannels;
 
   const changeLayoutMode = (mode: "1x1" | "2x2" | "2x3" | "3x3") => {
     setInternalLayoutMode(mode);
     setActivePage(1);
+    setPreviousPageBeforeJump(null);
   };
+
+  // Auto-locate feed across Matrix pages or Stack scroll when user clicks a channel from Page 4-5
+  useEffect(() => {
+    if (!focusFeedRequest) return;
+    setFeedQuery("");
+    setCollapsedVehicleGroups((prev) => ({
+      ...prev,
+      [focusFeedRequest.deviceName]: false,
+    }));
+    setHighlightedFeedId(focusFeedRequest.id);
+
+    const targetIdx = channels.findIndex((c) => c.id === focusFeedRequest.id);
+    if (isMatrixMode && targetIdx !== -1 && pageSize > 0) {
+      const targetPage = Math.floor(targetIdx / pageSize) + 1;
+      if (targetPage !== currentPage) {
+        const originPage = currentPage;
+        setPreviousPageBeforeJump(originPage);
+        setActivePage(targetPage);
+        toast.info(`Showing ${focusFeedRequest.deviceName} on Page ${targetPage}`, {
+          action: {
+            label: `Back to Pg ${originPage}`,
+            onClick: () => {
+              setActivePage(originPage);
+              setPreviousPageBeforeJump(null);
+            },
+          },
+        });
+      }
+    } else if (!isMatrixMode) {
+      const scrollEl = stackScrollRef.current;
+      const originScroll = scrollEl?.scrollTop ?? 0;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const cardEl = scrollEl?.querySelector(
+            `[data-feed-id="${CSS.escape(focusFeedRequest.id)}"]`
+          ) as HTMLElement | null;
+          if (cardEl && scrollEl) {
+            const cardRect = cardEl.getBoundingClientRect();
+            const containerRect = scrollEl.getBoundingClientRect();
+            const isOutOfView =
+              cardRect.top < containerRect.top || cardRect.bottom > containerRect.bottom;
+            if (isOutOfView && originScroll > 80) {
+              setPreviousScrollBeforeJump(originScroll);
+            }
+            cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      });
+    }
+
+    const timer = window.setTimeout(() => {
+      setHighlightedFeedId((curr) => (curr === focusFeedRequest.id ? null : curr));
+    }, 3200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusFeedRequest?.nonce]);
 
   const [mutedChannels, setMutedChannels] = useState<Record<string, boolean>>({});
   const [pausedChannels, setPausedChannels] = useState<Record<string, boolean>>({});
@@ -565,10 +651,42 @@ export function MapVideoPanel({
     onToggleMatrixMode?.(enabled);
   };
 
-  if ((!channels || channels.length === 0) && !intercomDevice) return null;
+  if ((!channels || channels.length === 0) && activeIntercomDevices.length === 0) return null;
 
-  // Single Video Card Renderer
-  const renderVideoCard = (feed: VideoChannelFeed, isFeatured = false) => {
+  // Group channel feeds strictly by Vehicle/Object name so Intercom controls render per-object, never per-channel
+  const groupChannelsByVehicle = (list: VideoChannelFeed[]) => {
+    const groups: {
+      deviceName: string;
+      location?: string;
+      feeds: VideoChannelFeed[];
+    }[] = [];
+    const indexMap = new Map<string, number>();
+    list.forEach((feed) => {
+      const existingIdx = indexMap.get(feed.deviceName);
+      if (existingIdx !== undefined) {
+        groups[existingIdx].feeds.push(feed);
+      } else {
+        indexMap.set(feed.deviceName, groups.length);
+        groups.push({
+          deviceName: feed.deviceName,
+          location: feed.location,
+          feeds: [feed],
+        });
+      }
+    });
+    return groups;
+  };
+
+  const groupedVehicleChannels = groupChannelsByVehicle(filteredChannels);
+  const groupedMatrixChannels = groupChannelsByVehicle(visibleFeeds);
+
+  // Single Video Channel Card Renderer (Channel-focused only; Intercom lives at the Vehicle/Object level)
+  const renderVideoCard = (
+    feed: VideoChannelFeed,
+    isFeatured = false,
+    isGroupedByObject = false,
+    cardHeightClass?: string
+  ) => {
     const isMuted = mutedChannels[feed.id] ?? false;
     const isPaused = pausedChannels[feed.id] ?? !isAllPlaying;
 
@@ -582,30 +700,46 @@ export function MapVideoPanel({
     return (
       <div
         key={feed.id}
+        data-feed-id={feed.id}
         className={cn(
-          "relative flex flex-col rounded-2xl overflow-hidden border border-[#DFE3EB] dark:border-slate-800 bg-black shadow-md group transition-all w-full shrink-0 select-none",
-          layoutMode === "stack" ? "h-[255px]" : "h-full"
+          "relative flex flex-col rounded-xl overflow-hidden border bg-black shadow-sm group transition-all w-full shrink-0 select-none",
+          highlightedFeedId === feed.id
+            ? "border-[#0089FF] ring-2 ring-[#0089FF]/60 shadow-lg"
+            : "border-[#DFE3EB]/80 dark:border-slate-800",
+          cardHeightClass ??
+            (layoutMode === "stack" ? (isGroupedByObject ? "h-[215px]" : "h-[255px]") : "h-full")
         )}
       >
         {/* Top Video Header Overlay Area */}
-        <div className="absolute top-0 left-0 right-0 p-3.5 bg-gradient-to-b from-black/90 via-black/50 to-transparent text-white flex flex-col gap-1.5 z-20 pointer-events-none">
-          {/* Row 1: Object Name (Left) + Channel Badge & Close Button X (Right) */}
+        <div className="absolute top-0 left-0 right-0 p-3 bg-gradient-to-b from-black/90 via-black/50 to-transparent text-white flex flex-col gap-1 z-20 pointer-events-none">
+          {/* Row 1: Channel Badge (or Object + Channel in Matrix) & Close Button X */}
           <div className="flex items-center justify-between w-full pointer-events-auto gap-2">
-            <h3
-              className="font-bold text-sm sm:text-base text-white tracking-tight drop-shadow-md truncate min-w-0"
-              title={`Object: ${feed.deviceName}`}
-            >
-              {feed.deviceName}
-            </h3>
-
-            {/* Right: Channel Name Badge + Close Button X */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {isGroupedByObject ? (
               <span
-                className="px-2 py-0.5 rounded-lg border border-sky-400/40 bg-sky-500/20 text-sky-300 font-mono text-[11px] font-bold shrink-0 truncate max-w-[150px] shadow-xs"
+                className="px-2 py-0.5 rounded-lg border border-sky-400/40 bg-sky-500/25 text-sky-200 font-mono text-[11px] font-bold shrink-0 truncate max-w-[240px] shadow-xs"
                 title={`Channel: ${feed.channelName}`}
               >
                 {feed.channelName}
               </span>
+            ) : (
+              <h3
+                className="font-bold text-sm sm:text-base text-white tracking-tight drop-shadow-md truncate min-w-0"
+                title={`Object: ${feed.deviceName}`}
+              >
+                {feed.deviceName}
+              </h3>
+            )}
+
+            {/* Right: Channel Badge (Matrix) + Close Button X */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!isGroupedByObject && (
+                <span
+                  className="px-2 py-0.5 rounded-lg border border-sky-400/40 bg-sky-500/20 text-sky-300 font-mono text-[11px] font-bold shrink-0 truncate max-w-[150px] shadow-xs"
+                  title={`Channel: ${feed.channelName}`}
+                >
+                  {feed.channelName}
+                </span>
+              )}
 
               <button
                 type="button"
@@ -619,9 +753,9 @@ export function MapVideoPanel({
           </div>
 
           {/* Row 2: Active Status (Left) & Single-Line Technical Metrics (Right) */}
-          <div className="flex items-center justify-between w-full pointer-events-auto min-w-0">
+          <div className="flex items-center justify-between w-full pointer-events-auto min-w-0 gap-2">
             {/* Left: Status Dot & Active Label */}
-            <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px] shrink-0 whitespace-nowrap drop-shadow-sm">
+            <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px] drop-shadow-sm shrink-0">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Active</span>
             </div>
@@ -725,26 +859,6 @@ export function MapVideoPanel({
                 ) : (
                   <Volume2 className="h-4 w-4 stroke-[2] text-emerald-400" />
                 )}
-              </button>
-
-              {/* Live Intercom / 2-Way Audio Square */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (onOpenIntercom) {
-                    onOpenIntercom({
-                      id: feed.id,
-                      name: feed.deviceName,
-                      location: feed.location,
-                    });
-                  } else {
-                    toast.info(`Starting Intercom session with ${feed.deviceName}...`);
-                  }
-                }}
-                className="h-9 w-9 rounded-xl bg-black/60 backdrop-blur-md hover:bg-[#0089FF] text-white transition-all cursor-pointer active:scale-95 flex items-center justify-center"
-                title="Live Intercom / Two-Way Audio"
-              >
-                <Radio className="h-4 w-4 stroke-[2]" />
               </button>
             </div>
 
@@ -1101,64 +1215,341 @@ export function MapVideoPanel({
         </div>
       )}
 
-      {/* 3. Camera Cards Container Workspace */}
-      {layoutMode === "1x1" && isMatrixMode ? (
-        /* Mode 1: 1 Channel Full View (1x1) */
-        <div className="flex-1 p-2 bg-slate-100 dark:bg-slate-950 overflow-hidden min-h-0 h-full w-full">
-          {visibleFeeds.length > 0 && renderVideoCard(visibleFeeds[0], true)}
-        </div>
-      ) : layoutMode === "2x2" && isMatrixMode ? (
-        /* Mode 2: 4 Channels Grid View (2x2) */
-        <div className="flex-1 p-2 bg-slate-100 dark:bg-slate-950 overflow-hidden min-h-0 h-full w-full grid grid-cols-2 grid-rows-2 gap-2">
-          {visibleFeeds.map((feed) => (
-            <div key={feed.id} className="h-full w-full min-h-0 flex flex-col overflow-hidden">
-              {renderVideoCard(feed, false)}
-            </div>
-          ))}
-        </div>
-      ) : layoutMode === "2x3" && isMatrixMode ? (
-        /* Mode 3: 6 Channels Asymmetric Matrix View (1 Large + 5 Small) */
-        <div className="flex-1 p-2 bg-slate-100 dark:bg-slate-950 overflow-hidden min-h-0 h-full w-full grid grid-cols-3 grid-rows-3 gap-2">
-          {visibleFeeds.map((feed, idx) => (
-            <div
-              key={feed.id}
-              className={cn(
-                "h-full w-full min-h-0 flex flex-col overflow-hidden",
-                idx === 0 ? "col-span-2 row-span-2" : "col-span-1 row-span-1"
-              )}
-            >
-              {renderVideoCard(feed, idx === 0)}
-            </div>
-          ))}
-        </div>
-      ) : layoutMode === "3x3" && isMatrixMode ? (
-        /* Mode 4: 9 Channels Grid View (3x3) */
-        <div className="flex-1 p-2 bg-slate-100 dark:bg-slate-950 overflow-hidden min-h-0 h-full w-full grid grid-cols-3 grid-rows-3 gap-2">
-          {visibleFeeds.map((feed) => (
-            <div key={feed.id} className="h-full w-full min-h-0 flex flex-col overflow-hidden">
-              {renderVideoCard(feed, false)}
-            </div>
-          ))}
-        </div>
-      ) : (
-        /* Default Stack Mode (Side Panel List) */
-        <div className="flex-1 overflow-y-auto p-2.5 bg-slate-100 dark:bg-slate-950 custom-scrollbar space-y-2.5 min-h-0">
-          {channels.map((feed) => renderVideoCard(feed, false))}
+      {/* 2.5 Persistent Docked Fleet Intercom Summary Bar */}
+      {activeIntercomDevices.length > 0 && (
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#0089FF]/20 bg-sky-50/90 dark:bg-sky-950/40 text-xs shrink-0 select-none">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#0089FF] text-white shrink-0">
+              <Radio className="h-3 w-3 animate-pulse stroke-[2.2]" />
+            </span>
+            <span className="text-[11px] font-bold text-[#0070D6] dark:text-sky-300 tabular-nums shrink-0">
+              {activeIntercomDevices.length.toLocaleString()} Vehicle{activeIntercomDevices.length === 1 ? "" : "s"} Intercom ON
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {onFocusIntercom && (
+              <button
+                type="button"
+                onClick={() => onFocusIntercom(activeIntercomDevices[0])}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-[#0089FF]/30 text-[#0089FF] hover:bg-[#0089FF] hover:text-white text-[10px] font-bold transition-colors cursor-pointer"
+                title={`Open Live 2-Way Audio Console (${activeIntercomDevices[0].name})`}
+              >
+                <Mic className="h-2.5 w-2.5 stroke-[2.2]" />
+                <span>Console</span>
+              </button>
+            )}
+            {onTurnOffAllIntercom && (
+              <button
+                type="button"
+                onClick={onTurnOffAllIntercom}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[10px] font-bold transition-colors cursor-pointer"
+                title="Turn off all active intercoms"
+              >
+                <Power className="h-2.5 w-2.5 stroke-[2.2]" />
+                <span>Off All</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
+
+      {/* 2.6 Quick Open-Feed Search & Page/Scroll Return Bar */}
+      {channels.length > 0 && (
+        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 shrink-0 select-none">
+          <div className="relative flex-1 min-w-0">
+            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={feedQuery}
+              onChange={(e) => {
+                setFeedQuery(e.target.value);
+                setActivePage(1);
+              }}
+              placeholder={`Search ${channels.length} open feed${channels.length === 1 ? "" : "s"}...`}
+              className="w-full h-7 pl-7 pr-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 text-[11px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-[#0089FF] focus:bg-white dark:focus:bg-slate-900 transition-colors"
+            />
+            {feedQuery && (
+              <button
+                type="button"
+                onClick={() => setFeedQuery("")}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {isMatrixMode && previousPageBeforeJump !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                setActivePage(previousPageBeforeJump);
+                setPreviousPageBeforeJump(null);
+              }}
+              className="inline-flex items-center gap-1 px-2 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-[#0089FF]/30 text-[#0089FF] hover:bg-[#0089FF] hover:text-white text-[10px] font-bold transition-colors cursor-pointer shrink-0"
+              title={`Return to Page ${previousPageBeforeJump}`}
+            >
+              <Undo2 className="h-3 w-3 stroke-[2.2]" />
+              <span>Back Pg {previousPageBeforeJump}</span>
+            </button>
+          )}
+
+          {!isMatrixMode && previousScrollBeforeJump !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                stackScrollRef.current?.scrollTo({
+                  top: previousScrollBeforeJump,
+                  behavior: "smooth",
+                });
+                setPreviousScrollBeforeJump(null);
+              }}
+              className="inline-flex items-center gap-1 px-2 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-[#0089FF]/30 text-[#0089FF] hover:bg-[#0089FF] hover:text-white text-[10px] font-bold transition-colors cursor-pointer shrink-0"
+              title="Return to previous scroll position"
+            >
+              <Undo2 className="h-3 w-3 stroke-[2.2]" />
+              <span>Back</span>
+            </button>
+          )}
+
+          {(isMatrixMode ? groupedMatrixChannels : groupedVehicleChannels).length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                const targetGroups = isMatrixMode ? groupedMatrixChannels : groupedVehicleChannels;
+                const allCollapsed = targetGroups.every(
+                  (g) => collapsedVehicleGroups[g.deviceName]
+                );
+                if (allCollapsed) {
+                  setCollapsedVehicleGroups({});
+                } else {
+                  const next: Record<string, boolean> = {};
+                  targetGroups.forEach((g) => {
+                    next[g.deviceName] = true;
+                  });
+                  setCollapsedVehicleGroups(next);
+                }
+              }}
+              className="px-2 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-[#0089FF]/40 hover:text-[#0089FF] text-[10px] font-semibold transition-colors cursor-pointer shrink-0"
+              title="Collapse or expand all vehicle channel groups"
+            >
+              {(isMatrixMode ? groupedMatrixChannels : groupedVehicleChannels).every(
+                (g) => collapsedVehicleGroups[g.deviceName]
+              )
+                ? "Expand All"
+                : "Collapse All"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 3. Unified Object-Grouped Camera Cards Container (Identical Object+Channel behavior in Matrix & Map+Video) */}
+      {(() => {
+        const renderVehicleGroupCard = (
+          objGroup: { deviceName: string; location?: string; feeds: VideoChannelFeed[] },
+          matrixPreset?: "1x1" | "2x2" | "2x3" | "3x3"
+        ) => {
+          const isObjOn = isDeviceIntercomOn(activeIntercomDevices, {
+            name: objGroup.deviceName,
+          });
+          const isObjCollapsed = collapsedVehicleGroups[objGroup.deviceName] ?? false;
+          const objectTarget: IntercomDevice = {
+            id: objGroup.deviceName,
+            name: objGroup.deviceName,
+            location: objGroup.location,
+          };
+
+          const spanClass =
+            matrixPreset === "1x1"
+              ? "col-span-full h-full flex flex-col"
+              : matrixPreset === "2x2"
+              ? objGroup.feeds.length >= 2
+                ? "md:col-span-2"
+                : "col-span-1"
+              : matrixPreset === "2x3" || matrixPreset === "3x3"
+              ? objGroup.feeds.length >= 3
+                ? "md:col-span-2 lg:col-span-3"
+                : objGroup.feeds.length === 2
+                ? "md:col-span-2"
+                : "col-span-1"
+              : "";
+
+          const innerGridClass =
+            !matrixPreset
+              ? "space-y-2"
+              : matrixPreset === "1x1"
+              ? "flex-1 min-h-0 flex flex-col"
+              : matrixPreset === "2x2"
+              ? objGroup.feeds.length >= 2
+                ? "grid grid-cols-1 sm:grid-cols-2 gap-2"
+                : "grid grid-cols-1 gap-2"
+              : objGroup.feeds.length >= 3
+              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2"
+              : objGroup.feeds.length === 2
+              ? "grid grid-cols-1 sm:grid-cols-2 gap-2"
+              : "grid grid-cols-1 gap-2";
+
+          const channelHeightClass =
+            matrixPreset === "1x1"
+              ? "h-full flex-1 min-h-[260px]"
+              : matrixPreset === "2x2"
+              ? "h-[245px]"
+              : matrixPreset === "2x3"
+              ? "h-[235px]"
+              : matrixPreset === "3x3"
+              ? "h-[205px]"
+              : "h-[215px]";
+
+          return (
+            <div
+              key={objGroup.deviceName}
+              className={cn(
+                "rounded-2xl border bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors",
+                isObjOn
+                  ? "border-[#0089FF]/40 ring-1 ring-[#0089FF]/15"
+                  : "border-[#DFE3EB] dark:border-slate-800",
+                spanClass
+              )}
+            >
+              {/* Vehicle/Object Header with SINGLE object-level Intercom status & toggle */}
+              <div
+                className={cn(
+                  "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 shrink-0",
+                  matrixPreset && objGroup.feeds.length === 1 && matrixPreset !== "1x1"
+                    ? "px-2.5 py-1.5"
+                    : "px-3 py-2",
+                  !isObjCollapsed && "border-b",
+                  isObjOn
+                    ? "bg-sky-50/85 dark:bg-sky-950/35 border-[#0089FF]/20"
+                    : "bg-slate-50/80 dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800"
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsedVehicleGroups((prev) => ({
+                      ...prev,
+                      [objGroup.deviceName]: !prev[objGroup.deviceName],
+                    }))
+                  }
+                  className="flex items-center gap-1.5 min-w-[90px] flex-1 text-left cursor-pointer group/hdr"
+                  title={
+                    isObjCollapsed
+                      ? `Expand ${objGroup.deviceName} channels`
+                      : `Collapse ${objGroup.deviceName} channels`
+                  }
+                >
+                  <ChevronDown
+                    className={cn(
+                      "h-3.5 w-3.5 text-slate-400 group-hover/hdr:text-[#0089FF] transition-transform duration-150 shrink-0",
+                      isObjCollapsed && "-rotate-90"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "h-2 w-2 rounded-full shrink-0",
+                      isObjOn ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                    )}
+                  />
+                  <span
+                    className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate group-hover/hdr:text-[#0089FF] transition-colors"
+                    title={objGroup.deviceName}
+                  >
+                    {objGroup.deviceName}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono text-[10px] font-semibold shrink-0">
+                    {objGroup.feeds.length} CH
+                  </span>
+                </button>
+
+                <IntercomRowControl
+                  deviceName={objGroup.deviceName}
+                  isOn={isObjOn}
+                  compact={Boolean(matrixPreset && objGroup.feeds.length === 1 && matrixPreset !== "1x1")}
+                  onToggle={(e) => {
+                    e.stopPropagation();
+                    if (onOpenIntercom) {
+                      onOpenIntercom(objectTarget);
+                    } else {
+                      toast.info(`Toggling Intercom for ${objGroup.deviceName}`);
+                    }
+                  }}
+                  onFocusAudio={(e) => {
+                    e.stopPropagation();
+                    onFocusIntercom?.(objectTarget);
+                  }}
+                />
+              </div>
+
+              {/* Vehicle's Channel Feeds (no per-channel Intercom clutter) */}
+              {!isObjCollapsed && (
+                <div
+                  className={cn(
+                    "p-2 bg-slate-50/70 dark:bg-slate-950/60",
+                    innerGridClass
+                  )}
+                >
+                  {objGroup.feeds.map((feed) =>
+                    renderVideoCard(feed, matrixPreset === "1x1", true, channelHeightClass)
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        if (isMatrixMode) {
+          return (
+            <div
+              className={cn(
+                "flex-1 p-2.5 bg-slate-100 dark:bg-slate-950 min-h-0 w-full",
+                layoutMode === "1x1"
+                  ? "overflow-hidden flex flex-col"
+                  : cn(
+                      "overflow-y-auto custom-scrollbar grid grid-flow-row-dense auto-rows-max gap-2.5 items-start",
+                      layoutMode === "2x2"
+                        ? "grid-cols-1 md:grid-cols-2"
+                        : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                    )
+              )}
+            >
+              {groupedMatrixChannels.map((objGroup) =>
+                renderVehicleGroupCard(
+                  objGroup,
+                  layoutMode === "stack" ? "2x3" : layoutMode
+                )
+              )}
+            </div>
+          );
+        }
+
+        return (
+          <div
+            ref={stackScrollRef}
+            className="flex-1 overflow-y-auto p-2.5 bg-slate-100 dark:bg-slate-950 custom-scrollbar space-y-2.5 min-h-0"
+          >
+            {groupedVehicleChannels.map((objGroup) => renderVehicleGroupCard(objGroup))}
+          </div>
+        );
+      })()}
 
       {/* 4. Bottom Footer Pagination Bar (Matching Old Application Screenshots) */}
       {isMatrixMode && (
         <div className="flex items-center justify-between px-3.5 py-1.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs shrink-0 select-none">
           <div className="text-[11px] font-medium text-slate-500">
-            Showing {channels.length > 0 ? startIndex + 1 : 0}-{Math.min(startIndex + pageSize, channels.length)} of {channels.length} feeds
+            Showing {filteredChannels.length > 0 ? startIndex + 1 : 0}-{Math.min(startIndex + pageSize, filteredChannels.length)} of {filteredChannels.length} feeds
           </div>
 
           {/* Pagination Controls */}
           <div className="flex items-center gap-1 font-mono text-xs">
             <button
               type="button"
-              onClick={() => setActivePage((p) => Math.max(1, p - 1))}
+              onClick={() => {
+                setActivePage((p) => Math.max(1, p - 1));
+                setPreviousPageBeforeJump(null);
+              }}
               disabled={currentPage <= 1}
               className={cn(
                 "h-6 w-6 rounded flex items-center justify-center border transition-all",
@@ -1174,7 +1565,10 @@ export function MapVideoPanel({
               <button
                 key={pg}
                 type="button"
-                onClick={() => setActivePage(pg)}
+                onClick={() => {
+                  setActivePage(pg);
+                  setPreviousPageBeforeJump(null);
+                }}
                 className={cn(
                   "h-6 w-6 rounded flex items-center justify-center text-xs font-bold cursor-pointer transition-all",
                   currentPage === pg
@@ -1188,7 +1582,10 @@ export function MapVideoPanel({
 
             <button
               type="button"
-              onClick={() => setActivePage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => {
+                setActivePage((p) => Math.min(totalPages, p + 1));
+                setPreviousPageBeforeJump(null);
+              }}
               disabled={currentPage >= totalPages}
               className={cn(
                 "h-6 w-6 rounded flex items-center justify-center border transition-all",
