@@ -8,26 +8,33 @@ export interface BrandBrandingConfig {
 }
 
 const STORAGE_KEY = "trakzee-custom-branding";
-const DEFAULT_FAVICON_HREF = "/favicon.ico";
+const DEFAULT_FULL_LOGO_URL = "/images/trakzee-default-logo.png";
+const DEFAULT_FAVICON_URL = "/images/trakzee-default-favicon.png";
 
-const EMPTY_BRANDING: BrandBrandingConfig = {
-  fullLogoUrl: null,
-  faviconUrl: null,
+export const DEFAULT_BRANDING: BrandBrandingConfig = {
+  fullLogoUrl: DEFAULT_FULL_LOGO_URL,
+  faviconUrl: DEFAULT_FAVICON_URL,
+  fullLogoName: "trakzee-default-logo.png",
+  faviconName: "trakzee-default-favicon.png",
 };
 
-let brandingState: BrandBrandingConfig = EMPTY_BRANDING;
+let brandingState: BrandBrandingConfig = DEFAULT_BRANDING;
 
 if (typeof window !== "undefined") {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored) as Partial<BrandBrandingConfig>;
-      brandingState = {
-        fullLogoUrl: typeof parsed.fullLogoUrl === "string" ? parsed.fullLogoUrl : null,
-        faviconUrl: typeof parsed.faviconUrl === "string" ? parsed.faviconUrl : null,
-        fullLogoName: typeof parsed.fullLogoName === "string" ? parsed.fullLogoName : undefined,
-        faviconName: typeof parsed.faviconName === "string" ? parsed.faviconName : undefined,
-      };
+      const hasCustomFull = typeof parsed.fullLogoUrl === "string" && parsed.fullLogoUrl.length > 0;
+      const hasCustomFavicon = typeof parsed.faviconUrl === "string" && parsed.faviconUrl.length > 0;
+      if (hasCustomFull || hasCustomFavicon) {
+        brandingState = {
+          fullLogoUrl: hasCustomFull ? parsed.fullLogoUrl! : null,
+          faviconUrl: hasCustomFavicon ? parsed.faviconUrl! : null,
+          fullLogoName: typeof parsed.fullLogoName === "string" ? parsed.fullLogoName : undefined,
+          faviconName: typeof parsed.faviconName === "string" ? parsed.faviconName : undefined,
+        };
+      }
     }
   } catch {}
 }
@@ -52,7 +59,7 @@ function getSnapshot(): BrandBrandingConfig {
 }
 
 function getServerSnapshot(): BrandBrandingConfig {
-  return EMPTY_BRANDING;
+  return DEFAULT_BRANDING;
 }
 
 export function getStoredBranding(): BrandBrandingConfig {
@@ -61,15 +68,15 @@ export function getStoredBranding(): BrandBrandingConfig {
 
 export function applyDocumentFavicon(faviconUrl: string | null) {
   if (typeof document === "undefined") return;
-  const href = faviconUrl || DEFAULT_FAVICON_HREF;
+  const href = faviconUrl || DEFAULT_FAVICON_URL;
   const existingLinks = document.querySelectorAll<HTMLLinkElement>('link[rel*="icon"]');
   if (existingLinks.length > 0) {
     existingLinks.forEach((link) => {
       link.href = href;
-      if (faviconUrl) {
-        link.removeAttribute("type");
-      } else {
+      if (href.endsWith(".ico")) {
         link.type = "image/x-icon";
+      } else {
+        link.removeAttribute("type");
       }
     });
   } else {
@@ -81,16 +88,23 @@ export function applyDocumentFavicon(faviconUrl: string | null) {
 }
 
 export function setStoredBranding(next: BrandBrandingConfig) {
-  brandingState = next;
+  const isDefault =
+    next.fullLogoUrl === DEFAULT_BRANDING.fullLogoUrl &&
+    next.faviconUrl === DEFAULT_BRANDING.faviconUrl;
+  brandingState = isDefault ? DEFAULT_BRANDING : next;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    if (isDefault) {
+      localStorage.removeItem(STORAGE_KEY);
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
   } catch {}
-  applyDocumentFavicon(next.faviconUrl);
+  applyDocumentFavicon(brandingState.faviconUrl);
   emitChange();
 }
 
 export function resetStoredBranding() {
-  setStoredBranding(EMPTY_BRANDING);
+  setStoredBranding(DEFAULT_BRANDING);
 }
 
 export function useBrandBranding() {

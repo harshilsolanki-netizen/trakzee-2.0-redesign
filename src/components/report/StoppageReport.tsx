@@ -2,16 +2,15 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
-  Calendar as CalendarIcon,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
-  Clock,
-  Maximize2,
-  Minimize2,
-  RotateCcw,
+  Download,
+  FileCode,
+  FileSpreadsheet,
+  FileText,
   Search,
   Settings,
   SlidersHorizontal,
@@ -20,6 +19,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { TablePaginationBar } from "@/components/common/TablePaginationBar";
+import {
+  CompanyBranchFilterTags,
+  DEFAULT_FILTERS,
+  MultiSelectChecklistOverlay,
+  type ReportFilters,
+} from "@/components/report/ReportConfigPanel";
+import { ReportDateRangeFilter } from "@/components/report/ReportQuickFilterBar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,30 +37,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { BRANCHES } from "@/data/reports";
 import {
   STOPPAGE_SUMMARY_ROWS,
   type StoppageSummaryRow,
 } from "@/data/stoppageData";
+import { useSidebarState } from "@/lib/useSidebarState";
 import { cn } from "@/lib/utils";
-
-const PRESET_OPTIONS = [
-  "Today",
-  "Yesterday",
-  "This Week",
-  "Last Week",
-  "Last 7 Days",
-  "This Month",
-  "Last Month",
-  "Custom Range",
-];
-
-const HOUR_OPTIONS = [
-  "12", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11",
-];
-
-const MINUTE_OPTIONS = [
-  "00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "59",
-];
 
 const VEHICLE_GROUP_OPTIONS = [
   "All",
@@ -253,12 +242,18 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
   const [sortField, setSortField] = useState<"vehicle" | "distance">("vehicle");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  // Popover States matching existing report UI
-  const [dateOpen, setDateOpen] = useState(false);
+  const { isCollapsed } = useSidebarState();
+  const [dateFilters, setDateFilters] = useState<ReportFilters>({
+    ...DEFAULT_FILTERS,
+  });
+  const patchDateFilters = (patch: Partial<ReportFilters>) => {
+    setDateFilters((prev) => ({ ...prev, ...patch }));
+    setCurrentPage(1);
+  };
+
+  // Toolbar Popover States
   const [companyOpen, setCompanyOpen] = useState(false);
   const [vehicleOpen, setVehicleOpen] = useState(false);
-  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
-  const [draftPreset, setDraftPreset] = useState("Today");
 
   // Sync draft companies on popover open
   useEffect(() => {
@@ -404,13 +399,45 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     return `${list.length} selected`;
   }, [selectedVehicles, availableVehicleIds, availableVehicles]);
 
-  // Filter Options Drawer State (Matches media_1795501364213_f8dc9897.png)
+  // Filter Options Drawer State
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [drawerVehicleSearch, setDrawerVehicleSearch] = useState("");
+  const [drawerCompanies, setDrawerCompanies] = useState<string[]>([]);
+  const [drawerBranches, setDrawerBranches] = useState<string[]>([]);
+  const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
+  const [activeFilterTagOverlay, setActiveFilterTagOverlay] = useState<
+    "company" | "branch" | null
+  >(null);
   const [drawerSelectedVehicleIds, setDrawerSelectedVehicleIds] = useState<string[]>([]);
   const [drawerOpenGroups, setDrawerOpenGroups] = useState<string[]>(["11059-OC Communications"]);
   const [drawerVehicleListHeight, setDrawerVehicleListHeight] = useState(190);
   const [isResizingDrawerVehicleList, setIsResizingDrawerVehicleList] = useState(false);
+
+  const branchOptions = useMemo(() => BRANCHES.filter((b) => b !== "All"), []);
+
+  const drawerAvailableVehicles = useMemo(() => {
+    const isFiltered =
+      drawerCompanies.length > 0 &&
+      drawerCompanies.length < allCompaniesList.length &&
+      !drawerCompanies.includes("All");
+
+    if (!isFiltered) {
+      return STOPPAGE_SUMMARY_ROWS.map((r) => ({
+        id: r.id,
+        name: r.vehicle,
+        imei: r.imei,
+        company: r.company,
+      }));
+    }
+    return STOPPAGE_SUMMARY_ROWS.filter((r) =>
+      drawerCompanies.includes(r.company)
+    ).map((r) => ({
+      id: r.id,
+      name: r.vehicle,
+      imei: r.imei,
+      company: r.company,
+    }));
+  }, [drawerCompanies, allCompaniesList.length]);
 
   // Applied Filter Options
   const [filterVehicleGroup, setFilterVehicleGroup] = useState("All");
@@ -431,12 +458,15 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
   const [draftDurationValue, setDraftDurationValue] = useState("");
 
   const allDrawerVehicleIds = useMemo(() => {
-    return availableVehicles.map((v) => v.id);
-  }, [availableVehicles]);
+    return drawerAvailableVehicles.map((v) => v.id);
+  }, [drawerAvailableVehicles]);
 
   // Synchronize drawer draft state when drawer opens
   useEffect(() => {
     if (filterDrawerOpen) {
+      setDrawerCompanies([...selectedCompanies]);
+      setDrawerBranches([...selectedBranches]);
+      setActiveFilterTagOverlay(null);
       setDrawerSelectedVehicleIds(
         selectedVehicles.length > 0 && !selectedVehicles.includes("All")
           ? [...selectedVehicles]
@@ -453,6 +483,8 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     }
   }, [
     filterDrawerOpen,
+    selectedCompanies,
+    selectedBranches,
     selectedVehicles,
     availableVehicles,
     filterVehicleGroup,
@@ -501,7 +533,7 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
   };
 
   const toggleAllDrawerGroups = () => {
-    const allGroupNames = Array.from(new Set(availableVehicles.map((v) => v.company)));
+    const allGroupNames = Array.from(new Set(drawerAvailableVehicles.map((v) => v.company)));
     if (drawerOpenGroups.length === allGroupNames.length) {
       setDrawerOpenGroups([]);
     } else {
@@ -513,7 +545,7 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     const q = drawerVehicleSearch.trim().toLowerCase();
     const map = new Map<string, { id: string; name: string; imei: string; company: string }[]>();
 
-    for (const v of availableVehicles) {
+    for (const v of drawerAvailableVehicles) {
       const matches =
         !q ||
         v.name.toLowerCase().includes(q) ||
@@ -526,7 +558,7 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
       }
     }
     return Array.from(map.entries());
-  }, [availableVehicles, drawerVehicleSearch]);
+  }, [drawerAvailableVehicles, drawerVehicleSearch]);
 
   const startResizeDrawerVehicleList = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -549,7 +581,9 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     window.addEventListener("mouseup", onMouseUp);
   };
 
-  const handleApplyFilterDrawer = () => {
+  const commitDrawerFilters = (toastMessage: string) => {
+    setSelectedCompanies(drawerCompanies);
+    setSelectedBranches(drawerBranches);
     setSelectedVehicles(drawerSelectedVehicleIds);
     setFilterVehicleGroup(draftVehicleGroup);
     setFilterVehicleType(draftVehicleType);
@@ -558,13 +592,27 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     setFilterCalculationFor(draftCalculationFor);
     setFilterDurationCompare(draftDurationCompare);
     setFilterDurationValue(draftDurationValue);
+    setActiveFilterTagOverlay(null);
     setFilterDrawerOpen(false);
     setCurrentPage(1);
-    toast.success("Filter options applied successfully");
+    toast.success(toastMessage);
+  };
+
+  const handleApplyFilterDrawer = () => {
+    commitDrawerFilters("Filter options applied successfully");
+  };
+
+  const handleSaveFilterDrawer = () => {
+    commitDrawerFilters("Filter options saved");
   };
 
   const handleResetFilterDrawer = () => {
-    setDrawerSelectedVehicleIds([...allDrawerVehicleIds]);
+    const resetIds = STOPPAGE_SUMMARY_ROWS.map((r) => r.id);
+    setDrawerCompanies([]);
+    setDrawerBranches([]);
+    setActiveFilterTagOverlay(null);
+    setDrawerSelectedVehicleIds(resetIds);
+    setDrawerVehicleSearch("");
     setDraftVehicleGroup("All");
     setDraftVehicleType("All");
     setDraftVehicleBrand("All");
@@ -572,6 +620,8 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     setDraftCalculationFor("All");
     setDraftDurationCompare("Greater Than");
     setDraftDurationValue("");
+    setSelectedCompanies([]);
+    setSelectedBranches([]);
     setFilterVehicleGroup("All");
     setFilterVehicleType("All");
     setFilterVehicleBrand("All");
@@ -580,11 +630,15 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     setFilterDurationCompare("Greater Than");
     setFilterDurationValue("");
     setSelectedVehicles([]);
-    toast.info("Filter options reset to default");
+    setDateFilters({ ...DEFAULT_FILTERS });
+    setCurrentPage(1);
+    toast.info("Filter options cleared");
   };
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
+    if (selectedCompanies.length > 0 && !selectedCompanies.includes("All")) count++;
+    if (selectedBranches.length > 0 && !selectedBranches.includes("All")) count++;
     if (selectedVehicles.length > 0 && selectedVehicles.length < allDrawerVehicleIds.length) count++;
     if (filterVehicleGroup !== "All") count++;
     if (filterVehicleType !== "All") count++;
@@ -594,6 +648,8 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     if (filterDurationValue.trim() !== "") count++;
     return count;
   }, [
+    selectedCompanies,
+    selectedBranches,
     selectedVehicles.length,
     allDrawerVehicleIds.length,
     filterVehicleGroup,
@@ -603,15 +659,6 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     filterCalculationFor,
     filterDurationValue,
   ]);
-
-  // Date and Time picker state
-  const [dateRangeText, setDateRangeText] = useState("24/11/2026 12:00 AM - 24/11/2026 09:50 AM");
-  const [fromHour, setFromHour] = useState("12");
-  const [fromMinute, setFromMinute] = useState("00");
-  const [fromAmPm, setFromAmPm] = useState<"AM" | "PM">("AM");
-  const [toHour, setToHour] = useState("09");
-  const [toMinute, setToMinute] = useState("50");
-  const [toAmPm, setToAmPm] = useState<"AM" | "PM">("AM");
 
   // Filtered rows calculation
   const filteredRows = useMemo(() => {
@@ -728,17 +775,13 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
     }
   };
 
-  const handleApplyDateTime = () => {
-    setDateRangeText(`24/11/2026 ${fromHour}:${fromMinute} ${fromAmPm} - 24/11/2026 ${toHour}:${toMinute} ${toAmPm}`);
-    setDateOpen(false);
-    toast.success("Date filter updated");
-  };
-
   const handleReset = () => {
     setQuery("");
-    setSelectedCompany("All");
+    setSelectedCompanies([]);
+    setSelectedBranches([]);
+    setSelectedVehicles([]);
     setSelectedSearchField("all");
-    setDateRangeText("24/11/2026 12:00 AM - 24/11/2026 09:50 AM");
+    setDateFilters({ ...DEFAULT_FILTERS });
     setCurrentPage(1);
     toast.success("Filters and view reset");
   };
@@ -803,199 +846,11 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
       <div className="relative z-10 flex min-h-[40px] items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 pt-0.5 pb-2.5 shrink-0 select-none">
         {/* Left: Quick Filters */}
         <div className="flex items-center min-w-0 flex-1 overflow-x-auto scrollbar-none gap-2 text-xs text-muted-foreground shrink-0 whitespace-nowrap">
-          {/* Date Range Dropdown Popover */}
-          <Popover open={dateOpen} onOpenChange={setDateOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className={cn(
-                  "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors cursor-pointer select-none hover:bg-muted/70 whitespace-nowrap shrink-0",
-                  dateOpen && "bg-muted",
-                )}
-              >
-                <CalendarIcon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
-                <span className="font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                  {dateRangeText}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "h-3 w-3 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-200",
-                    dateOpen && "rotate-180",
-                  )}
-                />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              sideOffset={4}
-              className="p-0 text-xs bg-popover/95 backdrop-blur-md border border-border/80 shadow-lg rounded-lg z-50 select-none w-[360px]"
-            >
-              <div className="p-4 space-y-3">
-                <div className="space-y-1.5 relative">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <CalendarIcon className="h-3.5 w-3.5 text-[#0089FF]" />
-                      <span className="text-xs font-semibold text-foreground block">
-                        Date Range
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDateOpen(false)}
-                      className="rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setPresetMenuOpen((prev) => !prev)}
-                    className={cn(
-                      "flex h-8.5 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground transition-all cursor-pointer shadow-2xs hover:bg-muted/40 hover:border-[#0089FF]/50",
-                      presetMenuOpen && "border-[#0089FF] ring-2 ring-[#0089FF]/20",
-                    )}
-                  >
-                    <span>{draftPreset}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-3.5 w-3.5 text-muted-foreground transition-transform duration-200",
-                        presetMenuOpen && "rotate-180",
-                      )}
-                    />
-                  </button>
-
-                  {presetMenuOpen && (
-                    <div className="absolute left-0 top-full mt-1 w-full rounded-lg border border-border/80 bg-popover/95 backdrop-blur-md shadow-lg p-1 z-60 space-y-0.5">
-                      {PRESET_OPTIONS.map((opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => {
-                            setDraftPreset(opt);
-                            setPresetMenuOpen(false);
-                          }}
-                          className={cn(
-                            "flex w-full items-center justify-between px-2.5 py-1.5 rounded-sm text-xs transition-all cursor-pointer select-none text-left",
-                            draftPreset === opt
-                              ? "bg-[#0089FF]/10 text-[#0089FF] font-bold"
-                              : "text-foreground hover:bg-muted font-medium",
-                          )}
-                        >
-                          <span>{opt}</span>
-                          {draftPreset === opt && (
-                            <Check className="h-3.5 w-3.5 text-[#0089FF] shrink-0" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Clock className="h-3.5 w-3.5 text-[#0089FF]" />
-                    <span className="text-xs font-semibold text-foreground block">
-                      Time Range
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="flex items-center gap-1 border border-input rounded-md px-2 py-1 bg-background text-xs">
-                      <select
-                        value={fromHour}
-                        onChange={(e) => setFromHour(e.target.value)}
-                        className="bg-transparent font-semibold focus:outline-none cursor-pointer"
-                      >
-                        {HOUR_OPTIONS.map((h) => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
-                      <span>:</span>
-                      <select
-                        value={fromMinute}
-                        onChange={(e) => setFromMinute(e.target.value)}
-                        className="bg-transparent font-semibold focus:outline-none cursor-pointer"
-                      >
-                        {MINUTE_OPTIONS.map((m) => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => setFromAmPm((prev) => (prev === "AM" ? "PM" : "AM"))}
-                        className="ml-auto font-bold text-[#0089FF] cursor-pointer"
-                      >
-                        {fromAmPm}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1 border border-input rounded-md px-2 py-1 bg-background text-xs">
-                      <select
-                        value={toHour}
-                        onChange={(e) => setToHour(e.target.value)}
-                        className="bg-transparent font-semibold focus:outline-none cursor-pointer"
-                      >
-                        {HOUR_OPTIONS.map((h) => (
-                          <option key={h} value={h}>{h}</option>
-                        ))}
-                      </select>
-                      <span>:</span>
-                      <select
-                        value={toMinute}
-                        onChange={(e) => setToMinute(e.target.value)}
-                        className="bg-transparent font-semibold focus:outline-none cursor-pointer"
-                      >
-                        {MINUTE_OPTIONS.map((m) => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => setToAmPm((prev) => (prev === "AM" ? "PM" : "AM"))}
-                        className="ml-auto font-bold text-[#0089FF] cursor-pointer"
-                      >
-                        {toAmPm}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-2.5 px-4 border-t border-border/70 flex items-center justify-between bg-muted/20 rounded-b-lg">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraftPreset("Today");
-                    setFromHour("12");
-                    setFromMinute("00");
-                    setFromAmPm("AM");
-                    setToHour("09");
-                    setToMinute("50");
-                    setToAmPm("AM");
-                  }}
-                  className="text-xs text-muted-foreground hover:text-foreground font-semibold cursor-pointer transition-colors"
-                >
-                  Clear
-                </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDateOpen(false)}
-                    className="px-3 py-1.5 text-xs rounded-md border border-border/80 bg-background hover:bg-muted font-medium text-foreground cursor-pointer transition-all active:scale-98 shadow-2xs"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleApplyDateTime}
-                    className="px-4 py-1.5 text-xs rounded-md bg-[#0089FF] text-white font-semibold hover:bg-[#0070d6] shadow-xs cursor-pointer transition-all active:scale-98"
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
+          {/* Date Range Dropdown Popover (Shared ReportDateRangeFilter) */}
+          <ReportDateRangeFilter
+            filters={dateFilters}
+            onChange={patchDateFilters}
+          />
 
           {/* Divider */}
           <div className="h-3.5 w-px bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />
@@ -1701,24 +1556,27 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
         onExport={handleExport}
       />
 
-      {/* ── 7. FILTER OPTIONS SIDE PANEL DRAWER (Matching media_1795501364213_f8dc9897.png 1:1) ── */}
+      {/* ── 7. FILTER OPTIONS SIDE PANEL DRAWER ── */}
       {filterDrawerOpen && (
         <>
-          {/* Backdrop Blur Overlay: Confined to workspace area below topbar (45px) and right of sidebar (60px) */}
+          {/* Backdrop Blur Overlay: Confined to workspace area below topbar (45px) and right of sidebar */}
           <div
             aria-hidden="true"
             onClick={() => setFilterDrawerOpen(false)}
-            className="fixed top-[45px] bottom-0 right-0 left-0 sm:left-[60px] z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-200 cursor-pointer animate-in fade-in"
+            className={cn(
+              "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-200 cursor-pointer animate-in fade-in",
+              isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
+            )}
           />
 
           {/* Side Panel Drawer: Starts at top-[45px] below topbar and runs to bottom-0 */}
           <aside
             aria-label="Filter Options"
-            className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[440px] md:max-w-[460px] flex-col border-l border-border bg-background shadow-2xl transition-transform duration-300 ease-out select-none"
+            className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[460px] xl:max-w-[480px] flex-col border-l border-border bg-background shadow-2xl transition-transform duration-300 ease-out select-none"
           >
             {/* Header: Title and Close button */}
-            <header className="flex h-[56px] items-center justify-between border-b border-border px-5 bg-background select-none shrink-0">
-              <h2 className="text-[15px] font-bold text-foreground">
+            <header className="flex h-[56px] items-center justify-between border-b border-border px-6 bg-background select-none shrink-0">
+              <h2 className="text-[16px] font-semibold tracking-tight text-foreground truncate">
                 Filter Options
               </h2>
               <button
@@ -1732,26 +1590,105 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
             </header>
 
             {/* Scrollable Body */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5 custom-scrollbar">
-              {/* 1. Vehicle Selection Box */}
-              <div className="space-y-2">
-                {/* Search Bar with Filter button */}
-                <div className="flex h-8.5 items-center gap-2 rounded-md border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] transition-all">
-                  <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
+              {/* 0. Date & Time Filter above search */}
+              <ReportDateRangeFilter
+                filters={dateFilters}
+                onChange={patchDateFilters}
+                fullWidth
+                align="end"
+              />
+
+              {/* 1. Top Search Bar with Separate Company and Branch Filter Tags */}
+              <div className="relative shrink-0">
+                <div className="flex h-9 items-center gap-2 rounded-lg border border-input/80 bg-background pl-3 pr-1.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#0089FF]/20 focus-within:border-[#0089FF] hover:border-[#0089FF]/60 transition-all">
+                  <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                   <input
                     value={drawerVehicleSearch}
                     onChange={(e) => setDrawerVehicleSearch(e.target.value)}
                     placeholder="Select vehicle"
-                    className="h-full flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none font-medium"
+                    aria-label="Search vehicles"
+                    className="h-full flex-1 bg-transparent text-xs font-medium text-foreground placeholder:font-medium placeholder:italic placeholder:text-muted-foreground/60 focus:outline-none min-w-0"
                   />
-                  <div className="flex items-center gap-1 text-[11px] font-semibold text-[#0089FF] hover:text-[#0070d6] px-1.5 py-0.5 rounded cursor-pointer transition-colors select-none">
-                    <SlidersHorizontal className="h-3 w-3" />
-                    <span>Filter</span>
-                  </div>
+                  {drawerVehicleSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setDrawerVehicleSearch("")}
+                      className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 rounded mr-0.5"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+
+                  <CompanyBranchFilterTags
+                    activeOverlay={activeFilterTagOverlay}
+                    onToggleCompany={() =>
+                      setActiveFilterTagOverlay((prev) =>
+                        prev === "company" ? null : "company",
+                      )
+                    }
+                    onToggleBranch={() =>
+                      setActiveFilterTagOverlay((prev) =>
+                        prev === "branch" ? null : "branch",
+                      )
+                    }
+                    companyCount={drawerCompanies.filter((c) => c !== "All").length}
+                    branchCount={drawerBranches.filter((b) => b !== "All").length}
+                  />
                 </div>
 
+                {/* Direct Company or Branch Selection Overlay */}
+                {activeFilterTagOverlay && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40 bg-black/10"
+                      onClick={() => setActiveFilterTagOverlay(null)}
+                    />
+                    <MultiSelectChecklistOverlay
+                      label={activeFilterTagOverlay === "company" ? "Company" : "Branch"}
+                      selected={
+                        activeFilterTagOverlay === "company"
+                          ? drawerCompanies
+                          : drawerBranches
+                      }
+                      options={
+                        activeFilterTagOverlay === "company"
+                          ? allCompaniesList
+                          : branchOptions
+                      }
+                      onApply={(next) => {
+                        if (activeFilterTagOverlay === "company") {
+                          setDrawerCompanies(next);
+                          const isScoped =
+                            next.length > 0 &&
+                            next.length < allCompaniesList.length &&
+                            !next.includes("All");
+                          const nextIds = (
+                            isScoped
+                              ? STOPPAGE_SUMMARY_ROWS.filter((r) =>
+                                  next.includes(r.company),
+                                )
+                              : STOPPAGE_SUMMARY_ROWS
+                          ).map((r) => r.id);
+                          setDrawerSelectedVehicleIds((prev) =>
+                            prev.filter((id) => nextIds.includes(id)),
+                          );
+                        } else {
+                          setDrawerBranches(next);
+                        }
+                        setActiveFilterTagOverlay(null);
+                      }}
+                      onCancel={() => setActiveFilterTagOverlay(null)}
+                      className="mt-1.5"
+                    />
+                  </>
+                )}
+              </div>
+
+              {/* 2. Vehicle Checklist Section */}
+              <div className="space-y-2">
                 {/* Checklist Container */}
-                <div className="rounded-md border border-border/80 bg-card overflow-hidden shadow-2xs">
+                <div className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
                   {/* Select All Toolbar */}
                   <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-3 py-2 shrink-0 select-none">
                     <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground">
@@ -1767,9 +1704,12 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
                       <span>Select all</span>
                     </label>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-medium text-muted-foreground">
-                        {drawerSelectedVehicleIds.length} / {allDrawerVehicleIds.length} selected
+                        {drawerSelectedVehicleIds.length === 0 ||
+                        drawerSelectedVehicleIds.length === allDrawerVehicleIds.length
+                          ? `All (${allDrawerVehicleIds.length})`
+                          : `${drawerSelectedVehicleIds.length} / ${allDrawerVehicleIds.length} selected`}
                       </span>
                       <button
                         type="button"
@@ -1777,21 +1717,7 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
                         className="text-muted-foreground hover:text-[#0089FF] cursor-pointer p-0.5 rounded hover:bg-muted"
                         title="Expand/Collapse All"
                       >
-                        <ChevronsUpDown className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDrawerVehicleListHeight((prev) => (prev > 220 ? 190 : 320))
-                        }
-                        className="text-muted-foreground hover:text-[#0089FF] cursor-pointer p-0.5 rounded hover:bg-muted"
-                        title={drawerVehicleListHeight > 220 ? "Compact height" : "Expand height"}
-                      >
-                        {drawerVehicleListHeight > 220 ? (
-                          <Minimize2 className="h-3.5 w-3.5" />
-                        ) : (
-                          <Maximize2 className="h-3.5 w-3.5" />
-                        )}
+                        <ChevronsUpDown className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
@@ -2014,23 +1940,79 @@ export function StoppageReport({ hideTitle = false }: { hideTitle?: boolean } = 
               </div>
             </div>
 
-            {/* Footer: Reset and Apply */}
-            <footer className="flex h-[56px] items-center justify-between border-t border-border px-5 bg-background select-none shrink-0">
-              <button
-                type="button"
-                onClick={handleResetFilterDrawer}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md border border-border bg-background hover:bg-muted text-foreground transition-all shadow-2xs cursor-pointer active:scale-98"
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>Reset</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyFilterDrawer}
-                className="px-5 py-1.5 text-xs font-semibold rounded-md bg-[#0089FF] text-white hover:bg-[#0070d6] transition-all shadow-xs cursor-pointer active:scale-98"
-              >
-                Apply Filters
-              </button>
+            {/* Footer: Save | Delete on left, Export | Apply on right */}
+            <footer className="flex h-[56px] items-center justify-between border-t border-border px-5 bg-background select-none shrink-0 gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveFilterDrawer}
+                  title="Save current filter options"
+                  className="h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs active:scale-98 shrink-0"
+                >
+                  Save
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetFilterDrawer}
+                  title="Clear selected filter options"
+                  className="h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs active:scale-98 shrink-0"
+                >
+                  Delete
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      title="Export report in XLS, PDF, or CSV format"
+                      className="h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shadow-2xs active:scale-98 shrink-0 flex items-center gap-1.5"
+                    >
+                      <Download className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Export</span>
+                      <ChevronDown className="h-3 w-3 opacity-60 ml-0.5" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    side="top"
+                    sideOffset={8}
+                    className="w-36 p-1 rounded-lg border border-border/80 bg-popover/95 backdrop-blur-md shadow-lg select-none z-50 animate-in fade-in-0 zoom-in-95"
+                  >
+                    <DropdownMenuItem
+                      onClick={() => handleExport("XLS")}
+                      className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer text-foreground hover:bg-muted transition-colors"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>XLS</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleExport("PDF")}
+                      className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer text-foreground hover:bg-muted transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                      <span>PDF</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleExport("CSV")}
+                      className="flex items-center gap-2 px-2.5 py-2 text-xs font-medium rounded-md cursor-pointer text-foreground hover:bg-muted transition-colors"
+                    >
+                      <FileCode className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                      <span>CSV</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <button
+                  type="button"
+                  onClick={handleApplyFilterDrawer}
+                  className="h-9 rounded-lg bg-[#0089FF] hover:bg-[#0070d6] px-5 sm:px-6 text-xs font-semibold text-white transition-all cursor-pointer shadow-xs active:scale-98 shrink-0"
+                >
+                  Apply
+                </button>
+              </div>
             </footer>
           </aside>
         </>

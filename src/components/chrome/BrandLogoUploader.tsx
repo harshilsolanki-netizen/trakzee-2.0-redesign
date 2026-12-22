@@ -3,6 +3,7 @@ import { Image as ImageIcon, RotateCcw, Upload, X, Sparkles } from "lucide-react
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
+  DEFAULT_BRANDING,
   readBrandImageFile,
   type BrandBrandingConfig,
 } from "@/lib/useBrandBranding";
@@ -48,7 +49,9 @@ export function BrandLogoUploader({
     }
   };
 
-  const hasCustomAssets = Boolean(value.fullLogoUrl || value.faviconUrl);
+  const hasCustomOverrides =
+    value.fullLogoUrl !== DEFAULT_BRANDING.fullLogoUrl ||
+    value.faviconUrl !== DEFAULT_BRANDING.faviconUrl;
 
   return (
     <div className="space-y-3.5">
@@ -62,11 +65,11 @@ export function BrandLogoUploader({
               Upload your full wide logo for the expanded sidebar and a compact square favicon for the collapsed rail and browser tab.
             </p>
           </div>
-          {hasCustomAssets && (
+          {hasCustomOverrides && (
             <button
               type="button"
               onClick={() => {
-                onChange({ fullLogoUrl: null, faviconUrl: null });
+                onChange({ ...DEFAULT_BRANDING });
                 toast.info("Restored default Trakzee branding");
               }}
               className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-muted cursor-pointer shrink-0"
