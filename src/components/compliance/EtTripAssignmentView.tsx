@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   Ban,
-  Car,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -13,7 +12,6 @@ import {
   Plus,
   RotateCcw,
   ShieldAlert,
-  UserCheck,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -262,22 +260,6 @@ export function EtTripAssignmentView(_props: {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <span className="text-slate-300 dark:text-slate-700">|</span>
-
-          <div className="flex items-center gap-1.5">
-            <UserCheck className="w-3.5 h-3.5 text-[#0089FF]" />
-            <span className="text-slate-500">Driver Enforcement:</span>
-            <EtStatusBadge status={companyConfig.driverSettings.enforcementMode} size="xs" />
-          </div>
-
-          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
-
-          <div className="hidden sm:flex items-center gap-1.5">
-            <Car className="w-3.5 h-3.5 text-[#0089FF]" />
-            <span className="text-slate-500">Vehicle Enforcement:</span>
-            <EtStatusBadge status={companyConfig.vehicleSettings.enforcementMode} size="xs" />
-          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 ml-auto">
