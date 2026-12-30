@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DashboardProvider } from "@/dashboard/store";
+import { EtComplianceProvider } from "@/compliance/EtComplianceContext";
 import { ZioProvider, useZio } from "@/zio/ZioContext";
 import { CloudDownloadProvider } from "@/components/cloud/CloudDownloadContext";
 import { CloudDownloadTopBarButton } from "@/components/cloud/CloudDownloadTopBarButton";
@@ -174,12 +175,14 @@ function RootComponent() {
       <TooltipProvider delayDuration={200}>
         <AuthProvider>
           <DashboardProvider>
-            <ZioProvider>
-              <CloudDownloadProvider>
-                <AppLayout />
-                <Toaster position="bottom-right" />
-              </CloudDownloadProvider>
-            </ZioProvider>
+            <EtComplianceProvider>
+              <ZioProvider>
+                <CloudDownloadProvider>
+                  <AppLayout />
+                  <Toaster position="bottom-right" />
+                </CloudDownloadProvider>
+              </ZioProvider>
+            </EtComplianceProvider>
           </DashboardProvider>
         </AuthProvider>
       </TooltipProvider>

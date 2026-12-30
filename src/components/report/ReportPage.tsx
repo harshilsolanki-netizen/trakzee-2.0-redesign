@@ -31,6 +31,10 @@ import { FavoriteToggle } from "@/components/chrome/FavoritesMenu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DriverJobSummaryReport } from "@/components/report/DriverJobSummaryReport";
 import { StoppageReport } from "@/components/report/StoppageReport";
+import {
+  EtComplianceReportsView,
+  type EtComplianceReportId,
+} from "@/components/compliance/EtComplianceReportsView";
 import { ReportQuickFilterBar } from "@/components/report/ReportQuickFilterBar";
 import {
   ReportTabStrip,
@@ -62,6 +66,7 @@ import { ExportPopover } from "@/components/report/ExportPopover";
 import { TablePaginationBar } from "@/components/common/TablePaginationBar";
 import { MediaGalleryReport } from "@/components/report/MediaGalleryReport";
 import { TemperatureSummaryReport } from "@/components/report/TemperatureSummaryReport";
+import { ALL_ROSTER_REPORTS } from "@/data/rosterMenus";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -262,7 +267,9 @@ export function ReportPage() {
     if (existing) {
       setActiveTabId(existing.id);
     } else {
-      const rep = findReport(searchType);
+      const rep =
+        findReport(searchType) ||
+        ALL_ROSTER_REPORTS.find((r) => r.id === searchType);
       const newTab: ReportTab = {
         id: `tab-${searchType}`,
         reportId: searchType,
@@ -288,6 +295,13 @@ export function ReportPage() {
     currentReportId === "stoppage" ||
     currentReportId === "stoppage-summary" ||
     currentReportId === "stoppage-detailed";
+  const isEtComplianceReport =
+    currentReportId === "et-vehicle-compliance" ||
+    currentReportId === "et-driver-compliance" ||
+    currentReportId === "et-expiry-report" ||
+    currentReportId === "et-approval-audit" ||
+    currentReportId === "et-ehs-audit" ||
+    currentReportId === "et-override-report";
 
   const handleAddTab = (reportItem: { id: string; name: string }) => {
     const existing = tabs.find((t) => t.reportId === reportItem.id);
@@ -922,7 +936,7 @@ export function ReportPage() {
           onAddTab={handleAddTab}
           onToggleFavorite={handleToggleFavorite}
         />
-      ) : isStoppageReport ? null : (
+      ) : isStoppageReport || isEtComplianceReport ? null : (
         /* Title Row for Single View */
         <div className="flex items-center justify-between px-5 pt-[15px] pb-1.5 select-none shrink-0 bg-white dark:bg-slate-900">
           <div className="flex items-center gap-2">
@@ -962,6 +976,11 @@ export function ReportPage() {
         <MediaGalleryReport />
       ) : isStoppageReport ? (
         <StoppageReport hideTitle={!isSingle} />
+      ) : isEtComplianceReport ? (
+        <EtComplianceReportsView
+          reportId={currentReportId as EtComplianceReportId}
+          hideTitle={!isSingle}
+        />
       ) : (
         <>
           {/* Standard Report Toolbar */}

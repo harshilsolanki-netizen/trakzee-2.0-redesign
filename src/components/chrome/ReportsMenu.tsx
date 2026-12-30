@@ -35,6 +35,7 @@ import {
   Star,
   X,
   Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, useMemo, useEffect, useRef, type ComponentType } from "react";
 import { createPortal } from "react-dom";
@@ -89,6 +90,7 @@ const REPORT_CATEGORY_ICONS: Record<
   kpi: Award,
   hardware_maintenance: Wrench,
   employee: Users,
+  compliance: ShieldCheck,
 };
 
 // Logical grouping for 23 categories in the trending UI
@@ -129,6 +131,7 @@ const CATEGORY_GROUPS = [
       "kpi",
       "hardware_maintenance",
       "employee",
+      "compliance",
     ],
   },
 ];
@@ -171,15 +174,21 @@ export function ReportsMenu({ collapsed }: { collapsed?: boolean }) {
   }, []);
 
   const favoriteItems = useMemo(() => {
-    return (favorites ?? []).map(findReport).filter(Boolean) as ReportTreeItem[];
-  }, [favorites]);
+    return (favorites ?? [])
+      .map(
+        (id) =>
+          findReport(id) ||
+          (isRoster ? ALL_ROSTER_REPORTS.find((r) => r.id === id) : undefined),
+      )
+      .filter(Boolean) as ReportTreeItem[];
+  }, [favorites, isRoster]);
 
   // Automatically switch active category to the currently active report's category when opening
   useEffect(() => {
     if (open) {
       setSearchQuery("");
       if (isRoster) {
-        if (!["activity", "trip", "employee"].includes(activeCategory)) {
+        if (!["activity", "trip", "employee", "compliance"].includes(activeCategory)) {
           setActiveCategory("activity");
         }
         return;
@@ -405,7 +414,7 @@ export function ReportsMenu({ collapsed }: { collapsed?: boolean }) {
                 ) : (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] font-mono text-slate-500 bg-slate-800/60 border border-slate-700/50 px-1.5 py-0.5 rounded">
-                      {isRoster ? "11 items" : "105 Reports"}
+                      {isRoster ? "17 items" : "105 Reports"}
                     </span>
                     <button
                       type="button"

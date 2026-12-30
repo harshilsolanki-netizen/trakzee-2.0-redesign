@@ -9,6 +9,7 @@ import {
   Thermometer,
   Fuel,
   ShieldAlert,
+  ShieldCheck,
   Check,
   ChevronRight,
   Sparkles,
@@ -18,6 +19,7 @@ import {
 import { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useActiveApp } from "@/lib/useActiveApp";
 
 interface DashboardOption {
   id: string;
@@ -61,6 +63,14 @@ const DASHBOARD_OPTIONS: DashboardOption[] = [
     iconColor: "text-rose-400",
     iconBg: "bg-rose-500/15 border-rose-500/30",
   },
+  {
+    id: "et-compliance",
+    title: "Employee Compliance",
+    path: "/et-compliance",
+    icon: ShieldCheck,
+    iconColor: "text-sky-400",
+    iconBg: "bg-sky-500/15 border-sky-500/30",
+  },
 ];
 
 export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
@@ -71,12 +81,19 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const { isRoster } = useActiveApp();
+
+  const visibleDashboards = useMemo(
+    () => DASHBOARD_OPTIONS.filter((opt) => opt.id !== "et-compliance" || isRoster),
+    [isRoster],
+  );
 
   const isDashboardRoute =
     location.pathname === "/" ||
     location.pathname.startsWith("/temperature-dashboard") ||
     location.pathname.startsWith("/fuel-dashboard") ||
-    location.pathname.startsWith("/safety-dashboard");
+    location.pathname.startsWith("/safety-dashboard") ||
+    location.pathname.startsWith("/et-compliance");
 
   // Click outside, ESC listeners, and trigger position update (open beside dashboard icon)
   useEffect(() => {
@@ -133,6 +150,9 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
     if (path === "/safety-dashboard") {
       return location.pathname.startsWith("/safety-dashboard");
     }
+    if (path === "/et-compliance") {
+      return location.pathname.startsWith("/et-compliance");
+    }
     if (path === "/fuel-dashboard") {
       return location.pathname.startsWith("/fuel-dashboard");
     }
@@ -149,11 +169,11 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
 
   const filteredOptions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return DASHBOARD_OPTIONS;
-    return DASHBOARD_OPTIONS.filter((opt) =>
+    if (!q) return visibleDashboards;
+    return visibleDashboards.filter((opt) =>
       opt.title.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, visibleDashboards]);
 
   const triggerButton = (
     <button

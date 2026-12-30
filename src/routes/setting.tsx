@@ -8,6 +8,9 @@ import { ShuttleRoutePage } from "@/components/setting/ShuttleRoutePage";
 import { ShuttleConfigurationPage } from "@/components/setting/ShuttleConfigurationPage";
 import { TripSchedulePage } from "@/components/setting/TripSchedulePage";
 import { CompanySettingPage } from "@/components/setting/CompanySettingPage";
+import { EtComplianceConfigView } from "@/components/compliance/EtComplianceConfigView";
+import { EtDocumentView } from "@/components/compliance/EtDocumentView";
+import { EtBulkUploadView } from "@/components/compliance/EtBulkUploadView";
 
 type SettingSearchParams = {
   category?: string;
@@ -50,6 +53,20 @@ export const Route = createFileRoute("/setting")({
 
 function SettingRouteComponent() {
   const search = Route.useSearch();
+
+  if (search.tab === "et_compliance_config") {
+    return <EtComplianceConfigView />;
+  }
+  if (search.tab === "et_compliance_vehicle") {
+    return <EtDocumentView entityType="vehicle" />;
+  }
+  if (search.tab === "et_compliance_driver") {
+    return <EtDocumentView entityType="driver" />;
+  }
+  if (search.tab === "et_compliance_bulk") {
+    return <EtBulkUploadView />;
+  }
+
   if (
     search.tab === "shuttle_points" ||
     search.tab === "shuttle_point" ||

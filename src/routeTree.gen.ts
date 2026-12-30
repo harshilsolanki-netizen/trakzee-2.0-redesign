@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChartsRouteImport } from './routes/charts'
 import { Route as CloudDownloadRouteImport } from './routes/cloud-download'
 import { Route as ComponentsRouteImport } from './routes/components'
+import { Route as EtComplianceRouteImport } from './routes/et-compliance'
 import { Route as FuelDashboardRouteImport } from './routes/fuel-dashboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RechargeRouteImport } from './routes/recharge'
@@ -42,6 +43,11 @@ const CloudDownloadRoute = CloudDownloadRouteImport.update({
 const ComponentsRoute = ComponentsRouteImport.update({
   id: '/components',
   path: '/components',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtComplianceRoute = EtComplianceRouteImport.update({
+  id: '/et-compliance',
+  path: '/et-compliance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FuelDashboardRoute = FuelDashboardRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/et-compliance': typeof EtComplianceRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
   '/recharge': typeof RechargeRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/et-compliance': typeof EtComplianceRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
   '/recharge': typeof RechargeRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/et-compliance': typeof EtComplianceRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
   '/recharge': typeof RechargeRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/et-compliance'
     | '/fuel-dashboard'
     | '/login'
     | '/recharge'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/et-compliance'
     | '/fuel-dashboard'
     | '/login'
     | '/recharge'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/et-compliance'
     | '/fuel-dashboard'
     | '/login'
     | '/recharge'
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   ChartsRoute: typeof ChartsRoute
   CloudDownloadRoute: typeof CloudDownloadRoute
   ComponentsRoute: typeof ComponentsRoute
+  EtComplianceRoute: typeof EtComplianceRoute
   FuelDashboardRoute: typeof FuelDashboardRoute
   LoginRoute: typeof LoginRoute
   RechargeRoute: typeof RechargeRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/components'
       fullPath: '/components'
       preLoaderRoute: typeof ComponentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/et-compliance': {
+      id: '/et-compliance'
+      path: '/et-compliance'
+      fullPath: '/et-compliance'
+      preLoaderRoute: typeof EtComplianceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fuel-dashboard': {
@@ -320,6 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChartsRoute: ChartsRoute,
   CloudDownloadRoute: CloudDownloadRoute,
   ComponentsRoute: ComponentsRoute,
+  EtComplianceRoute: EtComplianceRoute,
   FuelDashboardRoute: FuelDashboardRoute,
   LoginRoute: LoginRoute,
   RechargeRoute: RechargeRoute,

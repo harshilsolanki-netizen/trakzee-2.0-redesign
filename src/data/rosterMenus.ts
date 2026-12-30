@@ -6,6 +6,7 @@ import {
   Sliders,
   Layers,
   Briefcase,
+  ShieldCheck,
 } from "lucide-react";
 
 export interface RosterReportItem {
@@ -53,6 +54,19 @@ export const ROSTER_REPORT_CATEGORIES: RosterReportCategory[] = [
     items: [
       { id: "employee-history", name: "Employee History", category: "Employee", to: "/report?type=employee-history" },
       { id: "vehicle-capacity-non-utilization", name: "Vehicle Capacity Non Utilization", category: "Employee", to: "/report?type=vehicle-capacity-non-utilization" },
+    ],
+  },
+  {
+    category: "compliance",
+    label: "Compliance",
+    icon: ShieldCheck,
+    items: [
+      { id: "et-vehicle-compliance", name: "Vehicle Compliance", category: "Compliance", to: "/report?type=et-vehicle-compliance" },
+      { id: "et-driver-compliance", name: "Driver Compliance", category: "Compliance", to: "/report?type=et-driver-compliance" },
+      { id: "et-expiry-report", name: "Expiry Report", category: "Compliance", to: "/report?type=et-expiry-report" },
+      { id: "et-approval-audit", name: "Approval Audit", category: "Compliance", to: "/report?type=et-approval-audit" },
+      { id: "et-ehs-audit", name: "EHS Audit", category: "Compliance", to: "/report?type=et-ehs-audit" },
+      { id: "et-override-report", name: "Override Report", category: "Compliance", to: "/report?type=et-override-report" },
     ],
   },
 ];
