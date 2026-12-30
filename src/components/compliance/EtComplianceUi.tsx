@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import {
-  AlertTriangle,
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
-  ExternalLink,
   FileImage,
   FileText,
   HelpCircle,
@@ -23,11 +21,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
@@ -109,18 +102,14 @@ export function EtStatusBadge({
 export function EtOverallStatusCell({
   status,
   reasons,
-  entityLabel,
-  entitySubtitle,
   onOpenDocuments,
 }: {
   status: string;
   reasons: string[];
-  entityLabel: string;
+  entityLabel?: string;
   entitySubtitle?: string;
   onOpenDocuments: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-
   const Icon =
     status === "Compliant"
       ? CheckCircle2
@@ -133,65 +122,22 @@ export function EtOverallStatusCell({
   const badgeTone = STATUS_STYLES[status] || "bg-slate-100 text-slate-600 border-slate-200";
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition hover:opacity-90",
-            badgeTone,
-          )}
-        >
-          <Icon className="w-3.5 h-3.5 shrink-0" />
-          <span>{status}</span>
-          {reasons.length > 0 && status !== "Compliant" && (
-            <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-white/70 dark:bg-slate-900/50 px-1.5 text-[10px] font-bold">
-              {reasons.length}
-            </span>
-          )}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="w-80 p-3 text-xs bg-white dark:bg-slate-900 border border-[#DFE3EB] dark:border-slate-700 shadow-xl rounded-xl z-[65]"
-      >
-        <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <div className="font-bold text-slate-900 dark:text-white">{entityLabel}</div>
-            {entitySubtitle && <div className="text-[11px] text-slate-500">{entitySubtitle}</div>}
-          </div>
-          <EtStatusBadge status={status} size="xs" />
-        </div>
-        <div className="py-2.5 space-y-1.5 max-h-48 overflow-y-auto">
-          {reasons.length === 0 ? (
-            <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              All mandatory rules and validity checks passed.
-            </div>
-          ) : (
-            reasons.map((r, i) => (
-              <div key={i} className="flex items-start gap-1.5 text-slate-700 dark:text-slate-300 leading-snug">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                <span>{r}</span>
-              </div>
-            ))
-          )}
-        </div>
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onOpenDocuments();
-            }}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-[11px] font-semibold cursor-pointer"
-          >
-            <ExternalLink className="w-3 h-3" />
-            Open Documents
-          </button>
-        </div>
-      </PopoverContent>
-    </Popover>
+    <button
+      type="button"
+      onClick={onOpenDocuments}
+      className={cn(
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition hover:opacity-90",
+        badgeTone,
+      )}
+    >
+      <Icon className="w-3.5 h-3.5 shrink-0" />
+      <span>{status}</span>
+      {reasons.length > 0 && status !== "Compliant" && (
+        <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-white/70 dark:bg-slate-900/50 px-1.5 text-[10px] font-bold">
+          {reasons.length}
+        </span>
+      )}
+    </button>
   );
 }
 
