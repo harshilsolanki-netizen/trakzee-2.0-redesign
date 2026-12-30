@@ -66,7 +66,7 @@ export function EtApprovalDashboardView() {
     handleDecision,
   } = useEtCompliance();
 
-  const [subTab, setSubTab] = useState<"matrix" | "audit">("matrix");
+  const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
   const [entityType, setEntityType] = useState<EtEntityType>("vehicle");
   const [searchField, setSearchField] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -262,51 +262,18 @@ export function EtApprovalDashboardView() {
 
   return (
     <div className="space-y-3">
-      {/* Trakzee Underline Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFE3EB] dark:border-slate-800">
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            onClick={() => setSubTab("matrix")}
-            className={cn(
-              "relative pb-2.5 pt-1 text-xs font-semibold transition-colors cursor-pointer",
-              subTab === "matrix"
-                ? "text-[#0089FF] border-b-2 border-[#0089FF]"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-            )}
-          >
-            Approval Matrix
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("audit")}
-            className={cn(
-              "relative inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold transition-colors cursor-pointer",
-              subTab === "audit"
-                ? "text-[#0089FF] border-b-2 border-[#0089FF]"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-            )}
-          >
-            <History className="w-3.5 h-3.5" />
-            View Audit
-          </button>
-        </div>
-      </div>
-
-      {subTab === "matrix" ? (
-        <>
-          {/* Trakzee Quick Filter Strip + Filter + Right Search */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-                  >
-                    <span className="text-slate-500">Resource:</span>
-                    <strong className="text-slate-900 dark:text-white">
-                      {entityType === "vehicle" ? "Vehicles" : "Drivers"}
+      {/* Trakzee Quick Filter Strip + Filter + Right Search + View Audit */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Resource:</span>
+                <strong className="text-slate-900 dark:text-white">
+                  {entityType === "vehicle" ? "Vehicles" : "Drivers"}
                     </strong>
                     <ChevronDown className="h-3 w-3 opacity-60" />
                   </button>
@@ -383,6 +350,15 @@ export function EtApprovalDashboardView() {
                 query={search}
                 onQueryChange={setSearch}
               />
+
+              <button
+                type="button"
+                onClick={() => setAuditDrawerOpen(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer shadow-2xs"
+              >
+                <History className="h-3.5 w-3.5 text-[#0089FF]" />
+                <span>View Audit</span>
+              </button>
             </div>
           </div>
 
@@ -546,9 +522,26 @@ export function EtApprovalDashboardView() {
               </label>
             </div>
           </EtSlideOverDrawer>
-        </>
-      ) : (
-        <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs flex flex-col">
+
+      {/* View Audit Side Panel Drawer */}
+      <EtDetailDrawer
+        open={auditDrawerOpen}
+        onClose={() => setAuditDrawerOpen(false)}
+        title="View Audit"
+        width="xl"
+        footer={
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={() => setAuditDrawerOpen(false)}
+              className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        }
+      >
+        <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
           <div className="p-3 border-b border-[#DFE3EB] dark:border-slate-800 flex flex-wrap items-center gap-2.5 bg-[#F8FAFC] dark:bg-slate-800/60">
             <div className="flex items-center gap-1.5 text-xs">
               <span className="text-slate-500">From:</span>
@@ -673,7 +666,7 @@ export function EtApprovalDashboardView() {
             onExport={() => handleExportAudit()}
           />
         </div>
-      )}
+      </EtDetailDrawer>
 
       {/* Side Panel Review Drawer (Matches Trakzee Add/Edit Detail Panel) */}
       <EtDetailDrawer

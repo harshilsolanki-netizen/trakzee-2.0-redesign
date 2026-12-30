@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  ArrowLeft,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -10,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Settings,
-  ShieldCheck,
   SlidersHorizontal,
   XCircle,
 } from "lucide-react";
@@ -75,7 +75,7 @@ export function EtEhsAuditView() {
     handleSubmitEhsAudit,
   } = useEtCompliance();
 
-  const [activeTab, setActiveTab] = useState<"audit" | "history">("audit");
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [searchField, setSearchField] = useState("ALL");
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
@@ -306,139 +306,114 @@ export function EtEhsAuditView() {
         </div>
       )}
 
-      {/* Trakzee Underline Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE3EB] dark:border-slate-800">
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            onClick={() => setActiveTab("audit")}
-            className={cn(
-              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
-              activeTab === "audit"
-                ? "text-[#0089FF] border-[#0089FF]"
-                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-            )}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Perform EHS Audit
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("history")}
-            className={cn(
-              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
-              activeTab === "history"
-                ? "text-[#0089FF] border-[#0089FF]"
-                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
-            )}
-          >
-            <History className="w-3.5 h-3.5" />
-            Audit History ({companyAudits.length})
-          </button>
-        </div>
-        <div className="text-xs text-slate-500 pb-2">
-          EHS Validity: <strong className="text-slate-700 dark:text-slate-200">{companyConfig.ehs.validityDays} days</strong>
-        </div>
-      </div>
-
-      {activeTab === "audit" ? (
-        <>
-          {/* Trakzee Report / Dashboard Quick Filter Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-                  >
-                    <span className="text-slate-500">Company:</span>
-                    <strong className="text-slate-900 dark:text-white">{company.name}</strong>
-                    <ChevronDown className="h-3 w-3 opacity-60" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
-                  {ET_COMPANIES.map((c) => (
-                    <DropdownMenuItem
-                      key={c.id}
-                      onClick={() => setCompanyId(c.id)}
-                      className={cn(
-                        "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
-                        companyId === c.id ? "bg-muted font-semibold" : "font-medium",
-                      )}
-                    >
-                      <span>{c.name}</span>
-                      {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <span className="text-slate-300 dark:text-slate-700">|</span>
-
+      {/* Trakzee Report / Dashboard Quick Filter Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                onClick={openFilterDrawer}
                 className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
               >
-                <span className="text-slate-500">Transporter:</span>
-                <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+                <span className="text-slate-500">Company:</span>
+                <strong className="text-slate-900 dark:text-white">{company.name}</strong>
                 <ChevronDown className="h-3 w-3 opacity-60" />
               </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
+              {ET_COMPANIES.map((c) => (
+                <DropdownMenuItem
+                  key={c.id}
+                  onClick={() => setCompanyId(c.id)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    companyId === c.id ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{c.name}</span>
+                  {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+          <span className="text-slate-300 dark:text-slate-700">|</span>
 
-              <button
-                type="button"
-                onClick={openFilterDrawer}
-                className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-              >
-                <span className="text-slate-500">EHS Status:</span>
-                <strong className="text-slate-900 dark:text-white">{ehsStatusFilter}</strong>
-                <ChevronDown className="h-3 w-3 opacity-60" />
-              </button>
+          <button
+            type="button"
+            onClick={openFilterDrawer}
+            className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+          >
+            <span className="text-slate-500">Transporter:</span>
+            <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+            <ChevronDown className="h-3 w-3 opacity-60" />
+          </button>
 
-              <span className="text-slate-300 dark:text-slate-700">|</span>
+          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 
-              <button
-                type="button"
-                onClick={openFilterDrawer}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF]/60 cursor-pointer shadow-2xs",
-                  activeFilterCount > 0 && "border-[#0089FF] text-[#0089FF] bg-blue-50/40",
-                )}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Filter</span>
-                {activeFilterCount > 0 && (
-                  <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-            </div>
+          <button
+            type="button"
+            onClick={openFilterDrawer}
+            className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+          >
+            <span className="text-slate-500">EHS Status:</span>
+            <strong className="text-slate-900 dark:text-white">{ehsStatusFilter}</strong>
+            <ChevronDown className="h-3 w-3 opacity-60" />
+          </button>
 
-            <div className="flex flex-wrap items-center gap-2 ml-auto">
-              <EtFieldSearchBar
-                fields={[
-                  { id: "vehicle", label: "Vehicle" },
-                  { id: "type", label: "Type" },
-                  { id: "transporter", label: "Transporter" },
-                  { id: "branch", label: "Branch" },
-                ]}
-                selectedField={searchField}
-                onSelectField={setSearchField}
-                query={search}
-                onQueryChange={setSearch}
-              />
+          <span className="text-slate-300 dark:text-slate-700">|</span>
 
-              <EtToolbarIconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
-                <Settings className="h-[18px] w-[18px] stroke-[2.2]" />
-              </EtToolbarIconButton>
+          <button
+            type="button"
+            onClick={openFilterDrawer}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF]/60 cursor-pointer shadow-2xs",
+              activeFilterCount > 0 && "border-[#0089FF] text-[#0089FF] bg-blue-50/40",
+            )}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Filter</span>
+            {activeFilterCount > 0 && (
+              <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
 
-              <ExportPopover variant="icon" onSelect={() => handleExportVehicles()} />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          <EtFieldSearchBar
+            fields={[
+              { id: "vehicle", label: "Vehicle" },
+              { id: "type", label: "Type" },
+              { id: "transporter", label: "Transporter" },
+              { id: "branch", label: "Branch" },
+            ]}
+            selectedField={searchField}
+            onSelectField={setSearchField}
+            query={search}
+            onQueryChange={setSearch}
+          />
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedHistoryAudit(null);
+              setHistoryDrawerOpen(true);
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer shadow-2xs"
+          >
+            <History className="h-3.5 w-3.5 text-[#0089FF]" />
+            <span>View Audit ({companyAudits.length})</span>
+          </button>
+
+          <EtToolbarIconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
+            <Settings className="h-[18px] w-[18px] stroke-[2.2]" />
+          </EtToolbarIconButton>
+
+          <ExportPopover variant="icon" onSelect={() => handleExportVehicles()} />
+        </div>
+      </div>
 
           {/* Single Unified Report-Style Vehicle Table Card */}
           <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
@@ -552,6 +527,9 @@ export function EtEhsAuditView() {
               <span>
                 {filteredVehicles.length} {filteredVehicles.length === 1 ? "record" : "records"}
               </span>
+              <span>
+                EHS Validity: <strong className="text-slate-700 dark:text-slate-200">{companyConfig.ehs.validityDays} days</strong>
+              </span>
             </div>
           </div>
 
@@ -609,100 +587,58 @@ export function EtEhsAuditView() {
             hideDetailTab
             hidePreferenceTab
           />
-        </>
-      ) : (
-        <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden flex flex-col">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
-                  <th className="px-4 py-2.5">Vehicle</th>
-                  <th className="px-3 py-2.5">Audit Date / Time</th>
-                  <th className="px-3 py-2.5">Auditor</th>
-                  <th className="px-3 py-2.5">Location</th>
-                  <th className="px-3 py-2.5 text-right">Odometer</th>
-                  <th className="px-3 py-2.5">Failed Items</th>
-                  <th className="px-3 py-2.5">Valid Till</th>
-                  <th className="px-4 py-2.5">Result</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-                {pagedAudits.map((a) => {
-                  const failedItems = (a.responses || []).filter((r) => !r.passed);
-                  return (
-                    <tr
-                      key={a.id}
-                      onClick={() => setSelectedHistoryAudit(a)}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer transition"
-                    >
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate>
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {formatDateTimeDisplay(a.auditTime)}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
-                        {a.auditorName}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{a.location}</td>
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 text-right whitespace-nowrap font-mono">
-                        {a.odometer} km
-                      </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap">
-                        {failedItems.length > 0 ? (
-                          <span className="text-rose-700 font-semibold">{failedItems.length} failed</span>
-                        ) : (
-                          <span className="text-slate-400">0</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {formatDateDisplay(a.validTill)}
-                      </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        <EtStatusBadge status={a.result} size="xs" />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <TablePaginationBar
-            page={historyPage}
-            pageSize={historyPageSize}
-            totalRows={companyAudits.length}
-            pageSizeOptions={[20, 50, 100]}
-            onPageChange={setHistoryPage}
-            onPageSizeChange={(sz) => {
-              setHistoryPageSize(sz);
-              setHistoryPage(1);
-            }}
-            showReset={false}
-            showExport={false}
-          />
-        </div>
-      )}
 
+      {/* View Audit Side Panel Drawer */}
       <EtDetailDrawer
-        open={Boolean(selectedHistoryAudit)}
-        onClose={() => setSelectedHistoryAudit(null)}
-        title={selectedHistoryAudit ? `EHS Audit — ${selectedHistoryAudit.vehicleRegNo}` : ""}
-        headerExtra={selectedHistoryAudit && <EtStatusBadge status={selectedHistoryAudit.result} size="xs" />}
-        width="lg"
+        open={historyDrawerOpen}
+        onClose={() => {
+          setHistoryDrawerOpen(false);
+          setSelectedHistoryAudit(null);
+        }}
+        title={
+          selectedHistoryAudit
+            ? `EHS Audit — ${selectedHistoryAudit.vehicleRegNo}`
+            : `View Audit (${companyAudits.length})`
+        }
+        headerExtra={
+          selectedHistoryAudit && (
+            <EtStatusBadge status={selectedHistoryAudit.result} size="xs" />
+          )
+        }
+        width="xl"
         footer={
           <div className="flex w-full justify-end">
-            <button
-              type="button"
-              onClick={() => setSelectedHistoryAudit(null)}
-              className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
-            >
-              Close
-            </button>
+            {selectedHistoryAudit ? (
+              <button
+                type="button"
+                onClick={() => setSelectedHistoryAudit(null)}
+                className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
+              >
+                Back to List
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setHistoryDrawerOpen(false)}
+                className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
+              >
+                Close
+              </button>
+            )}
           </div>
         }
       >
-        {selectedHistoryAudit && (
+        {selectedHistoryAudit ? (
           <div className="space-y-4 text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedHistoryAudit(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0089FF] hover:underline cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Audit History</span>
+            </button>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB]">
               <div>
                 <div className="text-[10px] text-slate-400">Audit Date</div>
@@ -748,6 +684,77 @@ export function EtEhsAuditView() {
                 </tbody>
               </table>
             </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                    <th className="px-4 py-2.5">Vehicle</th>
+                    <th className="px-3 py-2.5">Audit Date / Time</th>
+                    <th className="px-3 py-2.5">Auditor</th>
+                    <th className="px-3 py-2.5">Location</th>
+                    <th className="px-3 py-2.5 text-right">Odometer</th>
+                    <th className="px-3 py-2.5">Failed Items</th>
+                    <th className="px-3 py-2.5">Valid Till</th>
+                    <th className="px-4 py-2.5">Result</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
+                  {pagedAudits.map((a) => {
+                    const failedItems = (a.responses || []).filter((r) => !r.passed);
+                    return (
+                      <tr
+                        key={a.id}
+                        onClick={() => setSelectedHistoryAudit(a)}
+                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer transition"
+                      >
+                        <td className="px-4 py-2.5 whitespace-nowrap">
+                          <EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate>
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {formatDateTimeDisplay(a.auditTime)}
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
+                          {a.auditorName}
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{a.location}</td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 text-right whitespace-nowrap font-mono">
+                          {a.odometer} km
+                        </td>
+                        <td className="px-3 py-2.5 whitespace-nowrap">
+                          {failedItems.length > 0 ? (
+                            <span className="text-rose-700 font-semibold">{failedItems.length} failed</span>
+                          ) : (
+                            <span className="text-slate-400">0</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {formatDateDisplay(a.validTill)}
+                        </td>
+                        <td className="px-4 py-2.5 whitespace-nowrap">
+                          <EtStatusBadge status={a.result} size="xs" />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <TablePaginationBar
+              page={historyPage}
+              pageSize={historyPageSize}
+              totalRows={companyAudits.length}
+              pageSizeOptions={[20, 50, 100]}
+              onPageChange={setHistoryPage}
+              onPageSizeChange={(sz) => {
+                setHistoryPageSize(sz);
+                setHistoryPage(1);
+              }}
+              showReset={false}
+              showExport={false}
+            />
           </div>
         )}
       </EtDetailDrawer>
