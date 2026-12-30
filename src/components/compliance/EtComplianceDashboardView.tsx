@@ -342,15 +342,15 @@ export function EtComplianceDashboardView({
   ];
 
   const singleTableCard = (
-    <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
-      <div className="overflow-x-auto">
+    <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+      <div className="flex-1 min-h-0 overflow-auto">
         {sortedFiltered.length === 0 ? (
           <div className="px-4 py-10 text-center text-xs text-slate-400">
             No {entityType === "vehicle" ? "vehicles" : "drivers"} matching current filters.
           </div>
         ) : (
           <table className="w-full text-left border-collapse">
-            <thead>
+            <thead className="sticky top-0 z-10">
               <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 {visibleColIds.has("resource") && (
                   <th className="px-4 py-2.5">{entityType === "vehicle" ? "Vehicle" : "Driver"}</th>
@@ -513,9 +513,9 @@ export function EtComplianceDashboardView({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col flex-1 min-h-0 h-full space-y-3">
       {/* Trakzee Quick Filter Strip + Filter + Right Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 shrink-0">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -663,7 +663,7 @@ export function EtComplianceDashboardView({
       )}
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
         {kpiCards.map((k) => {
           const isActive = kpiFilter === k.key;
           return (

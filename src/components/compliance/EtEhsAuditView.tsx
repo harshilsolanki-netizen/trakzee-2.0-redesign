@@ -269,9 +269,9 @@ export function EtEhsAuditView() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col flex-1 min-h-0 h-full space-y-3">
       {!permissions.performEhs && (
-        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl px-4 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-center gap-2">
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl px-4 py-2 text-xs text-amber-900 dark:text-amber-300 flex items-center gap-2 shrink-0">
           <Lock className="w-4 h-4 shrink-0" />
           <span>
             Only <strong>EHS Auditor</strong> (or Admin if granted) can submit EHS Audits. History remains viewable.
@@ -280,7 +280,7 @@ export function EtEhsAuditView() {
       )}
 
       {/* Trakzee Report / Dashboard Quick Filter Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 shrink-0">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -407,15 +407,15 @@ export function EtEhsAuditView() {
       </div>
 
           {/* Single Unified Report-Style Vehicle Table Card */}
-          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
+          <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+            <div className="flex-1 min-h-0 overflow-auto">
               {filteredVehicles.length === 0 ? (
                 <div className="px-4 py-10 text-center text-xs text-slate-400">
                   No vehicles matching current filters.
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse">
-                  <thead>
+                  <thead className="sticky top-0 z-10">
                     <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 whitespace-nowrap">
                       {visibleColIds.has("vehicle") && <th className="px-4 py-2.5">Vehicle</th>}
                       {visibleColIds.has("type") && <th className="px-3 py-2.5">Type</th>}

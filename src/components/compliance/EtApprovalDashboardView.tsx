@@ -254,9 +254,9 @@ export function EtApprovalDashboardView() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col flex-1 min-h-0 h-full space-y-3">
       {/* Trakzee Quick Filter Strip + Right Search + View Audit */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 shrink-0">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -375,10 +375,10 @@ export function EtApprovalDashboardView() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
-            <div className="overflow-x-auto">
+          <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+            <div className="flex-1 min-h-0 overflow-auto">
               <table className="w-full text-left border-collapse">
-                <thead>
+                <thead className="sticky top-0 z-10">
                   <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     <th className="px-3.5 py-2.5 sticky left-0 bg-[#EAF0F6] dark:bg-slate-800 z-20 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap min-w-[140px]">
                       {entityType === "vehicle" ? "Vehicle Reg." : "Driver"}

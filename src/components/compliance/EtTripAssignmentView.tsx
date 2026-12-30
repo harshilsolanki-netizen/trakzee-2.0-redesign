@@ -149,7 +149,7 @@ export function EtTripAssignmentView({
   return (
     <div className="space-y-3">
       {/* Trakzee Quick Filter & Enforcement Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
