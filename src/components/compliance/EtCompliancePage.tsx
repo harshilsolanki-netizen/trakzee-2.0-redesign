@@ -69,7 +69,7 @@ export function EtCompliancePage({
                 className={cn(
                   "group relative flex shrink-0 cursor-pointer items-center gap-1.5 text-xs transition-all duration-150 select-none",
                   isActive
-                    ? "h-[35px] px-4 rounded-t-lg bg-white dark:bg-slate-900 border-t border-l border-r border-[#DFE3EB] dark:border-slate-800 text-slate-800 dark:text-white font-semibold mb-[-1px] z-20 shadow-2xs"
+                    ? "h-[35px] px-4 rounded-t-lg bg-white dark:bg-slate-900 border-t border-l border-r border-[#DFE3EB] dark:border-slate-800 text-slate-800 dark:text-white font-semibold mb-0 z-20"
                     : "h-[32px] px-3 rounded-t-md bg-transparent hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:text-slate-900 font-medium mb-0 z-10",
                 )}
               >
@@ -104,7 +104,7 @@ export function EtCompliancePage({
                   </div>
                 )}
                 {isActive && (
-                  <div className="absolute -bottom-[2px] -left-[1px] -right-[1px] h-[4px] bg-white dark:bg-slate-900 z-30 pointer-events-none" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white dark:bg-slate-900 z-30 pointer-events-none" />
                 )}
 
                 <span className="whitespace-nowrap">{tab.label}</span>
@@ -132,7 +132,7 @@ export function EtCompliancePage({
       </div>
 
       {/* Main White Content Container */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-t border-[#DFE3EB] dark:border-slate-800">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
         <div className="flex-1 min-h-0 flex flex-col p-3.5 sm:p-4 overflow-hidden">
           {normalizedView === "dashboard" && (
             <EtComplianceDashboardView
