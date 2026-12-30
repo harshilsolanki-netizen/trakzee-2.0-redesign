@@ -35,6 +35,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useSidebarState } from "@/lib/useSidebarState";
 import type { EtDocFile } from "@/data/etComplianceData";
 
 export function EtLicensePlate({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -402,6 +403,114 @@ export function EtSlideOverDrawer({
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+/** Trakzee 2.0 Right-Side Detail Panel matching ObjectSettingPage Add/Edit Vehicle drawer */
+export function EtDetailDrawer({
+  open,
+  onClose,
+  title,
+  headerExtra,
+  tabs,
+  activeTab,
+  onTabChange,
+  width = "lg",
+  footer,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: React.ReactNode;
+  headerExtra?: React.ReactNode;
+  tabs?: { id: string; label: string }[];
+  activeTab?: string;
+  onTabChange?: (id: string) => void;
+  width?: "md" | "lg" | "xl";
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { isCollapsed } = useSidebarState();
+  if (!open) return null;
+
+  const widthCls =
+    width === "md"
+      ? "max-w-[540px] sm:max-w-[580px]"
+      : width === "xl"
+        ? "max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px]"
+        : "max-w-[680px] lg:max-w-[740px]";
+
+  return (
+    <>
+      <div
+        onClick={onClose}
+        className={cn(
+          "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
+          isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
+        )}
+      />
+      <aside
+        className={cn(
+          "fixed right-0 top-[45px] bottom-0 z-50 flex w-full flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in slide-in-from-right duration-200 select-none",
+          widthCls,
+        )}
+      >
+        <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white truncate">
+              {title}
+            </h2>
+            {headerExtra}
+          </div>
+          <button
+            type="button"
+            aria-label="Close panel"
+            onClick={onClose}
+            className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+
+        {tabs && tabs.length > 0 && (
+          <div className="flex items-center border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-6 shrink-0 h-10">
+            <div className="flex items-center gap-8 h-full">
+              {tabs.map((tab) => {
+                const isActive = tab.id === activeTab;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onTabChange?.(tab.id)}
+                    className={cn(
+                      "relative h-full flex items-center px-0.5 text-xs transition-colors cursor-pointer border-b-2 focus:outline-none",
+                      isActive
+                        ? "border-[#0089FF] text-[#0089FF] font-bold -mb-[1px]"
+                        : "border-transparent text-muted-foreground font-medium hover:text-foreground hover:border-slate-300",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-4 custom-scrollbar text-xs select-text">
+          {children}
+        </div>
+
+        {footer && (
+          <>
+            <div className="mx-6 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0" />
+            <footer className="flex h-14 items-center justify-between px-6 bg-white dark:bg-slate-900 shrink-0 select-none">
+              {footer}
+            </footer>
+          </>
+        )}
+      </aside>
     </>
   );
 }

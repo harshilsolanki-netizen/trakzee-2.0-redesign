@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useEtCompliance } from "@/compliance/EtComplianceContext";
 import { formatDateTimeDisplay } from "@/lib/etComplianceEngine";
-import { EtModal, EtSettingShell } from "@/components/compliance/EtComplianceUi";
+import { EtDetailDrawer, EtSettingShell } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import {
   ET_COMPANIES,
@@ -745,31 +745,43 @@ export function EtComplianceConfigView() {
         )}
       </div>
 
-      <EtModal
+      <EtDetailDrawer
         open={customModalOpen}
         onClose={() => setCustomModalOpen(false)}
         title={`Add Custom ${tab === "driver" ? "Driver" : "Vehicle"} Compliance Item`}
-        size="md"
+        width="md"
         footer={
           <>
             <button
               type="button"
-              onClick={() => setCustomModalOpen(false)}
-              className="h-8 px-3 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
+              onClick={() => {
+                setNewItemName("");
+                setNewItemCode("");
+              }}
+              className="h-8 px-3.5 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
             >
-              Cancel
+              Reset
             </button>
-            <button
-              type="button"
-              onClick={() => handleAddCustomItem()}
-              className="h-8 px-3.5 rounded-md bg-[#0089FF] text-white text-xs font-semibold cursor-pointer"
-            >
-              Add Item
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCustomModalOpen(false)}
+                className="h-8 px-3.5 rounded-md border border-slate-300 bg-white text-slate-700 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAddCustomItem()}
+                className="h-8 px-4 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-xs font-semibold cursor-pointer"
+              >
+                Save
+              </button>
+            </div>
           </>
         }
       >
-        <form onSubmit={handleAddCustomItem} className="space-y-3 text-xs">
+        <form onSubmit={handleAddCustomItem} className="space-y-3.5 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Item Name *</label>
             <input
@@ -804,22 +816,23 @@ export function EtComplianceConfigView() {
             </label>
           )}
         </form>
-      </EtModal>
+      </EtDetailDrawer>
 
-      <EtModal
+      <EtDetailDrawer
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
-        title="Configuration Change History"
-        subtitle={`Company: ${company.name}`}
-        size="md"
+        title={`Configuration History — ${company.name}`}
+        width="md"
         footer={
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(false)}
-            className="h-8 px-3.5 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
-          >
-            Close
-          </button>
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(false)}
+              className="h-8 px-4 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
         }
       >
         <div className="space-y-2.5 text-xs">
@@ -836,7 +849,7 @@ export function EtComplianceConfigView() {
               </div>
             ))}
         </div>
-      </EtModal>
+      </EtDetailDrawer>
     </EtSettingShell>
   );
 }

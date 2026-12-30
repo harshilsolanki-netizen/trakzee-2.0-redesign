@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
 import { evaluateTripAssignmentCheck, formatDateTimeDisplay } from "@/lib/etComplianceEngine";
-import { EtLicensePlate, EtModal, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
+import { EtDetailDrawer, EtLicensePlate, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import type { EtTripCheckResult } from "@/lib/etComplianceEngine";
 
@@ -394,13 +394,14 @@ export function EtTripAssignmentView({
         </div>
       </div>
 
-      {checkResult && checkResult.data.outcome === "Block" && (
-        <EtModal
-          open
-          onClose={() => setCheckResult(null)}
-          title={`${checkResult.actionType} — BLOCKED`}
-          size="md"
-          footer={
+      <EtDetailDrawer
+        open={Boolean(checkResult && checkResult.data.outcome === "Block")}
+        onClose={() => setCheckResult(null)}
+        title={checkResult ? `${checkResult.actionType} — Blocked` : ""}
+        width="md"
+        headerExtra={<EtStatusBadge status="Block" size="xs" />}
+        footer={
+          <div className="flex w-full justify-end">
             <button
               type="button"
               onClick={() => setCheckResult(null)}
@@ -408,8 +409,10 @@ export function EtTripAssignmentView({
             >
               Close
             </button>
-          }
-        >
+          </div>
+        }
+      >
+        {checkResult && (
           <div className="space-y-3 text-xs">
             <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 flex items-start gap-2">
               <ShieldAlert className="w-5 h-5 shrink-0" />
@@ -426,21 +429,29 @@ export function EtTripAssignmentView({
               ))}
             </ul>
           </div>
-        </EtModal>
-      )}
+        )}
+      </EtDetailDrawer>
 
-      {checkResult && checkResult.data.outcome === "Warn" && (
-        <EtModal
-          open
-          onClose={() => setCheckResult(null)}
-          title={`${checkResult.actionType} — Compliance Warning`}
-          size="md"
-          footer={
-            <>
+      <EtDetailDrawer
+        open={Boolean(checkResult && checkResult.data.outcome === "Warn")}
+        onClose={() => setCheckResult(null)}
+        title={checkResult ? `${checkResult.actionType} — Warning` : ""}
+        width="md"
+        headerExtra={<EtStatusBadge status="Warn" size="xs" />}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setOverrideReason("")}
+              className="h-8 px-3.5 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
+            >
+              Reset
+            </button>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setCheckResult(null)}
-                className="h-8 px-3.5 rounded-md border border-[#DFE3EB] bg-white text-slate-700 text-xs font-semibold cursor-pointer"
+                className="h-8 px-3.5 rounded-md border border-slate-300 bg-white text-slate-700 text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
@@ -451,9 +462,11 @@ export function EtTripAssignmentView({
               >
                 Continue &amp; Log Override
               </button>
-            </>
-          }
-        >
+            </div>
+          </>
+        }
+      >
+        {checkResult && (
           <div className="space-y-3 text-xs">
             <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-2">
               <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -477,8 +490,8 @@ export function EtTripAssignmentView({
               />
             </div>
           </div>
-        </EtModal>
-      )}
+        )}
+      </EtDetailDrawer>
     </div>
   );
 }

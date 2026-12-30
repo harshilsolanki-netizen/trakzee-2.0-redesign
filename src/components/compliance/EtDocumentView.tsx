@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertCircle,
+  ArrowLeft,
   Bell,
   Camera,
   Download,
@@ -11,14 +12,13 @@ import {
   History,
   MoreVertical,
   Plus,
+  RotateCcw,
   RotateCw,
   Settings,
   Trash2,
   Upload,
   UserPlus,
-  X,
 } from "lucide-react";
-import { useSidebarState } from "@/lib/useSidebarState";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +34,7 @@ import {
   formatDateTimeDisplay,
 } from "@/lib/etComplianceEngine";
 import {
+  EtDetailDrawer,
   EtDocPreview,
   EtFieldSearchBar,
   EtLicensePlate,
@@ -76,6 +77,8 @@ interface RecordModalState {
   existingRecord: EtComplianceRecord | null;
 }
 
+type DrawerTab = "documents" | "details" | "history";
+
 export function EtDocumentView({
   entityType,
   inDrawer = false,
@@ -85,7 +88,6 @@ export function EtDocumentView({
   inDrawer?: boolean;
   onCloseDrawer?: () => void;
 }) {
-  const { isCollapsed } = useSidebarState();
   const {
     companyVehicles,
     companyDrivers,
@@ -119,6 +121,9 @@ export function EtDocumentView({
     frozenColumnsCount: 1,
   });
 
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>("documents");
+  const [historyFilterCode, setHistoryFilterCode] = useState<string>("ALL");
+
   const [recordModal, setRecordModal] = useState<RecordModalState | null>(null);
   const [historyModal, setHistoryModal] = useState<string | null>(null);
   const [reminderModal, setReminderModal] = useState<string | null>(null);
@@ -133,12 +138,6 @@ export function EtDocumentView({
   const [reminderDays, setReminderDays] = useState("30");
   const [reminderEmail, setReminderEmail] = useState("transport-ops@apex-it.example.com");
 
-  const visibleColIds = useMemo(() => {
-    const s = new Set<string>();
-    columnSettings.columns.filter((c) => c.showable).forEach((c) => s.add(c.id));
-    return s;
-  }, [columnSettings]);
-
   const scopedEntities = useMemo(() => {
     if (permissions.ownOnly && currentUser?.transporter) {
       return entities.filter((e) => e.transporter === currentUser.transporter);
@@ -147,6 +146,58 @@ export function EtDocumentView({
   }, [entities, permissions, currentUser]);
 
   const entity = scopedEntities.find((e) => e.id === selectedId) || scopedEntities[0];
+
+  const [detailsDraft, setDetailsDraft] = useState<{
+    manufacturingDate: string;
+    inductionDate: string;
+    ownership: string;
+    permitType: string;
+    dob: string;
+    hasProfileImage: boolean;
+  }>({
+    manufacturingDate: "",
+    inductionDate: "",
+    ownership: "Vendor",
+    permitType: "Contract Carriage",
+    dob: "",
+    hasProfileImage: false,
+  });
+
+  const entityMfg = (entity as EtVehicle | undefined)?.manufacturingDate || "";
+  const entityInduction = entity?.inductionDate || "";
+  const entityOwnership = (entity as EtVehicle | undefined)?.ownership || "Vendor";
+  const entityPermit = (entity as EtVehicle | undefined)?.permitType || "Contract Carriage";
+  const entityDob = (entity as EtDriver | undefined)?.dob || "";
+  const entityPhoto = Boolean((entity as EtDriver | undefined)?.hasProfileImage);
+  const entityKey = entity ? `${entityType}:${entity.id}` : "";
+
+  useEffect(() => {
+    setDetailsDraft({
+      manufacturingDate: entityMfg,
+      inductionDate: entityInduction,
+      ownership: entityOwnership,
+      permitType: entityPermit,
+      dob: entityDob,
+      hasProfileImage: entityPhoto,
+    });
+  }, [entityMfg, entityInduction, entityOwnership, entityPermit, entityDob, entityPhoto]);
+
+  useEffect(() => {
+    setDrawerTab("documents");
+    setHistoryFilterCode("ALL");
+    setRecordModal(null);
+    setReminderModal(null);
+    setDeleteModal(null);
+    setPreviewModal(null);
+    setCreateDriverOpen(false);
+  }, [entityKey]);
+
+  const visibleColIds = useMemo(() => {
+    const s = new Set<string>();
+    columnSettings.columns.filter((c) => c.showable).forEach((c) => s.add(c.id));
+    return s;
+  }, [columnSettings]);
+
   const evaluation = entity ? evaluations[entity.id] : null;
   const itemConfigs = (
     entityType === "vehicle" ? companyConfig.vehicleItems : companyConfig.driverItems
@@ -190,31 +241,14 @@ export function EtDocumentView({
   if (!entity || !evaluation) {
     if (inDrawer) {
       return (
-        <>
-          <div
-            onClick={onCloseDrawer}
-            className={cn(
-              "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer",
-              isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
-            )}
-          />
-          <aside className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
-            <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 shrink-0">
-              <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
-                {entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
-              </h2>
-              <button
-                type="button"
-                aria-label="Close document panel"
-                onClick={onCloseDrawer}
-                className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </header>
-            {emptyBody}
-          </aside>
-        </>
+        <EtDetailDrawer
+          open
+          onClose={onCloseDrawer || (() => {})}
+          title={entityType === "vehicle" ? "Vehicle Documents" : "Driver Documents"}
+          width="xl"
+        >
+          {emptyBody}
+        </EtDetailDrawer>
       );
     }
     return (
@@ -1009,44 +1043,736 @@ export function EtDocumentView({
   );
 
   if (inDrawer) {
-    return (
-      <>
-        <div
-          onClick={onCloseDrawer}
-          className={cn(
-            "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
-            isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
-          )}
-        />
-        <aside
-          aria-label={entityType === "vehicle" ? "Vehicle Documents Panel" : "Driver Documents Panel"}
-          className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in slide-in-from-right duration-200"
-        >
-          <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
-            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
-              {entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
-            </h2>
+    const closeDrawer = onCloseDrawer || (() => {});
+    const uploadedCount = gridRows.filter(({ evalItem }) => Boolean(evalItem?.latestRecord)).length;
+    const isDetailsDirty =
+      entityType === "vehicle"
+        ? detailsDraft.manufacturingDate !== (veh.manufacturingDate || "") ||
+          detailsDraft.inductionDate !== (veh.inductionDate || "") ||
+          detailsDraft.ownership !== (veh.ownership || "Vendor") ||
+          detailsDraft.permitType !== (veh.permitType || "Contract Carriage")
+        : detailsDraft.inductionDate !== (drv.inductionDate || "") ||
+          detailsDraft.dob !== (drv.dob || "") ||
+          detailsDraft.hasProfileImage !== Boolean(drv.hasProfileImage);
+
+    const resetDraft = () => {
+      setDetailsDraft({
+        manufacturingDate: veh.manufacturingDate || "",
+        inductionDate: entity.inductionDate || "",
+        ownership: veh.ownership || "Vendor",
+        permitType: veh.permitType || "Contract Carriage",
+        dob: drv.dob || "",
+        hasProfileImage: Boolean(drv.hasProfileImage),
+      });
+    };
+
+    const saveDetailsDraft = () => {
+      if (entityType === "vehicle") {
+        handleUpdateEntityDetails("vehicle", veh.id, {
+          manufacturingDate: detailsDraft.manufacturingDate,
+          inductionDate: detailsDraft.inductionDate,
+          ownership: detailsDraft.ownership,
+          permitType: detailsDraft.permitType,
+        });
+      } else {
+        handleUpdateEntityDetails("driver", drv.id, {
+          inductionDate: detailsDraft.inductionDate,
+          dob: detailsDraft.dob,
+          hasProfileImage: detailsDraft.hasProfileImage,
+        });
+      }
+      toast.success("Compliance details saved.");
+    };
+
+    const draftAge =
+      entityType === "driver" && detailsDraft.dob
+        ? calculateAge(detailsDraft.dob, referenceDate)
+        : null;
+    const draftOverMaxAge =
+      entityType === "driver" &&
+      companyConfig.driverSettings.maxAge &&
+      draftAge !== null &&
+      draftAge > Number(companyConfig.driverSettings.maxAge);
+
+    const hasSubView = Boolean(
+      recordModal || createDriverOpen || previewModal || deleteModal || reminderModal,
+    );
+
+    const clearSubViews = () => {
+      setRecordModal(null);
+      setCreateDriverOpen(false);
+      setPreviewModal(null);
+      setDeleteModal(null);
+      setReminderModal(null);
+    };
+
+    let drawerFooter: React.ReactNode = null;
+    if (recordModal) {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setRecordModal(null)}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="et-drawer-record-form"
+            className="h-9 px-5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-xs font-semibold cursor-pointer"
+          >
+            Save
+          </button>
+        </div>
+      );
+    } else if (createDriverOpen) {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setCreateDriverOpen(false)}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="et-drawer-driver-form"
+            className="h-9 px-5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-xs font-semibold cursor-pointer"
+          >
+            Create Driver
+          </button>
+        </div>
+      );
+    } else if (previewModal) {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end">
+          <button
+            type="button"
+            onClick={() => setPreviewModal(null)}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Back
+          </button>
+        </div>
+      );
+    } else if (deleteModal) {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setDeleteModal(null)}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmDelete}
+            className="h-9 px-5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            Confirm Delete
+          </button>
+        </div>
+      );
+    } else if (reminderModal) {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setReminderModal(null)}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              toast.success(
+                `Reminder set for ${reminderModal}: ${reminderDays} days before expiry → ${reminderEmail}.`,
+              );
+              setReminderModal(null);
+            }}
+            className="h-9 px-5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-xs font-semibold cursor-pointer"
+          >
+            Save Reminder
+          </button>
+        </div>
+      );
+    } else if (drawerTab === "history") {
+      drawerFooter = (
+        <div className="flex w-full items-center justify-end">
+          <button
+            type="button"
+            onClick={closeDrawer}
+            className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      );
+    } else {
+      drawerFooter = (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              resetDraft();
+              toast.info("Form reset.");
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#DFE3EB] bg-white px-4 text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset</span>
+          </button>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label="Close document panel"
-              onClick={onCloseDrawer}
-              className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              onClick={closeDrawer}
+              className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-[#2F3542] text-xs font-medium hover:bg-slate-50 cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              Cancel
             </button>
-          </header>
-
-          <div className="px-6 py-2.5 border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
-            {toolbar}
+            <button
+              type="button"
+              onClick={() => {
+                if (isDetailsDirty) {
+                  saveDetailsDraft();
+                }
+                closeDrawer();
+              }}
+              className="h-9 px-5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] text-white text-xs font-semibold cursor-pointer"
+            >
+              Save
+            </button>
           </div>
+        </>
+      );
+    }
 
-          <div className="px-6 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/40 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0">
-            {subHeader}
+    const activeRecordConfig = recordModal
+      ? itemConfigs.find((i) => i.code === recordModal.itemCode) || itemConfigs[0]
+      : null;
+
+    return (
+      <EtDetailDrawer
+        open
+        onClose={closeDrawer}
+        title={entityType === "vehicle" ? veh.registrationNo : drv.name}
+        headerExtra={<EtStatusBadge status={evaluation.overallStatus} size="xs" />}
+        width="xl"
+        tabs={
+          hasSubView
+            ? undefined
+            : [
+                { id: "documents", label: "Document" },
+                { id: "details", label: "Compliance Details" },
+                { id: "history", label: "History" },
+              ]
+        }
+        activeTab={drawerTab}
+        onTabChange={(id) => setDrawerTab(id as DrawerTab)}
+        footer={drawerFooter}
+      >
+        {hasSubView ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+              <button
+                type="button"
+                onClick={clearSubViews}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0089FF] hover:underline cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Documents</span>
+              </button>
+              <span className="text-xs font-semibold text-slate-700">
+                {recordModal
+                  ? recordModal.mode === "add"
+                    ? "Add Document"
+                    : recordModal.mode === "renew"
+                      ? `Renew ${activeRecordConfig?.name || ""}`
+                      : `Re-upload ${activeRecordConfig?.name || ""}`
+                  : createDriverOpen
+                    ? "Add New Driver"
+                    : previewModal
+                      ? `Preview — ${itemConfigs.find((i) => i.code === previewModal.itemCode)?.name || ""}`
+                      : deleteModal
+                        ? `Delete — ${deleteModal.itemName}`
+                        : reminderModal
+                          ? `Add Reminder — ${reminderModal}`
+                          : ""}
+              </span>
+            </div>
+
+            {recordModal && (
+              <div className="space-y-3">
+                <div className="rounded-md bg-[#F8FAFC] border border-[#DFE3EB] px-3.5 py-2 text-[11px] text-slate-600">
+                  {recordModal.mode === "renew"
+                    ? "Existing Approved version remains active while this renewal awaits approval."
+                    : activeRecordConfig?.approvalRequired
+                      ? "Approval is required for this item — submission queues in Pending Approval."
+                      : "Approval is not required — submission is auto-Approved."}
+                </div>
+                <RecordFormBody
+                  formId="et-drawer-record-form"
+                  modal={recordModal}
+                  itemConfigs={itemConfigs}
+                  onSubmit={(payload) => {
+                    handleSaveRecord(entityType, entity.id, payload);
+                    setRecordModal(null);
+                  }}
+                />
+              </div>
+            )}
+
+            {createDriverOpen && (
+              <CreateDriverFormBody
+                formId="et-drawer-driver-form"
+                onCreate={(driverData) => {
+                  handleCreateDriver(driverData);
+                  setCreateDriverOpen(false);
+                }}
+              />
+            )}
+
+            {previewModal && (
+              <div className="space-y-3">
+                <div className="text-xs text-slate-500">
+                  Doc #: <span className="font-semibold text-slate-800">{previewModal.documentNumber || "—"}</span> • Version {previewModal.version || 1}
+                </div>
+                {(previewModal.files || []).map((file, idx) => (
+                  <EtDocPreview key={idx} file={file} />
+                ))}
+              </div>
+            )}
+
+            {deleteModal && (
+              <div className="space-y-3 text-xs">
+                <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    You are deleting <strong>{deleteModal.itemName} (v{deleteModal.record.version})</strong> with status{" "}
+                    <strong>{deleteModal.record.approvalStatus}</strong>.
+                  </span>
+                </div>
+                <div>
+                  <label className="block font-medium text-[#2F3542] mb-1">
+                    Deletion Reason {deleteModal.record.approvalStatus === "Approved" && <span className="text-rose-600">*</span>}
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={deleteReason}
+                    onChange={(e) => setDeleteReason(e.target.value)}
+                    placeholder="Enter reason for audit log..."
+                    className="w-full px-3 py-2 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+                  />
+                </div>
+              </div>
+            )}
+
+            {reminderModal && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-medium text-[#2F3542] mb-1">Remind Before Expiry (days)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    value={reminderDays}
+                    onChange={(e) => setReminderDays(e.target.value)}
+                    className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-[#2F3542] mb-1">Notify Email(s)</label>
+                  <input
+                    type="text"
+                    value={reminderEmail}
+                    onChange={(e) => setReminderEmail(e.target.value)}
+                    className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
+        ) : drawerTab === "documents" ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 text-xs">
+                <span className="text-[13px] font-semibold text-[#1E293B] dark:text-white">
+                  {entity.transporter} • {entity.branch}
+                </span>
+                <span className="rounded-full bg-[#EBF5FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0089FF]">
+                  {uploadedCount} of {gridRows.length} Uploaded
+                </span>
+              </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">{mainContent}</div>
-        </aside>
-      </>
+              <div className="flex items-center gap-2">
+                {entityType === "driver" && permissions.uploadEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setCreateDriverOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DFE3EB] bg-white hover:border-[#0089FF] px-3 text-xs font-medium text-[#2F3542] cursor-pointer"
+                  >
+                    <UserPlus className="h-3.5 w-3.5 text-[#0089FF]" />
+                    <span>Add Driver</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleDownloadAllZip}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#DFE3EB] bg-white hover:border-[#0089FF] px-3 text-xs font-medium text-[#2F3542] cursor-pointer"
+                >
+                  <FolderArchive className="h-3.5 w-3.5 text-[#0089FF]" />
+                  <span>ZIP</span>
+                </button>
+                {permissions.uploadEdit && (
+                  <button
+                    type="button"
+                    onClick={() => openAddModal()}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#0089FF] hover:bg-[#0070d6] px-3.5 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                    <span>Add Document</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto border border-[#DFE3EB] dark:border-slate-800 rounded-md">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#EAF0F6] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-[#2F3542] dark:text-slate-300 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                    <th className="px-3 py-2.5">Document Type</th>
+                    <th className="px-2.5 py-2.5">Doc. Number</th>
+                    <th className="px-2.5 py-2.5">File</th>
+                    <th className="px-2.5 py-2.5">Expiry Date</th>
+                    {entityType === "driver" && <th className="px-2.5 py-2.5">Verification</th>}
+                    <th className="px-2.5 py-2.5">Approval</th>
+                    <th className="px-2.5 py-2.5">Validity</th>
+                    <th className="px-3 py-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
+                  {gridRows.map(({ itemConfig: ic, evalItem: ev }) => {
+                    const rec = ev?.latestRecord;
+                    const hasFiles = Boolean(rec?.files && rec.files.length > 0);
+                    const isRejected = Boolean(
+                      rec && (rec.approvalStatus === "Rejected" || rec.approvalStatus === "System Rejected"),
+                    );
+
+                    return (
+                      <tr key={ic.code} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800/40">
+                        <td className="px-3 py-2.5 font-medium text-[#2F3542] dark:text-slate-100 whitespace-nowrap">
+                          {ic.name}
+                          {ic.isMandatory && <span className="text-rose-600 ml-0.5">*</span>}
+                        </td>
+                        <td className="px-2.5 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {rec?.documentNumber || "—"}
+                        </td>
+                        <td className="px-2.5 py-2.5 max-w-[160px]">
+                          {hasFiles && rec ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewModal(rec)}
+                              className="inline-flex items-center gap-1 text-[#0089FF] hover:underline truncate max-w-full cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate text-[11px]">{rec.files[0].name}</span>
+                            </button>
+                          ) : (
+                            <span className="text-slate-400 text-[11px]">
+                              {ic.requiresFile === false ? "Not required" : "—"}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2.5 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200">
+                          {rec?.isLifetime ? (
+                            <span className="text-emerald-700 font-medium">Lifetime</span>
+                          ) : rec?.expiryDate ? (
+                            formatDateDisplay(rec.expiryDate)
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        {entityType === "driver" && (
+                          <td className="px-2.5 py-2.5 whitespace-nowrap">
+                            {ic.isVerification ? (
+                              rec?.verificationResult ? (
+                                <EtStatusBadge status={rec.verificationResult} size="xs" />
+                              ) : (
+                                "—"
+                              )
+                            ) : (
+                              <span className="text-slate-300 text-[10px]">N/A</span>
+                            )}
+                          </td>
+                        )}
+                        <td className="px-2.5 py-2.5 whitespace-nowrap">
+                          {rec ? <EtStatusBadge status={rec.approvalStatus} size="xs" /> : <span className="text-slate-400">—</span>}
+                        </td>
+                        <td className="px-2.5 py-2.5 whitespace-nowrap">
+                          <EtStatusBadge status={ev?.validityStatus || "Not Uploaded"} size="xs" />
+                        </td>
+                        <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {permissions.uploadEdit && !rec && (
+                              <button
+                                type="button"
+                                onClick={() => openAddModal(ic.code)}
+                                className="h-6 px-2.5 rounded border border-[#DFE3EB] bg-white text-[11px] font-medium text-[#0089FF] hover:border-[#0089FF] cursor-pointer"
+                              >
+                                Upload
+                              </button>
+                            )}
+                            {permissions.uploadEdit && isRejected && rec && (
+                              <button
+                                type="button"
+                                onClick={() => openReuploadModal(ic.code, rec)}
+                                className="h-6 px-2.5 rounded border border-rose-200 bg-rose-50 text-[11px] font-medium text-rose-700 hover:bg-rose-100 cursor-pointer"
+                              >
+                                Re-upload
+                              </button>
+                            )}
+                            {permissions.uploadEdit && rec && rec.approvalStatus === "Approved" && (
+                              <button
+                                type="button"
+                                onClick={() => openRenewModal(ic.code, rec)}
+                                className="h-6 px-2.5 rounded border border-[#DFE3EB] bg-white text-[11px] font-medium text-[#0089FF] hover:border-[#0089FF] cursor-pointer"
+                              >
+                                Renew
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              title="Add Reminder"
+                              onClick={() => setReminderModal(ic.name)}
+                              className="p-1 text-slate-400 hover:text-[#0089FF] cursor-pointer"
+                            >
+                              <Bell className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="History"
+                              onClick={() => {
+                                setHistoryFilterCode(ic.code);
+                                setDrawerTab("history");
+                              }}
+                              className="p-1 text-slate-400 hover:text-[#0089FF] cursor-pointer"
+                            >
+                              <History className="w-3.5 h-3.5" />
+                            </button>
+                            {rec && (
+                              <button
+                                type="button"
+                                title="Delete"
+                                disabled={!permissions.uploadEdit && !permissions.deleteApproved}
+                                onClick={() => {
+                                  if (rec.approvalStatus === "Approved" && !permissions.deleteApproved) {
+                                    toast.error("Deleting an Approved record requires the Approve right.");
+                                    return;
+                                  }
+                                  setDeleteReason("");
+                                  setDeleteModal({ record: rec, itemName: ic.name });
+                                }}
+                                className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer disabled:opacity-30"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : drawerTab === "details" ? (
+          <div className="divide-y divide-[#F1F5F9] text-xs">
+            <div className="flex items-center gap-4 py-3.5">
+              <div className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">
+                {entityType === "vehicle" ? "Vehicle No." : "Driver Name"}
+              </div>
+              <div className="flex-1 font-semibold text-slate-800">
+                {entityType === "vehicle" ? veh.registrationNo : drv.name}
+              </div>
+            </div>
+            <div className="flex items-center gap-4 py-3.5">
+              <div className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Transporter / Branch</div>
+              <div className="flex-1 text-slate-600">
+                {entity.transporter} • {entity.branch}
+              </div>
+            </div>
+
+            {entityType === "vehicle" ? (
+              <>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Manufacturing Date</label>
+                  <div className="w-64">
+                    <input
+                      type="date"
+                      value={detailsDraft.manufacturingDate}
+                      disabled={!permissions.uploadEdit}
+                      onChange={(e) => setDetailsDraft((p) => ({ ...p, manufacturingDate: e.target.value }))}
+                      className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md bg-white disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Induction Date</label>
+                  <div className="w-64">
+                    <input
+                      type="date"
+                      value={detailsDraft.inductionDate}
+                      disabled={!permissions.uploadEdit}
+                      onChange={(e) => setDetailsDraft((p) => ({ ...p, inductionDate: e.target.value }))}
+                      className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md bg-white disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Ownership</label>
+                  <div className="w-64">
+                    <SelectDropdown
+                      value={detailsDraft.ownership}
+                      disabled={!permissions.uploadEdit}
+                      options={["Owned", "Vendor", "Leased"]}
+                      onChange={(val) => setDetailsDraft((p) => ({ ...p, ownership: val }))}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Permit Type</label>
+                  <div className="w-64">
+                    <SelectDropdown
+                      value={detailsDraft.permitType}
+                      disabled={!permissions.uploadEdit}
+                      options={["Contract Carriage", "State Permit", "All India"]}
+                      onChange={(val) => setDetailsDraft((p) => ({ ...p, permitType: val }))}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Induction Date</label>
+                  <div className="w-64">
+                    <input
+                      type="date"
+                      value={detailsDraft.inductionDate}
+                      disabled={!permissions.uploadEdit}
+                      onChange={(e) => setDetailsDraft((p) => ({ ...p, inductionDate: e.target.value }))}
+                      className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md bg-white disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">
+                    Date of Birth
+                    <div className="text-[11px] font-normal text-slate-400">
+                      Max Age: {companyConfig.driverSettings.maxAge || "—"} yrs
+                    </div>
+                  </label>
+                  <div className="flex items-center gap-2.5 w-64">
+                    <input
+                      type="date"
+                      value={detailsDraft.dob}
+                      disabled={!permissions.uploadEdit}
+                      onChange={(e) => setDetailsDraft((p) => ({ ...p, dob: e.target.value }))}
+                      className="flex-1 h-9 px-3 border border-[#DFE3EB] rounded-md bg-white disabled:opacity-60"
+                    />
+                    {draftAge !== null && (
+                      <span
+                        className={cn(
+                          "px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap",
+                          draftOverMaxAge ? "bg-rose-100 text-rose-700" : "bg-emerald-50 text-emerald-700",
+                        )}
+                      >
+                        {draftAge} yrs
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 py-3.5">
+                  <label className="w-40 shrink-0 text-[13px] font-medium text-[#2F3542]">Profile Image</label>
+                  <div className="w-64">
+                    <button
+                      type="button"
+                      disabled={!permissions.uploadEdit}
+                      onClick={() => setDetailsDraft((p) => ({ ...p, hasProfileImage: !p.hasProfileImage }))}
+                      className={cn(
+                        "w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer disabled:opacity-60",
+                        detailsDraft.hasProfileImage
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                          : "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100",
+                      )}
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      {detailsDraft.hasProfileImage ? "Profile Image Uploaded" : "Profile Image Missing"}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[#2F3542]">
+                {historyFilterCode === "ALL"
+                  ? "Audit History (All Documents)"
+                  : `Audit History — ${itemConfigs.find((i) => i.code === historyFilterCode)?.name || historyFilterCode}`}
+              </span>
+              {historyFilterCode !== "ALL" && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryFilterCode("ALL")}
+                  className="text-xs font-semibold text-[#0089FF] hover:underline cursor-pointer"
+                >
+                  Show All Items
+                </button>
+              )}
+            </div>
+            <div className="border border-[#DFE3EB] rounded-md overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#EAF0F6] text-[11px] font-semibold uppercase text-[#2F3542] whitespace-nowrap border-b border-[#DFE3EB]">
+                  <tr>
+                    <th className="px-3 py-2.5">Item</th>
+                    <th className="px-3 py-2.5">Action</th>
+                    <th className="px-3 py-2.5">Changed By</th>
+                    <th className="px-3 py-2.5">Changed Time</th>
+                    <th className="px-3 py-2.5">Comments</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFF2F7]">
+                  {auditLog
+                    .filter((l) => l.entityId === entity.id && (historyFilterCode === "ALL" || l.itemCode === historyFilterCode))
+                    .map((l) => (
+                      <tr key={l.id}>
+                        <td className="px-3 py-2 font-medium whitespace-nowrap">{l.itemName}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{l.action}</td>
+                        <td className="px-3 py-2 text-slate-600 whitespace-nowrap">{l.changedBy}</td>
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{formatDateTimeDisplay(l.changedTime)}</td>
+                        <td className="px-3 py-2 text-slate-600">{l.comments || "—"}</td>
+                      </tr>
+                    ))}
+                  {auditLog.filter((l) => l.entityId === entity.id && (historyFilterCode === "ALL" || l.itemCode === historyFilterCode)).length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-3 py-6 text-center text-slate-400">
+                        No audit entries yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </EtDetailDrawer>
     );
   }
 
@@ -1061,16 +1787,15 @@ export function EtDocumentView({
   );
 }
 
-function RecordFormModal({
+function RecordFormBody({
+  formId,
   modal,
   itemConfigs,
-  onClose,
   onSubmit,
 }: {
+  formId: string;
   modal: RecordModalState;
-  entityType: EtEntityType;
   itemConfigs: EtComplianceItemConfig[];
-  onClose: () => void;
   onSubmit: (payload: SaveRecordPayload) => void;
 }) {
   const [itemCode, setItemCode] = useState(modal.itemCode);
@@ -1121,8 +1846,8 @@ function RecordFormModal({
     setFiles((prev) => [...prev, ...valid]);
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     const needsFile = itemConfig?.requiresFile !== false && !itemConfig?.isVerification;
     if (needsFile && files.length === 0) {
       toast.error("Please upload at least one file (PDF, JPG, JPEG, PNG, max 5 MB).");
@@ -1143,9 +1868,173 @@ function RecordFormModal({
     });
   };
 
+  return (
+    <form id={formId} onSubmit={handleSubmit} className="space-y-4 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Document Type *</label>
+          <SelectDropdown
+            value={itemCode}
+            disabled={modal.mode !== "add"}
+            options={itemConfigs.map((ic) => ({
+              value: ic.code,
+              label: `${ic.name} ${ic.isMandatory ? "(Mandatory)" : "(Optional)"}`,
+            }))}
+            onChange={handleItemChange}
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Document Name</label>
+          <input
+            type="text"
+            value={documentName}
+            onChange={(e) => setDocumentName(e.target.value)}
+            placeholder={itemConfig?.name || "Document Name"}
+            className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+          />
+        </div>
+      </div>
+
+      {!itemConfig?.fileOnly && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label className="block font-medium text-[#2F3542] mb-1">{itemConfig?.numberLabel || "Document Number"}</label>
+            <input
+              type="text"
+              value={documentNumber}
+              onChange={(e) => setDocumentNumber(e.target.value)}
+              placeholder="Enter number..."
+              className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+            />
+          </div>
+
+          {itemConfig?.isVerification && (
+            <div>
+              <label className="block font-medium text-[#2F3542] mb-1">Verification Result</label>
+              <SelectDropdown
+                value={verificationResult}
+                options={["Success", "Pending", "Failed"]}
+                onChange={(v) => setVerificationResult(v as EtVerificationResult)}
+              />
+            </div>
+          )}
+
+          {itemConfig?.extraField && (
+            <div>
+              <label className="block font-medium text-[#2F3542] mb-1">{itemConfig.extraField}</label>
+              {itemConfig.extraFieldType === "select" && itemConfig.extraFieldOptions ? (
+                <SelectDropdown
+                  value={extraValue}
+                  options={itemConfig.extraFieldOptions}
+                  onChange={setExtraValue}
+                />
+              ) : (
+                <input
+                  type={itemConfig.extraFieldType === "date" ? "date" : "text"}
+                  value={extraValue}
+                  onChange={(e) => setExtraValue(e.target.value)}
+                  className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {!itemConfig?.fileOnly && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label className="block font-medium text-[#2F3542] mb-1">Issue Date</label>
+            <input
+              type="date"
+              value={issueDate}
+              onChange={(e) => setIssueDate(e.target.value)}
+              className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+            />
+          </div>
+          {itemConfig?.hasExpiry !== false && (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-medium text-[#2F3542]">Expiry Date</label>
+                {itemConfig?.allowLifetime && (
+                  <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                    <input type="checkbox" checked={isLifetime} onChange={(e) => setIsLifetime(e.target.checked)} />
+                    Lifetime
+                  </label>
+                )}
+              </div>
+              <input
+                type="date"
+                value={expiryDate}
+                disabled={isLifetime}
+                onChange={(e) => setExpiryDate(e.target.value)}
+                className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md disabled:bg-slate-100 focus:outline-none focus:border-[#0089FF]"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {itemConfig?.requiresFile !== false && (
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">
+            Upload Document(s) (PDF, JPG, JPEG, PNG • max 5 MB)
+          </label>
+          <label className="flex flex-col items-center justify-center border border-dashed border-[#CBD5E1] rounded-lg p-5 bg-[#F8FAFC] hover:bg-sky-50/50 hover:border-[#0089FF] transition cursor-pointer">
+            <Upload className="w-5 h-5 text-slate-400 mb-1" />
+            <span className="text-[11px] text-slate-600">Click to select one or more files</span>
+            <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} className="hidden" />
+          </label>
+          {files.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {files.map((f, idx) => (
+                <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-50 border border-sky-200 text-[11px] text-[#0089FF]">
+                  <FileText className="w-3 h-3" />
+                  {f.name} ({f.sizeMb} MB)
+                  <button
+                    type="button"
+                    onClick={() => setFiles((p) => p.filter((_, i) => i !== idx))}
+                    className="ml-1 text-rose-600 font-bold cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div>
+        <label className="block font-medium text-[#2F3542] mb-1">Remarks (Optional)</label>
+        <input
+          type="text"
+          value={remarks}
+          onChange={(e) => setRemarks(e.target.value)}
+          placeholder="Any note for approver..."
+          className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+        />
+      </div>
+    </form>
+  );
+}
+
+function RecordFormModal({
+  modal,
+  itemConfigs,
+  onClose,
+  onSubmit,
+}: {
+  modal: RecordModalState;
+  entityType: EtEntityType;
+  itemConfigs: EtComplianceItemConfig[];
+  onClose: () => void;
+  onSubmit: (payload: SaveRecordPayload) => void;
+}) {
+  const itemConfig = itemConfigs.find((i) => i.code === modal.itemCode) || itemConfigs[0];
   const titleMap: Record<RecordModalState["mode"], string> = {
     add: "Add Compliance Document",
-    renew: `Renew ${itemConfig?.name} (Creates v${(ex?.version || 1) + 1})`,
+    renew: `Renew ${itemConfig?.name} (Creates v${(modal.existingRecord?.version || 1) + 1})`,
     reupload: `Re-upload Rejected ${itemConfig?.name}`,
   };
 
@@ -1172,8 +2061,8 @@ function RecordFormModal({
             Cancel
           </button>
           <button
-            type="button"
-            onClick={() => handleSubmit()}
+            type="submit"
+            form="et-modal-record-form"
             className="h-8 px-4 rounded-md bg-[#0089FF] text-white text-xs font-semibold hover:bg-[#0070d6] cursor-pointer"
           >
             Save Record
@@ -1181,174 +2070,35 @@ function RecordFormModal({
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Document Type *</label>
-            <SelectDropdown
-              value={itemCode}
-              disabled={modal.mode !== "add"}
-              options={itemConfigs.map((ic) => ({
-                value: ic.code,
-                label: `${ic.name} ${ic.isMandatory ? "(Mandatory)" : "(Optional)"}`,
-              }))}
-              onChange={handleItemChange}
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Document Name</label>
-            <input
-              type="text"
-              value={documentName}
-              onChange={(e) => setDocumentName(e.target.value)}
-              placeholder={itemConfig?.name || "Document Name"}
-              className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-            />
-          </div>
-        </div>
-
-        {!itemConfig?.fileOnly && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">{itemConfig?.numberLabel || "Document Number"}</label>
-              <input
-                type="text"
-                value={documentNumber}
-                onChange={(e) => setDocumentNumber(e.target.value)}
-                placeholder="Enter number..."
-                className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-              />
-            </div>
-
-            {itemConfig?.isVerification && (
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Verification Result</label>
-                <SelectDropdown
-                  value={verificationResult}
-                  options={["Success", "Pending", "Failed"]}
-                  onChange={(v) => setVerificationResult(v as EtVerificationResult)}
-                />
-              </div>
-            )}
-
-            {itemConfig?.extraField && (
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">{itemConfig.extraField}</label>
-                {itemConfig.extraFieldType === "select" && itemConfig.extraFieldOptions ? (
-                  <SelectDropdown
-                    value={extraValue}
-                    options={itemConfig.extraFieldOptions}
-                    onChange={setExtraValue}
-                  />
-                ) : (
-                  <input
-                    type={itemConfig.extraFieldType === "date" ? "date" : "text"}
-                    value={extraValue}
-                    onChange={(e) => setExtraValue(e.target.value)}
-                    className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {!itemConfig?.fileOnly && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Issue Date</label>
-              <input
-                type="date"
-                value={issueDate}
-                onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-              />
-            </div>
-            {itemConfig?.hasExpiry !== false && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-semibold text-slate-700">Expiry Date</label>
-                  {itemConfig?.allowLifetime && (
-                    <label className="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
-                      <input type="checkbox" checked={isLifetime} onChange={(e) => setIsLifetime(e.target.checked)} />
-                      Lifetime
-                    </label>
-                  )}
-                </div>
-                <input
-                  type="date"
-                  value={expiryDate}
-                  disabled={isLifetime}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md disabled:bg-slate-100"
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        {itemConfig?.requiresFile !== false && (
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">
-              Upload Document(s) (PDF, JPG, JPEG, PNG • max 5 MB)
-            </label>
-            <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#DFE3EB] rounded-xl p-4 bg-[#F8FAFC] hover:bg-sky-50/60 hover:border-[#0089FF] transition cursor-pointer">
-              <Upload className="w-5 h-5 text-slate-400 mb-1" />
-              <span className="text-[11px] text-slate-600">Click to select one or more files</span>
-              <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} className="hidden" />
-            </label>
-            {files.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {files.map((f, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-[#0089FF]">
-                    <FileText className="w-3 h-3" />
-                    {f.name} ({f.sizeMb} MB)
-                    <button
-                      type="button"
-                      onClick={() => setFiles((p) => p.filter((_, i) => i !== idx))}
-                      className="ml-1 text-rose-600 font-bold cursor-pointer"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div>
-          <label className="block font-semibold text-slate-700 mb-1">Remarks (Optional)</label>
-          <input
-            type="text"
-            value={remarks}
-            onChange={(e) => setRemarks(e.target.value)}
-            placeholder="Any note for approver..."
-            className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-          />
-        </div>
-      </form>
+      <RecordFormBody
+        formId="et-modal-record-form"
+        modal={modal}
+        itemConfigs={itemConfigs}
+        onSubmit={onSubmit}
+      />
     </EtModal>
   );
 }
 
-function CreateDriverModal({
-  onClose,
+interface DriverCreatePayload {
+  name: string;
+  phone: string;
+  licenseNo: string;
+  transporter: string;
+  branch: string;
+  dob: string;
+  inductionDate: string;
+  hasProfileImage: boolean;
+  attachDl: boolean;
+  dlExpiry: string;
+}
+
+function CreateDriverFormBody({
+  formId,
   onCreate,
 }: {
-  onClose: () => void;
-  onCreate: (data: {
-    name: string;
-    phone: string;
-    licenseNo: string;
-    transporter: string;
-    branch: string;
-    dob: string;
-    inductionDate: string;
-    hasProfileImage: boolean;
-    attachDl: boolean;
-    dlExpiry: string;
-  }) => void;
+  formId: string;
+  onCreate: (data: DriverCreatePayload) => void;
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -1359,8 +2109,8 @@ function CreateDriverModal({
   const [dlExpiry, setDlExpiry] = useState("2030-06-14");
   const [attachDl, setAttachDl] = useState(true);
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!name.trim() || !licenseNo.trim()) {
       toast.error("Driver Name and Driving License No. are required.");
       return;
@@ -1380,6 +2130,99 @@ function CreateDriverModal({
   };
 
   return (
+    <form id={formId} onSubmit={handleSubmit} className="space-y-4 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Driver Name *</label>
+          <input
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Rohan Patil"
+            className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Phone</label>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91 98..."
+            className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Driving License No. *</label>
+          <input
+            required
+            value={licenseNo}
+            onChange={(e) => setLicenseNo(e.target.value)}
+            placeholder="MH12 202200..."
+            className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Date of Birth</label>
+          <input
+            type="date"
+            value={dob}
+            onChange={(e) => setDob(e.target.value)}
+            className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Transporter</label>
+          <SelectDropdown
+            value={transporter}
+            options={["Swift Travels", "Metro Cabs", "BlueSky Logistics"]}
+            onChange={setTransporter}
+          />
+        </div>
+        <div>
+          <label className="block font-medium text-[#2F3542] mb-1">Branch</label>
+          <SelectDropdown
+            value={branch}
+            options={["Pune - Hinjewadi", "Pune - Kharadi", "Pune - Magarpatta"]}
+            onChange={setBranch}
+          />
+        </div>
+      </div>
+      <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] space-y-2.5">
+        <label className="inline-flex items-center gap-2 font-medium text-[#2F3542] cursor-pointer">
+          <input type="checkbox" checked={attachDl} onChange={(e) => setAttachDl(e.target.checked)} />
+          Upload Driving License document now (queues in Pending Approval)
+        </label>
+        {attachDl && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="block text-[11px] text-slate-500 mb-1">DL Expiry Date</label>
+              <input
+                type="date"
+                value={dlExpiry}
+                onChange={(e) => setDlExpiry(e.target.value)}
+                className="w-full h-9 px-2.5 border border-[#DFE3EB] rounded-md bg-white"
+              />
+            </div>
+            <div className="flex items-end">
+              <div className="h-9 px-2.5 rounded-md bg-sky-50 border border-sky-200 text-[#0089FF] text-[11px] w-full flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5" /> DL_Scan_Upload.pdf
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function CreateDriverModal({
+  onClose,
+  onCreate,
+}: {
+  onClose: () => void;
+  onCreate: (data: DriverCreatePayload) => void;
+}) {
+  return (
     <EtModal
       open
       onClose={onClose}
@@ -1396,8 +2239,8 @@ function CreateDriverModal({
             Cancel
           </button>
           <button
-            type="button"
-            onClick={() => handleSubmit()}
+            type="submit"
+            form="et-modal-driver-form"
             className="h-8 px-4 rounded-md bg-[#0089FF] text-white text-xs font-semibold cursor-pointer"
           >
             Create Driver
@@ -1405,88 +2248,7 @@ function CreateDriverModal({
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Driver Name *</label>
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Rohan Patil"
-              className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Phone</label>
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98..."
-              className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Driving License No. *</label>
-            <input
-              required
-              value={licenseNo}
-              onChange={(e) => setLicenseNo(e.target.value)}
-              placeholder="MH12 202200..."
-              className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Date of Birth</label>
-            <input
-              type="date"
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-              className="w-full h-8 px-3 border border-[#DFE3EB] rounded-md"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Transporter</label>
-            <SelectDropdown
-              value={transporter}
-              options={["Swift Travels", "Metro Cabs", "BlueSky Logistics"]}
-              onChange={setTransporter}
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Branch</label>
-            <SelectDropdown
-              value={branch}
-              options={["Pune - Hinjewadi", "Pune - Kharadi", "Pune - Magarpatta"]}
-              onChange={setBranch}
-            />
-          </div>
-        </div>
-        <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#DFE3EB] space-y-2">
-          <label className="inline-flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
-            <input type="checkbox" checked={attachDl} onChange={(e) => setAttachDl(e.target.checked)} />
-            Upload Driving License document now (queues in Pending Approval)
-          </label>
-          {attachDl && (
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">DL Expiry Date</label>
-                <input
-                  type="date"
-                  value={dlExpiry}
-                  onChange={(e) => setDlExpiry(e.target.value)}
-                  className="w-full h-8 px-2.5 border border-[#DFE3EB] rounded-md bg-white"
-                />
-              </div>
-              <div className="flex items-end">
-                <div className="h-8 px-2.5 rounded-md bg-sky-50 border border-sky-200 text-[#0089FF] text-[11px] w-full flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5" /> DL_Scan_Upload.pdf
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </form>
+      <CreateDriverFormBody formId="et-modal-driver-form" onCreate={onCreate} />
     </EtModal>
   );
 }

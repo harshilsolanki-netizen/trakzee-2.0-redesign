@@ -16,9 +16,9 @@ import {
 } from "@/lib/etComplianceEngine";
 import {
   EtDocPreview,
+  EtDetailDrawer,
   EtFieldSearchBar,
   EtLicensePlate,
-  EtModal,
   EtStatusBadge,
 } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
@@ -523,46 +523,150 @@ export function EtApprovalDashboardView() {
         </div>
       )}
 
-      {/* Review Popup */}
-      {reviewCtx && activeReviewData?.record && (
-        <EtModal
-          open
-          onClose={() => setReviewCtx(null)}
-          title={`Review — ${reviewCtx.entityLabel} / ${reviewCtx.itemConfig.name}`}
-          subtitle={`Version ${activeReviewData.record.version} • Uploaded by ${activeReviewData.record.uploadedBy} (${formatDateTimeDisplay(activeReviewData.record.uploadedAt)})`}
-          size="xl"
-          footer={
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReviewCtx(null)}
-                className="h-8 px-3.5 rounded-md border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                disabled={!canApproveRecord || activeReviewData.record.approvalStatus !== "Pending Approval"}
-                onClick={handleSubmitDecision}
-                className={cn(
-                  "h-8 px-4 rounded-md text-white text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
-                  action === "Reject" ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700",
+      {/* Side Panel Review Drawer (Matches Trakzee Add/Edit Detail Panel) */}
+      <EtDetailDrawer
+        open={Boolean(reviewCtx && activeReviewData?.record)}
+        onClose={() => setReviewCtx(null)}
+        title={
+          reviewCtx ? `Review — ${reviewCtx.entityLabel} (${reviewCtx.itemConfig.name})` : ""
+        }
+        width="lg"
+        headerExtra={
+          activeReviewData?.record && (
+            <EtStatusBadge status={activeReviewData.record.approvalStatus} size="xs" />
+          )
+        }
+        footer={
+          activeReviewData?.record ? (
+            <>
+              <div className="text-[11px] text-slate-400">
+                Uploaded by {activeReviewData.record.uploadedBy} • {formatDateTimeDisplay(activeReviewData.record.uploadedAt)}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReviewCtx(null)}
+                  className="inline-flex h-8 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                {activeReviewData.record.approvalStatus === "Pending Approval" && (
+                  <button
+                    type="button"
+                    disabled={!canApproveRecord}
+                    onClick={handleSubmitDecision}
+                    className={cn(
+                      "inline-flex h-8 items-center justify-center rounded-md px-5 text-xs font-semibold text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+                      action === "Reject" ? "bg-rose-600 hover:bg-rose-700" : "bg-[#0089FF] hover:bg-[#0070d6]",
+                    )}
+                  >
+                    Submit {action}
+                  </button>
                 )}
-              >
-                Submit {action}
-              </button>
+              </div>
+            </>
+          ) : null
+        }
+      >
+        {reviewCtx && activeReviewData?.record && (
+          <div className="space-y-4">
+            {concurrencyConflict && (
+              <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-300 text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <strong>Concurrent modification detected!</strong>
+                  <div className="text-[11px] mt-0.5">
+                    This record changed after the panel was opened. Submitting will reload the latest state.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isMakerCheckerBlocked && (
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <strong>Maker-Checker Enabled</strong>
+                  <div className="text-[11px] mt-0.5">
+                    The uploader (<strong>{currentUser.name}</strong>) cannot approve or reject their own submitted record.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {!permissions.approve && (
+              <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-[#DFE3EB] dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <strong>Read-only access</strong> — Role ({currentUser.role}) does not have Approve / Reject rights.
+                </div>
+              </div>
+            )}
+
+            {/* Entered Values */}
+            <div className="bg-[#F8FAFC] dark:bg-slate-800/60 rounded-xl border border-[#DFE3EB] dark:border-slate-700 p-4 space-y-2.5">
+              <div className="font-bold uppercase tracking-wider text-[11px] text-slate-600 dark:text-slate-300">
+                Entered Values (v{activeReviewData.record.version})
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                <div>
+                  <div className="text-[10px] text-slate-400">Document Number</div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-100">
+                    {activeReviewData.record.documentNumber || "—"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-400">Issue Date</div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-100">
+                    {formatDateDisplay(activeReviewData.record.issueDate)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-400">Expiry Date</div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-100">
+                    {activeReviewData.record.isLifetime
+                      ? "Lifetime"
+                      : formatDateDisplay(activeReviewData.record.expiryDate)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-400">Uploaded By</div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-100">
+                    {activeReviewData.record.uploadedBy || "—"}
+                  </div>
+                </div>
+                {reviewCtx.itemConfig.isVerification && (
+                  <div>
+                    <div className="text-[10px] text-slate-400">Verification Result</div>
+                    <EtStatusBadge status={activeReviewData.record.verificationResult || "Pending"} size="xs" />
+                  </div>
+                )}
+              </div>
             </div>
-          }
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="space-y-2.5">
+
+            {activeReviewData.ev?.activeApproved &&
+              activeReviewData.ev.activeApproved.id !== activeReviewData.record.id && (
+                <div className="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/60 p-3 space-y-1">
+                  <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                    Current Approved Version (v{activeReviewData.ev.activeApproved.version})
+                  </div>
+                  <div className="text-[11px] text-emerald-900 dark:text-emerald-200">
+                    Doc #: <strong>{activeReviewData.ev.activeApproved.documentNumber || "—"}</strong> • Expiry:{" "}
+                    <strong>
+                      {activeReviewData.ev.activeApproved.isLifetime
+                        ? "Lifetime"
+                        : formatDateDisplay(activeReviewData.ev.activeApproved.expiryDate)}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+            {/* File Preview */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                  Uploaded File Preview
+                  Uploaded Files ({activeReviewData.record.files?.length || 0})
                 </h4>
-                <span className="text-[11px] text-slate-400">
-                  {activeReviewData.record.files?.length || 0} file(s)
-                </span>
               </div>
               {activeReviewData.record.files && activeReviewData.record.files.length > 1 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -586,178 +690,80 @@ export function EtApprovalDashboardView() {
               {activeReviewData.record.files?.length > 0 ? (
                 <EtDocPreview file={activeReviewData.record.files[selectedFileIdx] || activeReviewData.record.files[0]} />
               ) : (
-                <div className="p-8 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-center text-xs text-slate-500">
+                <div className="p-6 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl text-center text-xs text-slate-500">
                   No file attached to this record.
                 </div>
               )}
             </div>
 
-            <div className="space-y-4 text-xs">
-              {concurrencyConflict && (
-                <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-300 text-rose-800 dark:text-rose-200 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Concurrent modification detected!</strong>
-                    <div className="text-[11px] mt-0.5">
-                      This record changed after the popup was opened. Clicking Submit will reload the latest state.
-                    </div>
-                  </div>
+            {activeReviewData.record.approvalStatus === "Pending Approval" ? (
+              <div className="space-y-3 pt-1">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    disabled={!canApproveRecord}
+                    onClick={() => setAction("Approve")}
+                    className={cn(
+                      "flex items-center justify-center gap-1.5 py-2 rounded-lg border font-semibold transition cursor-pointer disabled:opacity-40",
+                      action === "Approve"
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-white dark:bg-slate-800 text-emerald-700 border-emerald-300 hover:bg-emerald-50",
+                    )}
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canApproveRecord}
+                    onClick={() => setAction("Reject")}
+                    className={cn(
+                      "flex items-center justify-center gap-1.5 py-2 rounded-lg border font-semibold transition cursor-pointer disabled:opacity-40",
+                      action === "Reject"
+                        ? "bg-rose-600 text-white border-rose-600"
+                        : "bg-white dark:bg-slate-800 text-rose-700 border-rose-300 hover:bg-rose-50",
+                    )}
+                  >
+                    <XCircle className="w-4 h-4" />
+                    Reject
+                  </button>
                 </div>
-              )}
-
-              {isMakerCheckerBlocked && (
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 text-amber-900 dark:text-amber-200 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Maker-Checker Enabled</strong>
-                    <div className="text-[11px] mt-0.5">
-                      The uploader (<strong>{currentUser.name}</strong>) cannot approve or reject their own submitted record.
-                    </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-slate-700 dark:text-slate-200">
+                      Remarks {action === "Reject" && <span className="text-rose-600">* (required on Reject)</span>}
+                    </label>
+                    <span className="text-[10px] text-slate-400">{remarks.length}/250</span>
                   </div>
-                </div>
-              )}
-
-              {!permissions.approve && (
-                <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-[#DFE3EB] dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <strong>Read-only access</strong> — Role ({currentUser.role}) does not have Approve / Reject rights.
-                  </div>
-                </div>
-              )}
-
-              <div className="bg-[#F8FAFC] dark:bg-slate-800/60 rounded-xl border border-[#DFE3EB] dark:border-slate-700 p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold uppercase tracking-wider text-[11px] text-slate-600 dark:text-slate-300">
-                    Entered Values
-                  </span>
-                  <EtStatusBadge status={activeReviewData.record.approvalStatus} size="xs" />
-                </div>
-                <div className="grid grid-cols-2 gap-y-2 gap-x-3 pt-1">
-                  <div>
-                    <div className="text-[10px] text-slate-400">Document Number</div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                      {activeReviewData.record.documentNumber || "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">Uploaded By</div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                      {activeReviewData.record.uploadedBy || "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">Issue Date</div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                      {formatDateDisplay(activeReviewData.record.issueDate)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">Expiry Date</div>
-                    <div className="font-semibold text-slate-800 dark:text-slate-100">
-                      {activeReviewData.record.isLifetime
-                        ? "Lifetime"
-                        : formatDateDisplay(activeReviewData.record.expiryDate)}
-                    </div>
-                  </div>
-                  {reviewCtx.itemConfig.isVerification && (
-                    <div>
-                      <div className="text-[10px] text-slate-400">Verification Result</div>
-                      <EtStatusBadge status={activeReviewData.record.verificationResult || "Pending"} size="xs" />
-                    </div>
-                  )}
+                  <textarea
+                    rows={3}
+                    maxLength={250}
+                    disabled={!canApproveRecord}
+                    value={remarks}
+                    onChange={(e) => setRemarks(e.target.value)}
+                    placeholder={
+                      action === "Reject"
+                        ? "Explain why this record is rejected..."
+                        : "Optional approval comments..."
+                    }
+                    className="w-full px-3 py-2 border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg focus:outline-none focus:border-[#0089FF] disabled:opacity-60"
+                  />
                 </div>
               </div>
-
-              {activeReviewData.ev?.activeApproved &&
-                activeReviewData.ev.activeApproved.id !== activeReviewData.record.id && (
-                  <div className="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800/60 p-3 space-y-1">
-                    <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                      Active Approved Version (v{activeReviewData.ev.activeApproved.version})
-                    </div>
-                    <div className="text-[11px] text-emerald-900 dark:text-emerald-200">
-                      Doc #: <strong>{activeReviewData.ev.activeApproved.documentNumber || "—"}</strong> • Expiry:{" "}
-                      <strong>
-                        {activeReviewData.ev.activeApproved.isLifetime
-                          ? "Lifetime"
-                          : formatDateDisplay(activeReviewData.ev.activeApproved.expiryDate)}
-                      </strong>
-                    </div>
-                    <div className="text-[10px] text-emerald-700 dark:text-emerald-400">
-                      Remains effective until renewal is approved or this version expires.
-                    </div>
+            ) : (
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-[#DFE3EB] dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                Actioned by <strong>{activeReviewData.record.approvedBy || "—"}</strong> on{" "}
+                {formatDateTimeDisplay(activeReviewData.record.actionTime)}.
+                {activeReviewData.record.remarks && (
+                  <div className="mt-1 italic text-slate-700 dark:text-slate-200">
+                    Remarks: "{activeReviewData.record.remarks}"
                   </div>
                 )}
-
-              {activeReviewData.record.approvalStatus === "Pending Approval" ? (
-                <div className="space-y-3 pt-1">
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      disabled={!canApproveRecord}
-                      onClick={() => setAction("Approve")}
-                      className={cn(
-                        "flex items-center justify-center gap-1.5 py-2 rounded-lg border font-semibold transition cursor-pointer disabled:opacity-40",
-                        action === "Approve"
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-white dark:bg-slate-800 text-emerald-700 border-emerald-300 hover:bg-emerald-50",
-                      )}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!canApproveRecord}
-                      onClick={() => setAction("Reject")}
-                      className={cn(
-                        "flex items-center justify-center gap-1.5 py-2 rounded-lg border font-semibold transition cursor-pointer disabled:opacity-40",
-                        action === "Reject"
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "bg-white dark:bg-slate-800 text-rose-700 border-rose-300 hover:bg-rose-50",
-                      )}
-                    >
-                      <XCircle className="w-4 h-4" />
-                      Reject
-                    </button>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-semibold text-slate-700 dark:text-slate-200">
-                        Remarks {action === "Reject" && <span className="text-rose-600">* (required on Reject)</span>}
-                      </label>
-                      <span className="text-[10px] text-slate-400">{remarks.length}/250</span>
-                    </div>
-                    <textarea
-                      rows={3}
-                      maxLength={250}
-                      disabled={!canApproveRecord}
-                      value={remarks}
-                      onChange={(e) => setRemarks(e.target.value)}
-                      placeholder={
-                        action === "Reject"
-                          ? "Explain why this record is rejected..."
-                          : "Optional approval comments..."
-                      }
-                      className="w-full px-3 py-2 border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg focus:outline-none focus:border-[#0089FF] disabled:opacity-60"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-[#DFE3EB] dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                  Actioned by <strong>{activeReviewData.record.approvedBy || "—"}</strong> on{" "}
-                  {formatDateTimeDisplay(activeReviewData.record.actionTime)}.
-                  {activeReviewData.record.remarks && (
-                    <div className="mt-1 italic text-slate-700 dark:text-slate-200">
-                      Remarks: "{activeReviewData.record.remarks}"
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-        </EtModal>
-      )}
+        )}
+      </EtDetailDrawer>
     </div>
   );
 }
