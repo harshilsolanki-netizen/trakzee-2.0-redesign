@@ -532,27 +532,67 @@ export function EtComplianceDashboardView({
 
           <span className="text-slate-300 dark:text-slate-700">|</span>
 
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-          >
-            <span className="text-slate-500">Company:</span>
-            <strong className="text-slate-900 dark:text-white">{company.name}</strong>
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Company:</span>
+                <strong className="text-slate-900 dark:text-white">{company.name}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
+              {ET_COMPANIES.map((c) => (
+                <DropdownMenuItem
+                  key={c.id}
+                  onClick={() => {
+                    setCompanyId(c.id);
+                    setTransporterFilter("All");
+                    setBranchFilter("All");
+                  }}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    companyId === c.id ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{c.name}</span>
+                  {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-          >
-            <span className="text-slate-500">Transporter:</span>
-            <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Transporter:</span>
+                <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52 text-xs p-1 rounded-lg z-50">
+              {transporters.map((t) => (
+                <DropdownMenuItem
+                  key={t}
+                  onClick={() => setTransporterFilter(t)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    transporterFilter === t ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{t === "All" ? "All Transporters" : t}</span>
+                  {transporterFilter === t && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 

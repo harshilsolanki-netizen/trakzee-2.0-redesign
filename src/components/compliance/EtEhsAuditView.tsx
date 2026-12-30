@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Settings,
-  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
 import {
@@ -31,7 +30,6 @@ import {
   EtDetailDrawer,
   EtFieldSearchBar,
   EtLicensePlate,
-  EtSlideOverDrawer,
   EtStatusBadge,
   EtToolbarIconButton,
 } from "@/components/compliance/EtComplianceUi";
@@ -80,10 +78,6 @@ export function EtEhsAuditView() {
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
   const [ehsStatusFilter, setEhsStatusFilter] = useState("All");
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
-  const [draftCompanyId, setDraftCompanyId] = useState(companyId);
-  const [draftTransporter, setDraftTransporter] = useState("All");
-  const [draftEhsStatus, setDraftEhsStatus] = useState("All");
 
   const [columnModalOpen, setColumnModalOpen] = useState(false);
   const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
@@ -137,9 +131,6 @@ export function EtEhsAuditView() {
     });
   }, [companyVehicles, vehicleEvals, search, searchField, transporterFilter, ehsStatusFilter]);
 
-  const activeFilterCount =
-    (transporterFilter !== "All" ? 1 : 0) + (ehsStatusFilter !== "All" ? 1 : 0);
-
   const auditVehicle = auditVehicleId
     ? companyVehicles.find((v) => v.id === auditVehicleId) || null
     : null;
@@ -185,25 +176,6 @@ export function EtEhsAuditView() {
     () => (auditVehicle ? companyAudits.filter((a) => a.vehicleId === auditVehicle.id) : []),
     [companyAudits, auditVehicle],
   );
-
-  const openFilterDrawer = () => {
-    setDraftCompanyId(companyId);
-    setDraftTransporter(transporterFilter);
-    setDraftEhsStatus(ehsStatusFilter);
-    setFilterDrawerOpen(true);
-  };
-
-  const applyFilterDrawer = () => {
-    setCompanyId(draftCompanyId);
-    setTransporterFilter(draftTransporter);
-    setEhsStatusFilter(draftEhsStatus);
-    setFilterDrawerOpen(false);
-  };
-
-  const resetFilterDrawer = () => {
-    setDraftTransporter("All");
-    setDraftEhsStatus("All");
-  };
 
   const handleOpenAuditDrawer = (vehicleId: string) => {
     if (!permissions.performEhs) {
@@ -320,11 +292,14 @@ export function EtEhsAuditView() {
                 <ChevronDown className="h-3 w-3 opacity-60" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
+              <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
               {ET_COMPANIES.map((c) => (
                 <DropdownMenuItem
                   key={c.id}
-                  onClick={() => setCompanyId(c.id)}
+                  onClick={() => {
+                    setCompanyId(c.id);
+                    setTransporterFilter("All");
+                  }}
                   className={cn(
                     "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
                     companyId === c.id ? "bg-muted font-semibold" : "font-medium",
@@ -339,46 +314,63 @@ export function EtEhsAuditView() {
 
           <span className="text-slate-300 dark:text-slate-700">|</span>
 
-          <button
-            type="button"
-            onClick={openFilterDrawer}
-            className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-          >
-            <span className="text-slate-500">Transporter:</span>
-            <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Transporter:</span>
+                <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52 text-xs p-1 rounded-lg z-50">
+              {transporters.map((t) => (
+                <DropdownMenuItem
+                  key={t}
+                  onClick={() => setTransporterFilter(t)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    transporterFilter === t ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{t === "All" ? "All Transporters" : t}</span>
+                  {transporterFilter === t && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 
-          <button
-            type="button"
-            onClick={openFilterDrawer}
-            className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
-          >
-            <span className="text-slate-500">EHS Status:</span>
-            <strong className="text-slate-900 dark:text-white">{ehsStatusFilter}</strong>
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </button>
-
-          <span className="text-slate-300 dark:text-slate-700">|</span>
-
-          <button
-            type="button"
-            onClick={openFilterDrawer}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF]/60 cursor-pointer shadow-2xs",
-              activeFilterCount > 0 && "border-[#0089FF] text-[#0089FF] bg-blue-50/40",
-            )}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>Filter</span>
-            {activeFilterCount > 0 && (
-              <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">EHS Status:</span>
+                <strong className="text-slate-900 dark:text-white">{ehsStatusFilter}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-44 text-xs p-1 rounded-lg z-50">
+              {["All", "Passed", "Failed", "Expired", "Not Done"].map((s) => (
+                <DropdownMenuItem
+                  key={s}
+                  onClick={() => setEhsStatusFilter(s)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    ehsStatusFilter === s ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{s === "All" ? "All EHS Statuses" : s}</span>
+                  {ehsStatusFilter === s && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 ml-auto">
@@ -532,51 +524,6 @@ export function EtEhsAuditView() {
               </span>
             </div>
           </div>
-
-          <EtSlideOverDrawer
-            open={filterDrawerOpen}
-            onClose={() => setFilterDrawerOpen(false)}
-            title="EHS Audit Filters"
-            subtitle={company.name}
-            onReset={resetFilterDrawer}
-            onApply={applyFilterDrawer}
-          >
-            <div className="space-y-3.5">
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  Company
-                </label>
-                <SelectDropdown
-                  value={draftCompanyId}
-                  options={ET_COMPANIES.map((c) => ({ value: c.id, label: c.name }))}
-                  onChange={setDraftCompanyId}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  Transporter
-                </label>
-                <SelectDropdown
-                  value={draftTransporter}
-                  options={transporters.map((t) => ({ value: t, label: t === "All" ? "All Transporters" : t }))}
-                  onChange={setDraftTransporter}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  EHS Status
-                </label>
-                <SelectDropdown
-                  value={draftEhsStatus}
-                  options={["All", "Passed", "Failed", "Expired", "Not Done"].map((s) => ({
-                    value: s,
-                    label: s === "All" ? "All EHS Statuses" : s,
-                  }))}
-                  onChange={setDraftEhsStatus}
-                />
-              </div>
-            </div>
-          </EtSlideOverDrawer>
 
           <ColumnConfigModal
             open={columnModalOpen}

@@ -7,7 +7,6 @@ import {
   History,
   Paperclip,
   ShieldAlert,
-  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
 import {
@@ -28,7 +27,6 @@ import {
   EtDetailDrawer,
   EtFieldSearchBar,
   EtLicensePlate,
-  EtSlideOverDrawer,
   EtStatusBadge,
 } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
@@ -71,13 +69,7 @@ export function EtApprovalDashboardView() {
   const [searchField, setSearchField] = useState("ALL");
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
-  const [onlyPending, setOnlyPending] = useState(false);
-
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
-  const [draftEntityType, setDraftEntityType] = useState<EtEntityType>("vehicle");
-  const [draftCompanyId, setDraftCompanyId] = useState(companyId);
-  const [draftTransporter, setDraftTransporter] = useState("All");
-  const [draftOnlyPending, setDraftOnlyPending] = useState(false);
+  const [onlyPending] = useState(false);
 
   const [auditFrom, setAuditFrom] = useState("2026-12-01");
   const [auditTo, setAuditTo] = useState("2027-01-31");
@@ -235,34 +227,9 @@ export function EtApprovalDashboardView() {
     );
   };
 
-  const activeMatrixFilterCount =
-    (transporterFilter !== "All" ? 1 : 0) + (onlyPending ? 1 : 0);
-
-  const openMatrixFilterDrawer = () => {
-    setDraftEntityType(entityType);
-    setDraftCompanyId(companyId);
-    setDraftTransporter(transporterFilter);
-    setDraftOnlyPending(onlyPending);
-    setFilterDrawerOpen(true);
-  };
-
-  const applyMatrixFilterDrawer = () => {
-    setEntityType(draftEntityType);
-    setCompanyId(draftCompanyId);
-    setTransporterFilter(draftTransporter);
-    setOnlyPending(draftOnlyPending);
-    setFilterDrawerOpen(false);
-  };
-
-  const resetMatrixFilterDrawer = () => {
-    setDraftEntityType("vehicle");
-    setDraftTransporter("All");
-    setDraftOnlyPending(false);
-  };
-
   return (
     <div className="space-y-3">
-      {/* Trakzee Quick Filter Strip + Filter + Right Search + View Audit */}
+      {/* Trakzee Quick Filter Strip + Right Search + View Audit */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <DropdownMenu>
@@ -274,70 +241,90 @@ export function EtApprovalDashboardView() {
                 <span className="text-slate-500">Resource:</span>
                 <strong className="text-slate-900 dark:text-white">
                   {entityType === "vehicle" ? "Vehicles" : "Drivers"}
-                    </strong>
-                    <ChevronDown className="h-3 w-3 opacity-60" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-40 text-xs p-1 rounded-lg z-50">
-                  {(["vehicle", "driver"] as EtEntityType[]).map((opt) => (
-                    <DropdownMenuItem
-                      key={opt}
-                      onClick={() => setEntityType(opt)}
-                      className={cn(
-                        "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
-                        entityType === opt ? "bg-muted font-semibold" : "font-medium",
-                      )}
-                    >
-                      <span>{opt === "vehicle" ? "Vehicles" : "Drivers"}</span>
-                      {entityType === opt && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-40 text-xs p-1 rounded-lg z-50">
+              {(["vehicle", "driver"] as EtEntityType[]).map((opt) => (
+                <DropdownMenuItem
+                  key={opt}
+                  onClick={() => setEntityType(opt)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    entityType === opt ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{opt === "vehicle" ? "Vehicles" : "Drivers"}</span>
+                  {entityType === opt && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-              <span className="text-slate-300 dark:text-slate-700">|</span>
+          <span className="text-slate-300 dark:text-slate-700">|</span>
 
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                onClick={openMatrixFilterDrawer}
                 className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
               >
                 <span className="text-slate-500">Company:</span>
                 <strong className="text-slate-900 dark:text-white">{company.name}</strong>
                 <ChevronDown className="h-3 w-3 opacity-60" />
               </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
+              {ET_COMPANIES.map((c) => (
+                <DropdownMenuItem
+                  key={c.id}
+                  onClick={() => {
+                    setCompanyId(c.id);
+                    setTransporterFilter("All");
+                  }}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    companyId === c.id ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{c.name}</span>
+                  {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                onClick={openMatrixFilterDrawer}
                 className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
               >
                 <span className="text-slate-500">Transporter:</span>
                 <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
                 <ChevronDown className="h-3 w-3 opacity-60" />
               </button>
-
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
-
-              <button
-                type="button"
-                onClick={openMatrixFilterDrawer}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF]/60 cursor-pointer shadow-2xs",
-                  activeMatrixFilterCount > 0 && "border-[#0089FF] text-[#0089FF] bg-blue-50/40",
-                )}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Filter</span>
-                {activeMatrixFilterCount > 0 && (
-                  <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
-                    {activeMatrixFilterCount}
-                  </span>
-                )}
-              </button>
-            </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-52 text-xs p-1 rounded-lg z-50">
+              {transporters.map((t) => (
+                <DropdownMenuItem
+                  key={t}
+                  onClick={() => setTransporterFilter(t)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    transporterFilter === t ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{t === "All" ? "All Transporters" : t}</span>
+                  {transporterFilter === t && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
 
             <div className="flex flex-wrap items-center gap-2 ml-auto">
               <EtFieldSearchBar
@@ -468,60 +455,6 @@ export function EtApprovalDashboardView() {
               </div>
             </div>
           </div>
-
-          <EtSlideOverDrawer
-            open={filterDrawerOpen}
-            onClose={() => setFilterDrawerOpen(false)}
-            title="Approval Matrix Filters"
-            subtitle={company.name}
-            onReset={resetMatrixFilterDrawer}
-            onApply={applyMatrixFilterDrawer}
-          >
-            <div className="space-y-3.5">
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  Resource Type
-                </label>
-                <SelectDropdown
-                  value={draftEntityType}
-                  options={[
-                    { value: "vehicle", label: "Vehicles" },
-                    { value: "driver", label: "Drivers" },
-                  ]}
-                  onChange={(v) => setDraftEntityType(v as EtEntityType)}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  Company
-                </label>
-                <SelectDropdown
-                  value={draftCompanyId}
-                  options={ET_COMPANIES.map((c) => ({ value: c.id, label: c.name }))}
-                  onChange={setDraftCompanyId}
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-                  Transporter
-                </label>
-                <SelectDropdown
-                  value={draftTransporter}
-                  options={transporters.map((t) => ({ value: t, label: t === "All" ? "All Transporters" : t }))}
-                  onChange={setDraftTransporter}
-                />
-              </div>
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={draftOnlyPending}
-                  onChange={(e) => setDraftOnlyPending(e.target.checked)}
-                  className="accent-[#0089FF]"
-                />
-                Show only rows with pending approvals
-              </label>
-            </div>
-          </EtSlideOverDrawer>
 
       {/* View Audit Side Panel Drawer */}
       <EtDetailDrawer
