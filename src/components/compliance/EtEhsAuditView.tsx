@@ -2,9 +2,9 @@ import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
   History,
   Lock,
   Play,
@@ -12,13 +12,19 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useEtCompliance } from "@/compliance/EtComplianceContext";
 import { formatDateDisplay, formatDateTimeDisplay } from "@/lib/etComplianceEngine";
-import { EtLicensePlate, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
+import { EtDetailDrawer, EtLicensePlate, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { TablePaginationBar } from "@/components/common/TablePaginationBar";
-import type { EtEhsChecklistItem } from "@/data/etComplianceData";
+import { ET_COMPANIES, type EtEhsAuditRecord, type EtEhsChecklistItem } from "@/data/etComplianceData";
 
 export function EtEhsAuditView() {
   const {
@@ -29,6 +35,8 @@ export function EtEhsAuditView() {
     ehsAudits,
     permissions,
     company,
+    companyId,
+    setCompanyId,
     handleSubmitEhsAudit,
   } = useEtCompliance();
 
@@ -42,8 +50,7 @@ export function EtEhsAuditView() {
   const [driverId, setDriverId] = useState(companyDrivers[0]?.id || "");
   const [odometer, setOdometer] = useState("68240");
   const [responses, setResponses] = useState<Record<string, boolean>>({});
-  const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
-  const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
+  const [selectedHistoryAudit, setSelectedHistoryAudit] = useState<EtEhsAuditRecord | null>(null);
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(20);
 
@@ -99,11 +106,6 @@ export function EtEhsAuditView() {
       return;
     }
     setResponses({});
-    const openAll: Record<string, boolean> = {};
-    modules.forEach(([m]) => {
-      openAll[m] = true;
-    });
-    setOpenModules(openAll);
     setChecking(true);
   };
 
@@ -195,16 +197,46 @@ export function EtEhsAuditView() {
             Audit History ({companyAudits.length})
           </button>
         </div>
-        <span className="text-xs text-slate-500 pb-2">
-          EHS Validity: <strong>{companyConfig.ehs.validityDays} days</strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-3 pb-2 text-xs text-slate-500">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Company:</span>
+                <strong className="text-slate-900 dark:text-white">{company.name}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64 text-xs p-1 rounded-lg z-50">
+              {ET_COMPANIES.map((c) => (
+                <DropdownMenuItem
+                  key={c.id}
+                  onClick={() => setCompanyId(c.id)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    companyId === c.id ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{c.name}</span>
+                  {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <span className="text-slate-300 dark:text-slate-700">|</span>
+          <span>
+            EHS Validity: <strong className="text-slate-700 dark:text-slate-200">{companyConfig.ehs.validityDays} days</strong>
+          </span>
+        </div>
       </div>
 
       {activeTab === "audit" ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left Panel: Vehicle Selection */}
           <div className="lg:col-span-4 rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
-            <div className="px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="px-3.5 py-2.5 bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100">
               Select Vehicle
             </div>
             <div className="p-3 space-y-3">
@@ -295,15 +327,15 @@ export function EtEhsAuditView() {
 
           {/* Right Panel: Checklist */}
           <div className="lg:col-span-8 rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">EHS Inspection Checklist</h3>
-                <p className="text-[11px] text-slate-500">
-                  {checking
-                    ? `Progress: ${answeredCount} / ${enabledItems.length} answered • Failing any mandatory (*) item fails the audit.`
-                    : 'Click "Begin Checking" on the left panel to start a physical safety audit.'}
-                </p>
-              </div>
+            <div className="px-4 py-2.5 bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                EHS Inspection Checklist
+                {checking && (
+                  <span className="ml-2 font-medium text-slate-500">
+                    ({answeredCount}/{enabledItems.length})
+                  </span>
+                )}
+              </h3>
               {checking && computedResult !== "Incomplete" && (
                 <EtStatusBadge status={computedResult} size="sm" />
               )}
@@ -315,7 +347,7 @@ export function EtEhsAuditView() {
                 <div className="font-semibold text-slate-700 dark:text-slate-200 text-sm">
                   Ready to audit {vehicle?.registrationNo}
                 </div>
-                <p>Items rejected in the previous audit are highlighted automatically when you begin checking.</p>
+                <p>Click &ldquo;Begin Checking&rdquo; on the left panel to start.</p>
               </div>
             ) : (
               <div className="p-4 space-y-4">
@@ -359,86 +391,74 @@ export function EtEhsAuditView() {
                   </div>
                 )}
 
-                <div className="space-y-2.5">
-                  {modules.map(([modName, modItems]) => {
-                    const isOpen = openModules[modName] !== false;
-                    return (
-                      <div key={modName} className="border border-[#DFE3EB] dark:border-slate-800 rounded-xl overflow-hidden">
-                        <button
-                          type="button"
-                          onClick={() => setOpenModules((p) => ({ ...p, [modName]: !isOpen }))}
-                          className="w-full px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/70 hover:bg-slate-100/80 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                            {modName}
-                          </span>
-                          <span className="text-[11px] font-normal text-slate-500">
-                            {modItems.filter((i) => responses[i.id] !== undefined).length}/{modItems.length} checked
-                          </span>
-                        </button>
-                        {isOpen && (
-                          <div className="divide-y divide-[#EFF2F7] dark:divide-slate-800 bg-white dark:bg-slate-900">
-                            {modItems.map((it) => {
-                              const prevFailed = lastFailedItemIds.has(it.id);
-                              const val = responses[it.id];
-                              return (
-                                <div
-                                  key={it.id}
+                <div className="border border-[#DFE3EB] dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-[#DFE3EB] dark:divide-slate-800">
+                  {modules.map(([modName, modItems]) => (
+                    <div key={modName}>
+                      <div className="px-3.5 py-2 bg-[#EAF0F6]/60 dark:bg-slate-800/70 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
+                        <span>{modName}</span>
+                        <span className="text-[11px] font-normal text-slate-500">
+                          {modItems.filter((i) => responses[i.id] !== undefined).length}/{modItems.length}
+                        </span>
+                      </div>
+                      <div className="divide-y divide-[#EFF2F7] dark:divide-slate-800 bg-white dark:bg-slate-900">
+                        {modItems.map((it) => {
+                          const prevFailed = lastFailedItemIds.has(it.id);
+                          const val = responses[it.id];
+                          return (
+                            <div
+                              key={it.id}
+                              className={cn(
+                                "p-3 flex flex-wrap items-center justify-between gap-3",
+                                prevFailed && "bg-amber-50/70 dark:bg-amber-950/20 border-l-4 border-amber-500",
+                              )}
+                            >
+                              <div className="flex-1 min-w-[220px]">
+                                <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
+                                  <span>{it.label}</span>
+                                  {it.isMandatory && <span className="text-rose-600 font-bold">*</span>}
+                                  {prevFailed && (
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[9px] font-bold uppercase">
+                                      Failed Last Audit
+                                    </span>
+                                  )}
+                                </div>
+                                {it.hint && <div className="text-[11px] text-slate-500 mt-0.5">{it.hint}</div>}
+                              </div>
+
+                              <div className="inline-flex rounded-md border border-[#DFE3EB] dark:border-slate-700 overflow-hidden shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setResponses((p) => ({ ...p, [it.id]: true }))}
                                   className={cn(
-                                    "p-3 flex flex-wrap items-center justify-between gap-3",
-                                    prevFailed && "bg-amber-50/70 dark:bg-amber-950/20 border-l-4 border-amber-500",
+                                    "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition cursor-pointer",
+                                    val === true
+                                      ? "bg-emerald-600 text-white"
+                                      : "bg-white dark:bg-slate-800 text-emerald-700 hover:bg-emerald-50",
                                   )}
                                 >
-                                  <div className="flex-1 min-w-[220px]">
-                                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
-                                      <span>{it.label}</span>
-                                      {it.isMandatory && <span className="text-rose-600 font-bold">*</span>}
-                                      {prevFailed && (
-                                        <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[9px] font-bold uppercase">
-                                          Failed Last Audit
-                                        </span>
-                                      )}
-                                    </div>
-                                    {it.hint && <div className="text-[11px] text-slate-500 mt-0.5">{it.hint}</div>}
-                                  </div>
-
-                                  <div className="inline-flex rounded-md border border-[#DFE3EB] dark:border-slate-700 overflow-hidden shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => setResponses((p) => ({ ...p, [it.id]: true }))}
-                                      className={cn(
-                                        "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition cursor-pointer",
-                                        val === true
-                                          ? "bg-emerald-600 text-white"
-                                          : "bg-white dark:bg-slate-800 text-emerald-700 hover:bg-emerald-50",
-                                      )}
-                                    >
-                                      <CheckCircle2 className="w-3.5 h-3.5" />
-                                      Pass
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setResponses((p) => ({ ...p, [it.id]: false }))}
-                                      className={cn(
-                                        "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border-l border-[#DFE3EB] dark:border-slate-700 transition cursor-pointer",
-                                        val === false
-                                          ? "bg-rose-600 text-white"
-                                          : "bg-white dark:bg-slate-800 text-rose-700 hover:bg-rose-50",
-                                      )}
-                                    >
-                                      <XCircle className="w-3.5 h-3.5" />
-                                      Fail
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  Pass
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setResponses((p) => ({ ...p, [it.id]: false }))}
+                                  className={cn(
+                                    "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border-l border-[#DFE3EB] dark:border-slate-700 transition cursor-pointer",
+                                    val === false
+                                      ? "bg-rose-600 text-white"
+                                      : "bg-white dark:bg-slate-800 text-rose-700 hover:bg-rose-50",
+                                  )}
+                                >
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  Fail
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-[#EFF2F7] dark:border-slate-800">
@@ -469,9 +489,8 @@ export function EtEhsAuditView() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
-                  <th className="px-3 py-2.5 w-8" />
-                  <th className="px-3 py-2.5">Vehicle</th>
+                <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                  <th className="px-4 py-2.5">Vehicle</th>
                   <th className="px-3 py-2.5">Audit Date / Time</th>
                   <th className="px-3 py-2.5">Auditor</th>
                   <th className="px-3 py-2.5">Location</th>
@@ -483,69 +502,40 @@ export function EtEhsAuditView() {
               </thead>
               <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
                 {pagedAudits.map((a) => {
-                  const isOpen = expandedHistoryId === a.id;
                   const failedItems = (a.responses || []).filter((r) => !r.passed);
                   return (
-                    <React.Fragment key={a.id}>
-                      <tr
-                        onClick={() => setExpandedHistoryId(isOpen ? null : a.id)}
-                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer transition"
-                      >
-                        <td className="px-3 py-2.5 text-slate-400">
-                          {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                        </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
-                          <EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate>
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {formatDateTimeDisplay(a.auditTime)}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
-                          {a.auditorName}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{a.location}</td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 text-right whitespace-nowrap font-mono">
-                          {a.odometer} km
-                        </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
-                          {failedItems.length > 0 ? (
-                            <span className="text-rose-700 font-semibold">{failedItems.length} failed</span>
-                          ) : (
-                            <span className="text-slate-400">0</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {formatDateDisplay(a.validTill)}
-                        </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          <EtStatusBadge status={a.result} size="xs" />
-                        </td>
-                      </tr>
-                      {isOpen && (
-                        <tr className="bg-[#F8FAFC] dark:bg-slate-800/40">
-                          <td colSpan={9} className="px-8 py-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                              {(a.responses || []).map((r) => (
-                                <div
-                                  key={r.itemId}
-                                  className={cn(
-                                    "flex items-center justify-between px-3 py-1.5 rounded-lg border",
-                                    r.passed
-                                      ? "bg-white dark:bg-slate-900 border-[#DFE3EB] dark:border-slate-700"
-                                      : "bg-rose-50 border-rose-200",
-                                  )}
-                                >
-                                  <span>
-                                    {r.label} {r.isMandatory && <span className="text-rose-600 font-bold">*</span>}
-                                  </span>
-                                  <EtStatusBadge status={r.passed ? "Passed" : "Failed"} size="xs" />
-                                </div>
-                              ))}
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
+                    <tr
+                      key={a.id}
+                      onClick={() => setSelectedHistoryAudit(a)}
+                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 cursor-pointer transition"
+                    >
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate>
+                      </td>
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {formatDateTimeDisplay(a.auditTime)}
+                      </td>
+                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
+                        {a.auditorName}
+                      </td>
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{a.location}</td>
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 text-right whitespace-nowrap font-mono">
+                        {a.odometer} km
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {failedItems.length > 0 ? (
+                          <span className="text-rose-700 font-semibold">{failedItems.length} failed</span>
+                        ) : (
+                          <span className="text-slate-400">0</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {formatDateDisplay(a.validTill)}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <EtStatusBadge status={a.result} size="xs" />
+                      </td>
+                    </tr>
                   );
                 })}
               </tbody>
@@ -566,6 +556,75 @@ export function EtEhsAuditView() {
           />
         </div>
       )}
+
+      <EtDetailDrawer
+        open={Boolean(selectedHistoryAudit)}
+        onClose={() => setSelectedHistoryAudit(null)}
+        title={selectedHistoryAudit ? `EHS Audit — ${selectedHistoryAudit.vehicleRegNo}` : ""}
+        headerExtra={selectedHistoryAudit && <EtStatusBadge status={selectedHistoryAudit.result} size="xs" />}
+        width="lg"
+        footer={
+          <div className="flex w-full justify-end">
+            <button
+              type="button"
+              onClick={() => setSelectedHistoryAudit(null)}
+              className="h-9 px-4 rounded-md border border-[#DFE3EB] bg-white text-xs font-medium text-[#2F3542] hover:bg-slate-50 cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        }
+      >
+        {selectedHistoryAudit && (
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB]">
+              <div>
+                <div className="text-[10px] text-slate-400">Audit Date</div>
+                <div className="font-semibold text-slate-800">{formatDateTimeDisplay(selectedHistoryAudit.auditTime)}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400">Auditor</div>
+                <div className="font-semibold text-slate-800">{selectedHistoryAudit.auditorName}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400">Location</div>
+                <div className="font-semibold text-slate-800">{selectedHistoryAudit.location}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400">Odometer / Valid Till</div>
+                <div className="font-semibold text-slate-800">
+                  {selectedHistoryAudit.odometer} km • {formatDateDisplay(selectedHistoryAudit.validTill)}
+                </div>
+              </div>
+            </div>
+
+            <div className="border border-[#DFE3EB] rounded-lg overflow-hidden">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#EAF0F6]/70 text-[11px] font-semibold uppercase text-slate-600 border-b border-[#DFE3EB]">
+                  <tr>
+                    <th className="px-3 py-2">Checklist Item</th>
+                    <th className="px-3 py-2">Module</th>
+                    <th className="px-3 py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFF2F7]">
+                  {(selectedHistoryAudit.responses || []).map((r) => (
+                    <tr key={r.itemId} className={cn(!r.passed && "bg-rose-50/40")}>
+                      <td className="px-3 py-2 font-medium text-slate-800">
+                        {r.label} {r.isMandatory && <span className="text-rose-600 font-bold">*</span>}
+                      </td>
+                      <td className="px-3 py-2 text-slate-500">{r.module}</td>
+                      <td className="px-3 py-2 text-right">
+                        <EtStatusBadge status={r.passed ? "Passed" : "Failed"} size="xs" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </EtDetailDrawer>
     </div>
   );
 }

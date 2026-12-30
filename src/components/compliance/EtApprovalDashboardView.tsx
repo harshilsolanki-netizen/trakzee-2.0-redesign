@@ -1,12 +1,21 @@
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
+  Check,
   CheckCircle2,
+  ChevronDown,
   History,
   Paperclip,
   ShieldAlert,
+  SlidersHorizontal,
   XCircle,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useEtCompliance } from "@/compliance/EtComplianceContext";
 import {
@@ -19,6 +28,7 @@ import {
   EtDetailDrawer,
   EtFieldSearchBar,
   EtLicensePlate,
+  EtSlideOverDrawer,
   EtStatusBadge,
 } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
@@ -49,6 +59,8 @@ export function EtApprovalDashboardView() {
     companyConfig,
     auditLog,
     companyId,
+    setCompanyId,
+    company,
     currentUser,
     permissions,
     handleDecision,
@@ -60,6 +72,12 @@ export function EtApprovalDashboardView() {
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
   const [onlyPending, setOnlyPending] = useState(false);
+
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [draftEntityType, setDraftEntityType] = useState<EtEntityType>("vehicle");
+  const [draftCompanyId, setDraftCompanyId] = useState(companyId);
+  const [draftTransporter, setDraftTransporter] = useState("All");
+  const [draftOnlyPending, setDraftOnlyPending] = useState(false);
 
   const [auditFrom, setAuditFrom] = useState("2026-12-01");
   const [auditTo, setAuditTo] = useState("2027-01-31");
@@ -217,9 +235,34 @@ export function EtApprovalDashboardView() {
     );
   };
 
+  const activeMatrixFilterCount =
+    (transporterFilter !== "All" ? 1 : 0) + (onlyPending ? 1 : 0);
+
+  const openMatrixFilterDrawer = () => {
+    setDraftEntityType(entityType);
+    setDraftCompanyId(companyId);
+    setDraftTransporter(transporterFilter);
+    setDraftOnlyPending(onlyPending);
+    setFilterDrawerOpen(true);
+  };
+
+  const applyMatrixFilterDrawer = () => {
+    setEntityType(draftEntityType);
+    setCompanyId(draftCompanyId);
+    setTransporterFilter(draftTransporter);
+    setOnlyPending(draftOnlyPending);
+    setFilterDrawerOpen(false);
+  };
+
+  const resetMatrixFilterDrawer = () => {
+    setDraftEntityType("vehicle");
+    setDraftTransporter("All");
+    setDraftOnlyPending(false);
+  };
+
   return (
     <div className="space-y-3">
-      {/* Trakzee Underline Sub-Tabs (Matches SafetyDashboardTab & Config Tabs) */}
+      {/* Trakzee Underline Sub-Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFE3EB] dark:border-slate-800">
         <div className="flex items-center gap-6">
           <button
@@ -252,19 +295,84 @@ export function EtApprovalDashboardView() {
 
       {subTab === "matrix" ? (
         <>
-          {/* Trakzee Filter Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2 flex-1">
-              <div className="w-36">
-                <SelectDropdown
-                  value={entityType}
-                  options={[
-                    { value: "vehicle", label: "Resource: Vehicles" },
-                    { value: "driver", label: "Resource: Drivers" },
-                  ]}
-                  onChange={(val) => setEntityType(val as EtEntityType)}
-                />
-              </div>
+          {/* Trakzee Quick Filter Strip + Filter + Right Search */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+                  >
+                    <span className="text-slate-500">Resource:</span>
+                    <strong className="text-slate-900 dark:text-white">
+                      {entityType === "vehicle" ? "Vehicles" : "Drivers"}
+                    </strong>
+                    <ChevronDown className="h-3 w-3 opacity-60" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-40 text-xs p-1 rounded-lg z-50">
+                  {(["vehicle", "driver"] as EtEntityType[]).map((opt) => (
+                    <DropdownMenuItem
+                      key={opt}
+                      onClick={() => setEntityType(opt)}
+                      className={cn(
+                        "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                        entityType === opt ? "bg-muted font-semibold" : "font-medium",
+                      )}
+                    >
+                      <span>{opt === "vehicle" ? "Vehicles" : "Drivers"}</span>
+                      {entityType === opt && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <span className="text-slate-300 dark:text-slate-700">|</span>
+
+              <button
+                type="button"
+                onClick={openMatrixFilterDrawer}
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Company:</span>
+                <strong className="text-slate-900 dark:text-white">{company.name}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+
+              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+
+              <button
+                type="button"
+                onClick={openMatrixFilterDrawer}
+                className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Transporter:</span>
+                <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+
+              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+
+              <button
+                type="button"
+                onClick={openMatrixFilterDrawer}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0089FF]/60 cursor-pointer shadow-2xs",
+                  activeMatrixFilterCount > 0 && "border-[#0089FF] text-[#0089FF] bg-blue-50/40",
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Filter</span>
+                {activeMatrixFilterCount > 0 && (
+                  <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
+                    {activeMatrixFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 ml-auto">
               <EtFieldSearchBar
                 fields={[
                   { id: "resource", label: entityType === "vehicle" ? "Vehicle" : "Driver" },
@@ -275,125 +383,169 @@ export function EtApprovalDashboardView() {
                 query={search}
                 onQueryChange={setSearch}
               />
-              <div className="w-44">
-                <SelectDropdown
-                  value={transporterFilter}
-                  options={transporters.map((t) => ({ value: t, label: t === "All" ? "All Transporters" : t }))}
-                  onChange={setTransporterFilter}
-                />
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer px-2.5 h-8 rounded-md border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xs">
-                <input
-                  type="checkbox"
-                  checked={onlyPending}
-                  onChange={(e) => setOnlyPending(e.target.checked)}
-                  className="accent-[#0089FF]"
-                />
-                Pending only
-              </label>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-300 border border-amber-500" /> Pending</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-300 border border-rose-500" /> Rejected</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-300 border border-slate-500" /> System Rejected</span>
-              <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-300 border border-emerald-500" /> Approved</span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto shadow-2xs">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th className="px-3.5 py-2.5 sticky left-0 bg-[#F8FAFC] dark:bg-slate-800 z-20 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap min-w-[140px]">
-                    {entityType === "vehicle" ? "Vehicle Reg." : "Driver"}
-                  </th>
-                  <th className="px-3 py-2.5 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap min-w-[130px]">
-                    Transporter
-                  </th>
-                  {enabledItems.map((it) => (
-                    <th key={it.code} className="px-2.5 py-2.5 border-r border-[#EFF2F7] dark:border-slate-800 text-center min-w-[125px]">
-                      {it.name}
-                      {it.isMandatory && <span className="text-rose-500 ml-0.5">*</span>}
+          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    <th className="px-3.5 py-2.5 sticky left-0 bg-[#EAF0F6] dark:bg-slate-800 z-20 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap min-w-[140px]">
+                      {entityType === "vehicle" ? "Vehicle Reg." : "Driver"}
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-                {filteredEntities.map((ent) => {
-                  const ev = evals[ent.id];
-                  const veh = ent as EtVehicle;
-                  const drv = ent as EtDriver;
-                  return (
-                    <tr key={ent.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                      <td className="px-3.5 py-2.5 sticky left-0 bg-white dark:bg-slate-900 z-10 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap">
-                        {entityType === "vehicle" ? (
-                          <EtLicensePlate>{veh.registrationNo}</EtLicensePlate>
-                        ) : (
-                          <span className="font-semibold text-slate-800 dark:text-slate-100">{drv.name}</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 border-r border-[#DFE3EB] dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">
-                        {ent.transporter}
-                      </td>
-                      {enabledItems.map((it) => {
-                        const ie = ev?.itemEvaluations[it.code];
-                        const rec = ie?.latestRecord;
-                        if (!rec) {
+                    <th className="px-3 py-2.5 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap min-w-[130px]">
+                      Transporter
+                    </th>
+                    {enabledItems.map((it) => (
+                      <th key={it.code} className="px-2.5 py-2.5 border-r border-[#EFF2F7] dark:border-slate-800 text-center min-w-[125px]">
+                        {it.name}
+                        {it.isMandatory && <span className="text-rose-500 ml-0.5">*</span>}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
+                  {filteredEntities.map((ent) => {
+                    const ev = evals[ent.id];
+                    const veh = ent as EtVehicle;
+                    const drv = ent as EtDriver;
+                    return (
+                      <tr key={ent.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td className="px-3.5 py-2.5 sticky left-0 bg-white dark:bg-slate-900 z-10 border-r border-[#DFE3EB] dark:border-slate-700 whitespace-nowrap">
+                          {entityType === "vehicle" ? (
+                            <EtLicensePlate>{veh.registrationNo}</EtLicensePlate>
+                          ) : (
+                            <span className="font-semibold text-slate-800 dark:text-slate-100">{drv.name}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 border-r border-[#DFE3EB] dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">
+                          {ent.transporter}
+                        </td>
+                        {enabledItems.map((it) => {
+                          const ie = ev?.itemEvaluations[it.code];
+                          const rec = ie?.latestRecord;
+                          if (!rec) {
+                            return (
+                              <td
+                                key={it.code}
+                                className="px-2 py-2 border-r border-[#EFF2F7] dark:border-slate-800 text-center bg-slate-50/40 dark:bg-slate-900/40 text-[10px] text-slate-400"
+                              >
+                                —
+                              </td>
+                            );
+                          }
                           return (
-                            <td
-                              key={it.code}
-                              className="px-2 py-2 border-r border-[#EFF2F7] dark:border-slate-800 text-center bg-slate-50/40 dark:bg-slate-900/40 text-[10px] text-slate-400"
-                            >
-                              —
+                            <td key={it.code} className="p-1.5 border-r border-[#EFF2F7] dark:border-slate-800 align-top">
+                              <button
+                                type="button"
+                                onClick={() => openReview(ent, it, rec)}
+                                className={cn("w-full text-left p-2 rounded-lg border transition cursor-pointer", cellStyle(rec.approvalStatus))}
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-[10px] font-bold truncate">
+                                    {rec.approvalStatus === "Pending Approval"
+                                      ? "Pending"
+                                      : rec.approvalStatus === "System Rejected"
+                                        ? "Sys Rej."
+                                        : rec.approvalStatus}
+                                  </span>
+                                  {rec.files?.length > 0 && <Paperclip className="w-3 h-3 shrink-0 opacity-70" />}
+                                </div>
+                                <div className="text-[10px] mt-1 opacity-85 truncate">
+                                  {rec.isLifetime ? "Lifetime" : rec.expiryDate ? formatDateDisplay(rec.expiryDate) : "No expiry"}
+                                </div>
+                                {it.isVerification && rec.verificationResult && (
+                                  <div className="text-[9px] font-semibold mt-0.5 uppercase">Res: {rec.verificationResult}</div>
+                                )}
+                                {ie?.hasPendingRenewal && ie.activeApproved && (
+                                  <div className="text-[9px] font-semibold mt-0.5 text-emerald-700 dark:text-emerald-300">
+                                    v{ie.activeApproved.version} active
+                                  </div>
+                                )}
+                              </button>
                             </td>
                           );
-                        }
-                        return (
-                          <td key={it.code} className="p-1.5 border-r border-[#EFF2F7] dark:border-slate-800 align-top">
-                            <button
-                              type="button"
-                              onClick={() => openReview(ent, it, rec)}
-                              className={cn("w-full text-left p-2 rounded-lg border transition cursor-pointer", cellStyle(rec.approvalStatus))}
-                            >
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] font-bold truncate">
-                                  {rec.approvalStatus === "Pending Approval"
-                                    ? "Pending"
-                                    : rec.approvalStatus === "System Rejected"
-                                      ? "Sys Rej."
-                                      : rec.approvalStatus}
-                                </span>
-                                {rec.files?.length > 0 && <Paperclip className="w-3 h-3 shrink-0 opacity-70" />}
-                              </div>
-                              <div className="text-[10px] mt-1 opacity-85 truncate">
-                                {rec.isLifetime ? "Lifetime" : rec.expiryDate ? formatDateDisplay(rec.expiryDate) : "No expiry"}
-                              </div>
-                              {it.isVerification && rec.verificationResult && (
-                                <div className="text-[9px] font-semibold mt-0.5 uppercase">Res: {rec.verificationResult}</div>
-                              )}
-                              {ie?.hasPendingRenewal && ie.activeApproved && (
-                                <div className="text-[9px] font-semibold mt-0.5 text-emerald-700 dark:text-emerald-300">
-                                  v{ie.activeApproved.version} active
-                                </div>
-                              )}
-                            </button>
-                          </td>
-                        );
-                      })}
+                        })}
+                      </tr>
+                    );
+                  })}
+                  {filteredEntities.length === 0 && (
+                    <tr>
+                      <td colSpan={enabledItems.length + 2} className="p-8 text-center text-slate-400">
+                        No matching {entityType} records found.
+                      </td>
                     </tr>
-                  );
-                })}
-                {filteredEntities.length === 0 && (
-                  <tr>
-                    <td colSpan={enabledItems.length + 2} className="p-8 text-center text-slate-400">
-                      No matching {entityType} records found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-4 py-2 border-t border-[#EFF2F7] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {filteredEntities.length} {filteredEntities.length === 1 ? "record" : "records"}
+              </span>
+              <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-300 border border-amber-500" /> Pending</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-300 border border-rose-500" /> Rejected</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-300 border border-slate-500" /> System Rejected</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-300 border border-emerald-500" /> Approved</span>
+              </div>
+            </div>
           </div>
+
+          <EtSlideOverDrawer
+            open={filterDrawerOpen}
+            onClose={() => setFilterDrawerOpen(false)}
+            title="Approval Matrix Filters"
+            subtitle={company.name}
+            onReset={resetMatrixFilterDrawer}
+            onApply={applyMatrixFilterDrawer}
+          >
+            <div className="space-y-3.5">
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
+                  Resource Type
+                </label>
+                <SelectDropdown
+                  value={draftEntityType}
+                  options={[
+                    { value: "vehicle", label: "Vehicles" },
+                    { value: "driver", label: "Drivers" },
+                  ]}
+                  onChange={(v) => setDraftEntityType(v as EtEntityType)}
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
+                  Company
+                </label>
+                <SelectDropdown
+                  value={draftCompanyId}
+                  options={ET_COMPANIES.map((c) => ({ value: c.id, label: c.name }))}
+                  onChange={setDraftCompanyId}
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
+                  Transporter
+                </label>
+                <SelectDropdown
+                  value={draftTransporter}
+                  options={transporters.map((t) => ({ value: t, label: t === "All" ? "All Transporters" : t }))}
+                  onChange={setDraftTransporter}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={draftOnlyPending}
+                  onChange={(e) => setDraftOnlyPending(e.target.checked)}
+                  className="accent-[#0089FF]"
+                />
+                Show only rows with pending approvals
+              </label>
+            </div>
+          </EtSlideOverDrawer>
         </>
       ) : (
         <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs flex flex-col">
@@ -453,7 +605,7 @@ export function EtApprovalDashboardView() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
                   <th className="px-4 py-2.5">Entity</th>
                   <th className="px-3 py-2.5">Type</th>
                   <th className="px-3 py-2.5">Compliance Item</th>

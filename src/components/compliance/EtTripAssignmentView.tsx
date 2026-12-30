@@ -5,18 +5,27 @@ import {
   AlertTriangle,
   Ban,
   Car,
+  Check,
   CheckCircle2,
+  ChevronDown,
   PlayCircle,
   Route,
   Settings,
   ShieldAlert,
   UserCheck,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
 import { evaluateTripAssignmentCheck, formatDateTimeDisplay } from "@/lib/etComplianceEngine";
 import { EtDetailDrawer, EtLicensePlate, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
+import { ET_COMPANIES } from "@/data/etComplianceData";
 import type { EtTripCheckResult } from "@/lib/etComplianceEngine";
 
 interface AssignedTripRow {
@@ -42,6 +51,8 @@ export function EtTripAssignmentView({
     companyConfig,
     overrideLog,
     company,
+    companyId,
+    setCompanyId,
     handleLogOverride,
   } = useEtCompliance();
 
@@ -136,47 +147,72 @@ export function EtTripAssignmentView({
 
   return (
     <div className="space-y-3">
-      {/* Enforcement Status Strip */}
-      <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/60 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#0089FF]" />
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Driver Enforcement:</span>
+      {/* Trakzee Quick Filter & Enforcement Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Company:</span>
+                <strong className="text-slate-900 dark:text-white">{company.name}</strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64 text-xs p-1 rounded-lg z-50">
+              {ET_COMPANIES.map((c) => (
+                <DropdownMenuItem
+                  key={c.id}
+                  onClick={() => setCompanyId(c.id)}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    companyId === c.id ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{c.name}</span>
+                  {companyId === c.id && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <span className="text-slate-300 dark:text-slate-700">|</span>
+
+          <div className="flex items-center gap-1.5">
+            <UserCheck className="w-3.5 h-3.5 text-[#0089FF]" />
+            <span className="text-slate-500">Driver:</span>
             <EtStatusBadge status={companyConfig.driverSettings.enforcementMode} size="xs" />
           </div>
-          <div className="flex items-center gap-2">
-            <Car className="w-4 h-4 text-[#0089FF]" />
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Vehicle Enforcement:</span>
+
+          <span className="text-slate-300 dark:text-slate-700">|</span>
+
+          <div className="flex items-center gap-1.5">
+            <Car className="w-3.5 h-3.5 text-[#0089FF]" />
+            <span className="text-slate-500">Vehicle:</span>
             <EtStatusBadge status={companyConfig.vehicleSettings.enforcementMode} size="xs" />
           </div>
         </div>
+
         <button
           type="button"
           onClick={() => {
             if (onNavigate) onNavigate("config");
             routerNavigate({ to: "/setting", search: { tab: "et_compliance_config" } });
           }}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#0089FF]/40 bg-sky-50 dark:bg-sky-950/40 text-[#0089FF] font-semibold hover:bg-sky-100 cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer shadow-2xs"
         >
-          <Settings className="w-3.5 h-3.5" />
+          <Settings className="w-3.5 h-3.5 text-[#0089FF]" />
           Configure Enforcement
         </button>
       </div>
-
-      {companyConfig.driverSettings.enforcementMode === "Off" &&
-        companyConfig.vehicleSettings.enforcementMode === "Off" && (
-          <div className="bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 rounded-xl px-4 py-2.5 text-xs text-[#0089FF]">
-            <strong>Go-Live Default:</strong> Enforcement Mode is currently <strong>Off</strong> for{" "}
-            <strong>{company.name}</strong>. Switch company in the Filter Drawer or set mode to{" "}
-            <strong>Warn</strong> / <strong>Block</strong> under Compliance Configuration.
-          </div>
-        )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Main Assignment Card */}
         <div className="lg:col-span-8 space-y-4">
           <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="px-4 py-2.5 bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
               <Route className="w-4 h-4 text-[#0089FF]" />
               Route / Trip Assignment &amp; Duty Start Compliance Check
             </div>
@@ -308,22 +344,17 @@ export function EtTripAssignmentView({
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs p-4 space-y-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <PlayCircle className="w-4 h-4 text-emerald-600" />
-                <h3 className="font-bold text-slate-800 dark:text-slate-100">
-                  Running Trips
-                </h3>
-              </div>
-              <span className="text-[11px] text-slate-500">
-                Active running trips are never interrupted mid-trip; compliance is re-checked at next assignment/Start Duty.
-              </span>
+          <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden text-xs">
+            <div className="px-4 py-2.5 bg-[#EAF0F6]/70 dark:bg-slate-800/80 border-b border-[#DFE3EB] dark:border-slate-800 flex items-center gap-2">
+              <PlayCircle className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-bold text-slate-800 dark:text-slate-100">
+                Running Trips
+              </h3>
             </div>
 
-            <div className="border border-[#DFE3EB] dark:border-slate-800 rounded-xl overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
                   <tr>
                     <th className="px-3 py-2">Trip ID</th>
                     <th className="px-3 py-2">Route</th>
