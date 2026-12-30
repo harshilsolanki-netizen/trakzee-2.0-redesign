@@ -1,24 +1,18 @@
 import React, { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { RefreshCw, SlidersHorizontal } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useEtCompliance,
   type EtComplianceView,
   type EtReportSubTab,
 } from "@/compliance/EtComplianceContext";
-import {
-  ET_COMPANIES,
-  type EtEntityType,
-} from "@/data/etComplianceData";
+import { type EtEntityType } from "@/data/etComplianceData";
 import { EtComplianceDashboardView } from "@/components/compliance/EtComplianceDashboardView";
 import { EtApprovalDashboardView } from "@/components/compliance/EtApprovalDashboardView";
 import { EtTripAssignmentView } from "@/components/compliance/EtTripAssignmentView";
 import { EtEhsAuditView } from "@/components/compliance/EtEhsAuditView";
 import { EtDocumentView } from "@/components/compliance/EtDocumentView";
-import { EtSlideOverDrawer } from "@/components/compliance/EtComplianceUi";
-import { SelectDropdown } from "@/components/ui/select-dropdown";
 
 const DASHBOARD_TABS: { id: EtComplianceView; label: string }[] = [
   { id: "dashboard", label: "Compliance Dashboard" },
@@ -35,25 +29,18 @@ export function EtCompliancePage({
   reportSubTab?: EtReportSubTab;
   onChangeView: (view: EtComplianceView, reportTab?: EtReportSubTab) => void;
 }) {
-  const navigate = useNavigate();
   const {
-    companyId,
-    setCompanyId,
     setEntityType,
     pendingApprovalBadge,
     setSelectedVehicleId,
     setSelectedDriverId,
   } = useEtCompliance();
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [draftCompanyId, setDraftCompanyId] = useState(companyId);
   const [docDrawerType, setDocDrawerType] = useState<EtEntityType | null>(null);
 
   const normalizedView: EtComplianceView = DASHBOARD_TABS.some((t) => t.id === activeView)
     ? activeView
     : "dashboard";
-
-  const activeContextCount = companyId !== ET_COMPANIES[0].id ? 1 : 0;
 
   const handleOpenEntity = (eType: EtEntityType, eId: string) => {
     setEntityType(eType);
@@ -63,21 +50,6 @@ export function EtCompliancePage({
       if (eId) setSelectedDriverId(eId);
     }
     setDocDrawerType(eType);
-  };
-
-  const openContextDrawer = () => {
-    setDraftCompanyId(companyId);
-    setDrawerOpen(true);
-  };
-
-  const applyContextDrawer = () => {
-    setCompanyId(draftCompanyId);
-    setDrawerOpen(false);
-    toast.success("Company context updated");
-  };
-
-  const resetContextDrawer = () => {
-    setDraftCompanyId(ET_COMPANIES[0].id);
   };
 
   return (
@@ -146,7 +118,7 @@ export function EtCompliancePage({
           })}
         </div>
 
-        {/* Right Toolbar: Exact match to SafetyDashboardPage.tsx */}
+        {/* Right Toolbar: Refresh */}
         <div className="relative z-10 flex items-center gap-2 shrink-0 pb-1.5 pr-[10px]">
           <button
             type="button"
@@ -155,23 +127,6 @@ export function EtCompliancePage({
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-[#0089FF]/50 cursor-pointer transition-colors active:scale-95 shrink-0"
           >
             <RefreshCw className="h-3.5 w-3.5 stroke-[2.2]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={openContextDrawer}
-            className={cn(
-              "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-all hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-[#0089FF]/50 cursor-pointer shadow-2xs active:scale-95 shrink-0",
-              drawerOpen && "border-[#0089FF] text-[#0089FF]",
-            )}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Company</span>
-            {activeContextCount > 0 && (
-              <span className="h-4 min-w-4 px-1 rounded-full bg-[#0089FF] text-white text-[10px] font-bold flex items-center justify-center">
-                {activeContextCount}
-              </span>
-            )}
           </button>
         </div>
       </div>
@@ -192,90 +147,6 @@ export function EtCompliancePage({
           {normalizedView === "ehs" && <EtEhsAuditView />}
         </div>
       </div>
-
-      {/* Trakzee Slide-Over Company & Navigation Drawer */}
-      <EtSlideOverDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        title="Company & Shortcuts"
-        subtitle="Company-scoped Compliance"
-        onReset={resetContextDrawer}
-        onApply={applyContextDrawer}
-        applyLabel="Apply"
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
-              Company
-            </label>
-            <SelectDropdown
-              value={draftCompanyId}
-              options={ET_COMPANIES.map((c) => ({ value: c.id, label: c.name }))}
-              onChange={setDraftCompanyId}
-            />
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Compliance Settings &amp; Reports
-            </div>
-            <div className="grid grid-cols-1 gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  setEntityType("vehicle");
-                  setDocDrawerType("vehicle");
-                }}
-                className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
-              >
-                Vehicle Document Compliance
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  setEntityType("driver");
-                  setDocDrawerType("driver");
-                }}
-                className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
-              >
-                Driver Document Compliance
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  navigate({ to: "/setting", search: { tab: "et_compliance_bulk" } });
-                }}
-                className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
-              >
-                Bulk Compliance Upload
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  navigate({ to: "/setting", search: { tab: "et_compliance_config" } });
-                }}
-                className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
-              >
-                Compliance Configuration Rules
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  navigate({ to: "/report", search: { type: "et-vehicle-compliance" } });
-                }}
-                className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
-              >
-                Open Compliance Reports
-              </button>
-            </div>
-          </div>
-        </div>
-      </EtSlideOverDrawer>
 
       {docDrawerType && (
         <EtDocumentView
