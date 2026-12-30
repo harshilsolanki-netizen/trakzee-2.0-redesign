@@ -152,7 +152,7 @@ export function EtOverallStatusCell({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-80 p-3 text-xs bg-white dark:bg-slate-900 border border-[#DFE3EB] dark:border-slate-700 shadow-xl rounded-xl z-50"
+        className="w-80 p-3 text-xs bg-white dark:bg-slate-900 border border-[#DFE3EB] dark:border-slate-700 shadow-xl rounded-xl z-[65]"
       >
         <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -235,7 +235,7 @@ export function EtFieldSearchBar({
             <ChevronDown className="h-3 w-3 opacity-60" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="max-h-64 w-48 overflow-y-auto text-xs p-1 rounded-lg z-50 select-none">
+        <DropdownMenuContent align="start" className="max-h-64 w-48 overflow-y-auto text-xs p-1 rounded-lg z-[65] select-none">
           <DropdownMenuItem
             onClick={() => onSelectField("ALL")}
             className={cn(
@@ -489,7 +489,7 @@ export function EtModal({
           : "max-w-5xl";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px]">
       <div
         className={cn(
           "w-full rounded-xl bg-white dark:bg-slate-900 border border-[#DFE3EB] dark:border-slate-700 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden",

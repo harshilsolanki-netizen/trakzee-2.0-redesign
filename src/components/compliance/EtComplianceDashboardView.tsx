@@ -845,10 +845,8 @@ export function EtComplianceDashboardView({
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
-                  navigate({
-                    to: "/setting",
-                    search: { tab: entityType === "vehicle" ? "et_compliance_vehicle" : "et_compliance_driver" },
-                  });
+                  const firstId = roleScopedEntities[0]?.id || "";
+                  onOpenEntity(entityType, firstId);
                 }}
                 className="px-2.5 py-1 rounded-md border border-[#DFE3EB] bg-slate-50 text-xs font-medium hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer"
               >

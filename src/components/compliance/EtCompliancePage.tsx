@@ -16,6 +16,7 @@ import { EtComplianceDashboardView } from "@/components/compliance/EtComplianceD
 import { EtApprovalDashboardView } from "@/components/compliance/EtApprovalDashboardView";
 import { EtTripAssignmentView } from "@/components/compliance/EtTripAssignmentView";
 import { EtEhsAuditView } from "@/components/compliance/EtEhsAuditView";
+import { EtDocumentView } from "@/components/compliance/EtDocumentView";
 import { EtSlideOverDrawer } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 
@@ -38,6 +39,7 @@ export function EtCompliancePage({
   const {
     companyId,
     setCompanyId,
+    setEntityType,
     pendingApprovalBadge,
     setSelectedVehicleId,
     setSelectedDriverId,
@@ -45,6 +47,7 @@ export function EtCompliancePage({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [draftCompanyId, setDraftCompanyId] = useState(companyId);
+  const [docDrawerType, setDocDrawerType] = useState<EtEntityType | null>(null);
 
   const normalizedView: EtComplianceView = DASHBOARD_TABS.some((t) => t.id === activeView)
     ? activeView
@@ -53,13 +56,13 @@ export function EtCompliancePage({
   const activeContextCount = companyId !== ET_COMPANIES[0].id ? 1 : 0;
 
   const handleOpenEntity = (eType: EtEntityType, eId: string) => {
+    setEntityType(eType);
     if (eType === "vehicle") {
-      setSelectedVehicleId(eId);
-      navigate({ to: "/setting", search: { tab: "et_compliance_vehicle" } });
+      if (eId) setSelectedVehicleId(eId);
     } else {
-      setSelectedDriverId(eId);
-      navigate({ to: "/setting", search: { tab: "et_compliance_driver" } });
+      if (eId) setSelectedDriverId(eId);
     }
+    setDocDrawerType(eType);
   };
 
   const openContextDrawer = () => {
@@ -221,7 +224,8 @@ export function EtCompliancePage({
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
-                  navigate({ to: "/setting", search: { tab: "et_compliance_vehicle" } });
+                  setEntityType("vehicle");
+                  setDocDrawerType("vehicle");
                 }}
                 className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
               >
@@ -231,7 +235,8 @@ export function EtCompliancePage({
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
-                  navigate({ to: "/setting", search: { tab: "et_compliance_driver" } });
+                  setEntityType("driver");
+                  setDocDrawerType("driver");
                 }}
                 className="text-left px-3 py-2 rounded-md border border-[#DFE3EB] hover:border-[#0089FF] hover:text-[#0089FF] font-semibold cursor-pointer"
               >
@@ -271,6 +276,14 @@ export function EtCompliancePage({
           </div>
         </div>
       </EtSlideOverDrawer>
+
+      {docDrawerType && (
+        <EtDocumentView
+          entityType={docDrawerType}
+          inDrawer
+          onCloseDrawer={() => setDocDrawerType(null)}
+        />
+      )}
     </div>
   );
 }

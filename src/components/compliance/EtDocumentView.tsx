@@ -16,7 +16,9 @@ import {
   Trash2,
   Upload,
   UserPlus,
+  X,
 } from "lucide-react";
+import { useSidebarState } from "@/lib/useSidebarState";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,7 +76,16 @@ interface RecordModalState {
   existingRecord: EtComplianceRecord | null;
 }
 
-export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
+export function EtDocumentView({
+  entityType,
+  inDrawer = false,
+  onCloseDrawer,
+}: {
+  entityType: EtEntityType;
+  inDrawer?: boolean;
+  onCloseDrawer?: () => void;
+}) {
+  const { isCollapsed } = useSidebarState();
   const {
     companyVehicles,
     companyDrivers,
@@ -170,14 +181,47 @@ export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
     return rows;
   }, [entity, evaluation, itemConfigs, searchQuery, searchField]);
 
+  const emptyBody = (
+    <div className="p-10 text-center text-sm text-slate-500">
+      No {entityType} records available for your access scope.
+    </div>
+  );
+
   if (!entity || !evaluation) {
+    if (inDrawer) {
+      return (
+        <>
+          <div
+            onClick={onCloseDrawer}
+            className={cn(
+              "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer",
+              isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
+            )}
+          />
+          <aside className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+            <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 shrink-0">
+              <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+                {entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close document panel"
+                onClick={onCloseDrawer}
+                className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </header>
+            {emptyBody}
+          </aside>
+        </>
+      );
+    }
     return (
       <EtSettingShell
         title={entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
       >
-        <div className="p-10 text-center text-sm text-slate-500">
-          No {entityType} records available for your access scope.
-        </div>
+        {emptyBody}
       </EtSettingShell>
     );
   }
@@ -299,7 +343,7 @@ export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
             <MoreVertical className="h-[18px] w-[18px] stroke-[2.2]" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48 select-none">
+        <DropdownMenuContent align="end" className="w-48 select-none z-[65]">
           <DropdownMenuItem onClick={handleDownloadAllZip} className="flex items-center gap-2 cursor-pointer text-xs py-2 font-medium">
             <FolderArchive className="h-4 w-4 text-[#0089FF]" />
             <span>Download Documents (ZIP)</span>
@@ -345,15 +389,9 @@ export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
     </div>
   );
 
-  return (
-    <EtSettingShell
-      title={entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
-      toolbar={toolbar}
-      subHeader={subHeader}
-    >
-      <div className="space-y-4">
-        <div className="space-y-4">
-          {/* Compliance Details (FRS FR-012 + FR-004) */}
+  const mainContent = (
+    <div className="space-y-4">
+      {/* Compliance Details (FRS FR-012 + FR-004) */}
           <div className="bg-[#F8FAFC] dark:bg-slate-800/50 rounded-xl border border-[#DFE3EB] dark:border-slate-800 p-3.5">
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
@@ -710,8 +748,6 @@ export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
 
       {recordModal && (
         <RecordFormModal
@@ -969,6 +1005,58 @@ export function EtDocumentView({ entityType }: { entityType: EtEntityType }) {
         hideDetailTab
         hidePreferenceTab
       />
+    </div>
+  );
+
+  if (inDrawer) {
+    return (
+      <>
+        <div
+          onClick={onCloseDrawer}
+          className={cn(
+            "fixed top-[45px] bottom-0 right-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 cursor-pointer animate-in fade-in duration-200",
+            isCollapsed ? "left-0 sm:left-[60px]" : "left-0 sm:left-[200px]",
+          )}
+        />
+        <aside
+          aria-label={entityType === "vehicle" ? "Vehicle Documents Panel" : "Driver Documents Panel"}
+          className="fixed right-0 top-[45px] bottom-0 z-50 flex w-full max-w-[940px] lg:max-w-[980px] xl:max-w-[1020px] flex-col border-l border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in slide-in-from-right duration-200"
+        >
+          <header className="flex h-14 items-center justify-between border-b border-[#DFE3EB] dark:border-slate-800 px-6 bg-white dark:bg-slate-900 select-none shrink-0">
+            <h2 className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white">
+              {entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
+            </h2>
+            <button
+              type="button"
+              aria-label="Close document panel"
+              onClick={onCloseDrawer}
+              className="rounded-md p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </header>
+
+          <div className="px-6 py-2.5 border-b border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+            {toolbar}
+          </div>
+
+          <div className="px-6 py-2.5 bg-[#F8FAFC] dark:bg-slate-800/40 border-b border-[#DFE3EB] dark:border-slate-800 shrink-0">
+            {subHeader}
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">{mainContent}</div>
+        </aside>
+      </>
+    );
+  }
+
+  return (
+    <EtSettingShell
+      title={entityType === "vehicle" ? "Vehicle Document Compliance" : "Driver Document Compliance"}
+      toolbar={toolbar}
+      subHeader={subHeader}
+    >
+      {mainContent}
     </EtSettingShell>
   );
 }
