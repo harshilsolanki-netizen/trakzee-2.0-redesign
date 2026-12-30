@@ -34,7 +34,6 @@ import {
   EtToolbarIconButton,
 } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
-import { ExportPopover } from "@/components/report/ExportPopover";
 import {
   ColumnConfigModal,
   type ColumnConfigItem,
@@ -78,6 +77,8 @@ export function EtEhsAuditView() {
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
   const [ehsStatusFilter, setEhsStatusFilter] = useState("All");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [columnModalOpen, setColumnModalOpen] = useState(false);
   const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
@@ -402,8 +403,6 @@ export function EtEhsAuditView() {
           <EtToolbarIconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
             <Settings className="h-[18px] w-[18px] stroke-[2.2]" />
           </EtToolbarIconButton>
-
-          <ExportPopover variant="icon" onSelect={() => handleExportVehicles()} />
         </div>
       </div>
 
@@ -431,7 +430,12 @@ export function EtEhsAuditView() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-                    {filteredVehicles.map((v) => {
+                    {filteredVehicles
+                      .slice(
+                        (Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize))) - 1) * pageSize,
+                        Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize))) * pageSize,
+                      )
+                      .map((v) => {
                       const ev = vehicleEvals[v.id];
                       const latestAudit = ev?.ehsSummary?.latestAudit;
                       const failedCount = latestAudit
@@ -515,14 +519,26 @@ export function EtEhsAuditView() {
                 </table>
               )}
             </div>
-            <div className="px-4 py-2 border-t border-[#EFF2F7] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 text-[11px] text-slate-500 flex items-center justify-between">
-              <span>
-                {filteredVehicles.length} {filteredVehicles.length === 1 ? "record" : "records"}
-              </span>
-              <span>
-                EHS Validity: <strong className="text-slate-700 dark:text-slate-200">{companyConfig.ehs.validityDays} days</strong>
-              </span>
-            </div>
+            <TablePaginationBar
+              page={Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize)))}
+              pageSize={pageSize}
+              totalRows={filteredVehicles.length}
+              pageSizeOptions={[10, 20, 50, 100]}
+              onPageChange={setPage}
+              onPageSizeChange={(sz) => {
+                setPageSize(sz);
+                setPage(1);
+              }}
+              onReset={() => {
+                setSearch("");
+                setTransporterFilter("All");
+                setEhsStatusFilter("All");
+                setPage(1);
+              }}
+              onExport={() => handleExportVehicles()}
+              downloadLabel="Download"
+              className="border-t border-[#EFF2F7] dark:border-slate-800"
+            />
           </div>
 
           <ColumnConfigModal

@@ -22,8 +22,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
-import { evaluateTripAssignmentCheck, formatDateTimeDisplay } from "@/lib/etComplianceEngine";
+import { evaluateTripAssignmentCheck, exportToCsv, formatDateTimeDisplay } from "@/lib/etComplianceEngine";
 import { EtDetailDrawer, EtLicensePlate, EtStatusBadge } from "@/components/compliance/EtComplianceUi";
+import { TablePaginationBar } from "@/components/common/TablePaginationBar";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { ET_COMPANIES } from "@/data/etComplianceData";
 import type { EtTripCheckResult } from "@/lib/etComplianceEngine";
@@ -395,6 +396,29 @@ export function EtTripAssignmentView({
                 </tbody>
               </table>
             </div>
+            <TablePaginationBar
+              page={1}
+              pageSize={10}
+              totalRows={assignedTrips.length}
+              onPageChange={() => {}}
+              onExport={() =>
+                exportToCsv(
+                  `running_trips_${companyId}.csv`,
+                  ["Trip ID", "Route", "Driver", "Vehicle", "Started At", "Status"],
+                  assignedTrips.map((t) => [
+                    t.tripId,
+                    t.route,
+                    t.driverName,
+                    t.vehicleRegNo,
+                    formatDateTimeDisplay(t.startedAt),
+                    t.status,
+                  ]),
+                )
+              }
+              showReset={false}
+              downloadLabel="Download"
+              className="border-t border-[#EFF2F7] dark:border-slate-800"
+            />
           </div>
         </div>
 

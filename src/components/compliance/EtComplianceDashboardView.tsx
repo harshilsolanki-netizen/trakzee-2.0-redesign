@@ -25,7 +25,7 @@ import {
   EtToolbarIconButton,
 } from "@/components/compliance/EtComplianceUi";
 import { SelectDropdown } from "@/components/ui/select-dropdown";
-import { ExportPopover } from "@/components/report/ExportPopover";
+import { TablePaginationBar } from "@/components/common/TablePaginationBar";
 import {
   ColumnConfigModal,
   type ColumnConfigItem,
@@ -81,6 +81,8 @@ export function EtComplianceDashboardView({
   const [itemFilter, setItemFilter] = useState("All");
   const [kpiFilter, setKpiFilter] = useState("All");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Draft values inside slide-over drawer
   const [draftEntityType, setDraftEntityType] = useState<EtEntityType>(entityType);
@@ -235,6 +237,12 @@ export function EtComplianceDashboardView({
     });
   }, [filtered, evals]);
 
+  const pagedRows = useMemo(() => {
+    const safePage = Math.min(page, Math.max(1, Math.ceil(sortedFiltered.length / pageSize)));
+    const start = (safePage - 1) * pageSize;
+    return sortedFiltered.slice(start, start + pageSize);
+  }, [sortedFiltered, page, pageSize]);
+
   const activeFilterCount =
     (transporterFilter !== "All" ? 1 : 0) +
     (branchFilter !== "All" ? 1 : 0) +
@@ -364,7 +372,7 @@ export function EtComplianceDashboardView({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-              {sortedFiltered.map((ent) => {
+              {pagedRows.map((ent) => {
                 const ev = evals[ent.id];
                 if (!ev) return null;
                 const veh = ent as EtVehicle;
@@ -483,11 +491,24 @@ export function EtComplianceDashboardView({
           </table>
         )}
       </div>
-      <div className="px-4 py-2 border-t border-[#EFF2F7] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>
-          {sortedFiltered.length} {sortedFiltered.length === 1 ? "record" : "records"}
-        </span>
-      </div>
+      <TablePaginationBar
+        page={Math.min(page, Math.max(1, Math.ceil(sortedFiltered.length / pageSize)))}
+        pageSize={pageSize}
+        totalRows={sortedFiltered.length}
+        pageSizeOptions={[10, 20, 50, 100]}
+        onPageChange={setPage}
+        onPageSizeChange={(sz) => {
+          setPageSize(sz);
+          setPage(1);
+        }}
+        onReset={() => {
+          handleResetFilters();
+          setPage(1);
+        }}
+        onExport={() => handleExport()}
+        downloadLabel="Download"
+        className="border-t border-[#EFF2F7] dark:border-slate-800"
+      />
     </div>
   );
 
@@ -632,8 +653,6 @@ export function EtComplianceDashboardView({
           <EtToolbarIconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
             <Settings className="h-[18px] w-[18px] stroke-[2.2]" />
           </EtToolbarIconButton>
-
-          <ExportPopover variant="icon" onSelect={() => handleExport()} />
         </div>
       </div>
 

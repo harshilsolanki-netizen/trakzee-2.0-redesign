@@ -70,6 +70,8 @@ export function EtApprovalDashboardView() {
   const [search, setSearch] = useState("");
   const [transporterFilter, setTransporterFilter] = useState("All");
   const [onlyPending] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [auditFrom, setAuditFrom] = useState("2026-12-01");
   const [auditTo, setAuditTo] = useState("2027-01-31");
@@ -207,6 +209,30 @@ export function EtApprovalDashboardView() {
     const start = (auditPage - 1) * auditPageSize;
     return filteredAudit.slice(start, start + auditPageSize);
   }, [filteredAudit, auditPage, auditPageSize]);
+
+  const pagedEntities = useMemo(() => {
+    const safePage = Math.min(page, Math.max(1, Math.ceil(filteredEntities.length / pageSize)));
+    const start = (safePage - 1) * pageSize;
+    return filteredEntities.slice(start, start + pageSize);
+  }, [filteredEntities, page, pageSize]);
+
+  const handleExportMatrix = () => {
+    const headers = [
+      entityType === "vehicle" ? "Vehicle Reg." : "Driver",
+      "Transporter",
+      ...enabledItems.map((it) => it.name),
+    ];
+    const rows = filteredEntities.map((ent) => {
+      const ev = evals[ent.id];
+      const label = entityType === "vehicle" ? (ent as EtVehicle).registrationNo : (ent as EtDriver).name;
+      return [
+        label,
+        ent.transporter,
+        ...enabledItems.map((it) => ev?.itemEvaluations[it.code]?.latestRecord?.approvalStatus || "—"),
+      ];
+    });
+    exportToCsv(`approval_matrix_${entityType}_${companyId}.csv`, headers, rows);
+  };
 
   const handleExportAudit = () => {
     exportToCsv(
@@ -369,7 +395,7 @@ export function EtApprovalDashboardView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-                  {filteredEntities.map((ent) => {
+                  {pagedEntities.map((ent) => {
                     const ev = evals[ent.id];
                     const veh = ent as EtVehicle;
                     const drv = ent as EtDriver;
@@ -443,17 +469,32 @@ export function EtApprovalDashboardView() {
                 </tbody>
               </table>
             </div>
-            <div className="px-4 py-2 border-t border-[#EFF2F7] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                {filteredEntities.length} {filteredEntities.length === 1 ? "record" : "records"}
-              </span>
-              <div className="flex flex-wrap items-center gap-3 text-[11px]">
-                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-300 border border-amber-500" /> Pending</span>
-                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-300 border border-rose-500" /> Rejected</span>
-                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-300 border border-slate-500" /> System Rejected</span>
-                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-300 border border-emerald-500" /> Approved</span>
-              </div>
-            </div>
+            <TablePaginationBar
+              page={Math.min(page, Math.max(1, Math.ceil(filteredEntities.length / pageSize)))}
+              pageSize={pageSize}
+              totalRows={filteredEntities.length}
+              pageSizeOptions={[10, 20, 50, 100]}
+              onPageChange={setPage}
+              onPageSizeChange={(sz) => {
+                setPageSize(sz);
+                setPage(1);
+              }}
+              onReset={() => {
+                setSearch("");
+                setTransporterFilter("All");
+                setPage(1);
+              }}
+              onExport={() => handleExportMatrix()}
+              downloadLabel="Download"
+              className="border-t border-[#EFF2F7] dark:border-slate-800"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 text-[11px] text-slate-500 px-1">
+            <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-300 border border-amber-500" /> Pending</span>
+            <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-300 border border-rose-500" /> Rejected</span>
+            <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-slate-300 border border-slate-500" /> System Rejected</span>
+            <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-300 border border-emerald-500" /> Approved</span>
           </div>
 
       {/* View Audit Side Panel Drawer */}
