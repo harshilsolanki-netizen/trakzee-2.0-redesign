@@ -1,16 +1,21 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  Car,
+  Check,
   ChevronDown,
   ChevronRight,
   ExternalLink,
   RotateCcw,
   Settings,
   SlidersHorizontal,
-  UserCheck,
   X,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
 import { exportToCsv, formatDateDisplay } from "@/lib/etComplianceEngine";
@@ -81,6 +86,7 @@ export function EtComplianceDashboardView({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Draft values inside slide-over drawer
+  const [draftEntityType, setDraftEntityType] = useState<EtEntityType>(entityType);
   const [draftCompanyId, setDraftCompanyId] = useState(companyId);
   const [draftTransporter, setDraftTransporter] = useState("All");
   const [draftBranch, setDraftBranch] = useState("All");
@@ -242,6 +248,7 @@ export function EtComplianceDashboardView({
     (kpiFilter !== "All" ? 1 : 0);
 
   const openDrawer = () => {
+    setDraftEntityType(entityType);
     setDraftCompanyId(companyId);
     setDraftTransporter(transporterFilter);
     setDraftBranch(branchFilter);
@@ -252,6 +259,11 @@ export function EtComplianceDashboardView({
   };
 
   const applyDrawer = () => {
+    if (draftEntityType !== entityType) {
+      setEntityType(draftEntityType);
+      setItemFilter("All");
+      setKpiFilter("All");
+    }
     setCompanyId(draftCompanyId);
     setTransporterFilter(draftTransporter);
     setBranchFilter(draftBranch);
@@ -269,6 +281,7 @@ export function EtComplianceDashboardView({
     setStatusFilter("All");
     setItemFilter("All");
     setKpiFilter("All");
+    setDraftEntityType("vehicle");
     setDraftTransporter("All");
     setDraftBranch("All");
     setDraftVehicleType("All");
@@ -490,45 +503,66 @@ export function EtComplianceDashboardView({
 
   return (
     <div className="space-y-3">
-      {/* Trakzee Toolbar Row */}
+      {/* Trakzee Quick Filter Strip + Right Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-slate-800 p-0.5 border border-[#DFE3EB] dark:border-slate-700 h-8">
-            <button
-              type="button"
-              onClick={() => {
-                setEntityType("vehicle");
-                setItemFilter("All");
-                setKpiFilter("All");
-              }}
-              className={cn(
-                "flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold transition cursor-pointer",
-                entityType === "vehicle"
-                  ? "bg-[#0089FF] text-white shadow-2xs"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900",
-              )}
-            >
-              <Car className="w-3.5 h-3.5" />
-              Vehicles
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEntityType("driver");
-                setItemFilter("All");
-                setKpiFilter("All");
-              }}
-              className={cn(
-                "flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold transition cursor-pointer",
-                entityType === "driver"
-                  ? "bg-[#0089FF] text-white shadow-2xs"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900",
-              )}
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              Drivers
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+              >
+                <span className="text-slate-500">Resource:</span>
+                <strong className="text-slate-900 dark:text-white">
+                  {entityType === "vehicle" ? "Vehicles" : "Drivers"}
+                </strong>
+                <ChevronDown className="h-3 w-3 opacity-60" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-40 text-xs p-1 rounded-lg z-50">
+              {(["vehicle", "driver"] as EtEntityType[]).map((opt) => (
+                <DropdownMenuItem
+                  key={opt}
+                  onClick={() => {
+                    setEntityType(opt);
+                    setItemFilter("All");
+                    setKpiFilter("All");
+                  }}
+                  className={cn(
+                    "cursor-pointer text-xs flex items-center justify-between px-2.5 py-1.5 rounded-sm",
+                    entityType === opt ? "bg-muted font-semibold" : "font-medium",
+                  )}
+                >
+                  <span>{opt === "vehicle" ? "Vehicles" : "Drivers"}</span>
+                  {entityType === opt && <Check className="h-3.5 w-3.5 text-[#0089FF]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <span className="text-slate-300 dark:text-slate-700">|</span>
+
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+          >
+            <span className="text-slate-500">Company:</span>
+            <strong className="text-slate-900 dark:text-white">{company.name}</strong>
+            <ChevronDown className="h-3 w-3 opacity-60" />
+          </button>
+
+          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="hidden sm:inline-flex items-center gap-1 hover:text-[#0089FF] cursor-pointer"
+          >
+            <span className="text-slate-500">Transporter:</span>
+            <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
+            <ChevronDown className="h-3 w-3 opacity-60" />
+          </button>
         </div>
 
         {/* Right: Field Search + Filter Drawer + Column Settings + Export */}
@@ -702,6 +736,19 @@ export function EtComplianceDashboardView({
         onApply={applyDrawer}
       >
         <div className="space-y-3.5">
+          <div>
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
+              Resource Type
+            </label>
+            <SelectDropdown
+              value={draftEntityType}
+              options={[
+                { value: "vehicle", label: "Vehicles" },
+                { value: "driver", label: "Drivers" },
+              ]}
+              onChange={(v) => setDraftEntityType(v as EtEntityType)}
+            />
+          </div>
           <div>
             <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1.5">
               Company

@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
-  Car,
   CheckCircle2,
   History,
   Paperclip,
   ShieldAlert,
-  UserCheck,
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -221,59 +219,34 @@ export function EtApprovalDashboardView() {
 
   return (
     <div className="space-y-3">
-      {/* Header Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-slate-800 p-0.5 border border-[#DFE3EB] dark:border-slate-700 h-8">
-            <button
-              type="button"
-              onClick={() => setSubTab("matrix")}
-              className={cn(
-                "px-3 rounded-md text-xs font-semibold transition cursor-pointer",
-                subTab === "matrix" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
-              )}
-            >
-              Approval Matrix
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab("audit")}
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold transition cursor-pointer",
-                subTab === "audit" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
-              )}
-            >
-              <History className="w-3.5 h-3.5" />
-              View Audit
-            </button>
-          </div>
-
-          {subTab === "matrix" && (
-            <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-slate-800 p-0.5 border border-[#DFE3EB] dark:border-slate-700 h-8">
-              <button
-                type="button"
-                onClick={() => setEntityType("vehicle")}
-                className={cn(
-                  "flex items-center gap-1.5 px-2.5 rounded-md text-xs font-semibold transition cursor-pointer",
-                  entityType === "vehicle" ? "bg-white dark:bg-slate-900 text-[#0089FF] shadow-2xs" : "text-slate-600 dark:text-slate-300",
-                )}
-              >
-                <Car className="w-3.5 h-3.5" />
-                Vehicles
-              </button>
-              <button
-                type="button"
-                onClick={() => setEntityType("driver")}
-                className={cn(
-                  "flex items-center gap-1.5 px-2.5 rounded-md text-xs font-semibold transition cursor-pointer",
-                  entityType === "driver" ? "bg-white dark:bg-slate-900 text-[#0089FF] shadow-2xs" : "text-slate-600 dark:text-slate-300",
-                )}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                Drivers
-              </button>
-            </div>
-          )}
+      {/* Trakzee Underline Sub-Tabs (Matches SafetyDashboardTab & Config Tabs) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFE3EB] dark:border-slate-800">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            onClick={() => setSubTab("matrix")}
+            className={cn(
+              "relative pb-2.5 pt-1 text-xs font-semibold transition-colors cursor-pointer",
+              subTab === "matrix"
+                ? "text-[#0089FF] border-b-2 border-[#0089FF]"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+            )}
+          >
+            Approval Matrix
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("audit")}
+            className={cn(
+              "relative inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold transition-colors cursor-pointer",
+              subTab === "audit"
+                ? "text-[#0089FF] border-b-2 border-[#0089FF]"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+            )}
+          >
+            <History className="w-3.5 h-3.5" />
+            View Audit
+          </button>
         </div>
       </div>
 
@@ -282,6 +255,16 @@ export function EtApprovalDashboardView() {
           {/* Trakzee Filter Row */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 flex-1">
+              <div className="w-36">
+                <SelectDropdown
+                  value={entityType}
+                  options={[
+                    { value: "vehicle", label: "Resource: Vehicles" },
+                    { value: "driver", label: "Resource: Drivers" },
+                  ]}
+                  onChange={(val) => setEntityType(val as EtEntityType)}
+                />
+              </div>
               <EtFieldSearchBar
                 fields={[
                   { id: "resource", label: entityType === "vehicle" ? "Vehicle" : "Driver" },

@@ -165,15 +165,17 @@ export function EtEhsAuditView() {
         </div>
       )}
 
-      {/* Sub-navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
-        <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-slate-800 p-0.5 border border-[#DFE3EB] dark:border-slate-700 h-8">
+      {/* Trakzee Underline Sub-Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE3EB] dark:border-slate-800">
+        <div className="flex items-center gap-6">
           <button
             type="button"
             onClick={() => setActiveTab("audit")}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer",
-              activeTab === "audit" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
+              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
+              activeTab === "audit"
+                ? "text-[#0089FF] border-[#0089FF]"
+                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
             )}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -183,15 +185,17 @@ export function EtEhsAuditView() {
             type="button"
             onClick={() => setActiveTab("history")}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer",
-              activeTab === "history" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
+              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
+              activeTab === "history"
+                ? "text-[#0089FF] border-[#0089FF]"
+                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
             )}
           >
             <History className="w-3.5 h-3.5" />
             Audit History ({companyAudits.length})
           </button>
         </div>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-500 pb-2">
           EHS Validity: <strong>{companyConfig.ehs.validityDays} days</strong>
         </span>
       </div>

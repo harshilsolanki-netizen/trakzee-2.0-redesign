@@ -190,40 +190,43 @@ export function EtBulkUploadView() {
     setImportSummary(null);
   };
 
-  const toolbar = (
-    <div className="inline-flex rounded-lg bg-[#F1F5F9] dark:bg-slate-800 p-0.5 border border-[#DFE3EB] dark:border-slate-700 h-8 select-none">
-      <button
-        type="button"
-        onClick={() => {
-          setEntityType("vehicle");
-          reset();
-        }}
-        className={cn(
-          "inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer",
-          entityType === "vehicle" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
-        )}
-      >
-        <Car className="w-3.5 h-3.5" /> Vehicle Template
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setEntityType("driver");
-          reset();
-        }}
-        className={cn(
-          "inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold cursor-pointer",
-          entityType === "driver" ? "bg-[#0089FF] text-white shadow-2xs" : "text-slate-600 dark:text-slate-300",
-        )}
-      >
-        <UserCheck className="w-3.5 h-3.5" /> Driver Template
-      </button>
-    </div>
-  );
-
   return (
-    <EtSettingShell title="Bulk Compliance Upload" toolbar={toolbar}>
+    <EtSettingShell title="Bulk Compliance Upload">
       <div className="space-y-4">
+        {/* Trakzee Underline Tabs */}
+        <div className="flex items-center gap-6 border-b border-[#DFE3EB] dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              setEntityType("vehicle");
+              reset();
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
+              entityType === "vehicle"
+                ? "text-[#0089FF] border-[#0089FF]"
+                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+            )}
+          >
+            <Car className="w-3.5 h-3.5" /> Vehicle Template
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEntityType("driver");
+              reset();
+            }}
+            className={cn(
+              "inline-flex items-center gap-1.5 pb-2.5 pt-1 text-xs font-semibold cursor-pointer border-b-2 transition-colors",
+              entityType === "driver"
+                ? "text-[#0089FF] border-[#0089FF]"
+                : "text-slate-500 border-transparent hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200",
+            )}
+          >
+            <UserCheck className="w-3.5 h-3.5" /> Driver Template
+          </button>
+        </div>
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
             { n: 1, label: "Download Template" },
