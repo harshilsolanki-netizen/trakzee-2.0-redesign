@@ -563,85 +563,82 @@ export function EtTripAssignmentView(_props: {
           )
         ) : (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block font-medium text-[#2F3542] mb-1">Trip ID</label>
-                <input
-                  value={tripId}
-                  onChange={(e) => setTripId(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
-                />
-              </div>
-              <div>
-                <label className="block font-medium text-[#2F3542] mb-1">Route / Shift</label>
-                <input
-                  value={routeLabel}
-                  onChange={(e) => setRouteLabel(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
-                />
-              </div>
+            <div>
+              <label className="block font-medium text-[#2F3542] mb-1">Trip ID</label>
+              <input
+                value={tripId}
+                onChange={(e) => setTripId(e.target.value)}
+                className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+              />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="block font-medium text-[#2F3542]">Select Driver</label>
-                <SelectDropdown
-                  value={driver?.id || ""}
-                  options={activeDrivers.map((d) => ({
-                    value: d.id,
-                    label: `${statusSymbol(driverEvals[d.id]?.overallStatus)} ${d.name} (${driverEvals[d.id]?.overallStatus || "Unknown"})`,
-                  }))}
-                  onChange={setSelectedDriverId}
-                />
-                {driverEval && driver && (
-                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-800">{driver.name}</span>
-                      <EtStatusBadge status={driverEval.overallStatus} size="xs" />
-                    </div>
-                    {driverEval.reasons.length > 0 ? (
-                      <ul className="text-[11px] text-rose-700 space-y-0.5 list-disc list-inside">
-                        {driverEval.reasons.map((r, i) => (
-                          <li key={i}>{r}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className="text-[11px] text-emerald-700">All mandatory driver checks compliant.</div>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div>
+              <label className="block font-medium text-[#2F3542] mb-1">Route / Shift</label>
+              <input
+                value={routeLabel}
+                onChange={(e) => setRouteLabel(e.target.value)}
+                className="w-full h-9 px-3 border border-[#DFE3EB] rounded-md focus:outline-none focus:border-[#0089FF]"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <label className="block font-medium text-[#2F3542]">Select Vehicle</label>
-                <SelectDropdown
-                  value={vehicle?.id || ""}
-                  options={activeVehicles.map((v) => ({
-                    value: v.id,
-                    label: `${statusSymbol(vehicleEvals[v.id]?.overallStatus)} ${v.registrationNo} • ${v.vehicleType} (${vehicleEvals[v.id]?.overallStatus || "Unknown"})`,
-                  }))}
-                  onChange={setSelectedVehicleId}
-                />
-                {vehicleEval && vehicle && (
-                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <EtLicensePlate>{vehicle.registrationNo}</EtLicensePlate>
-                      <EtStatusBadge status={vehicleEval.overallStatus} size="xs" />
-                    </div>
-                    {vehicleEval.reasons.length > 0 ? (
-                      <ul className="text-[11px] text-rose-700 space-y-0.5 list-disc list-inside">
-                        {vehicleEval.reasons.map((r, i) => (
-                          <li key={i}>{r}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <div className="text-[11px] text-emerald-700">
-                        All mandatory vehicle &amp; EHS checks compliant.
-                      </div>
-                    )}
+            <div className="space-y-2">
+              <label className="block font-medium text-[#2F3542]">Select Driver</label>
+              <SelectDropdown
+                value={driver?.id || ""}
+                options={activeDrivers.map((d) => ({
+                  value: d.id,
+                  label: `${statusSymbol(driverEvals[d.id]?.overallStatus)} ${d.name} (${driverEvals[d.id]?.overallStatus || "Unknown"})`,
+                }))}
+                onChange={setSelectedDriverId}
+              />
+              {driverEval && driver && (
+                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-800">{driver.name}</span>
+                    <EtStatusBadge status={driverEval.overallStatus} size="xs" />
                   </div>
-                )}
-              </div>
+                  {driverEval.reasons.length > 0 ? (
+                    <ul className="text-[11px] text-rose-700 space-y-0.5 list-disc list-inside">
+                      {driverEval.reasons.map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="text-[11px] text-emerald-700">All mandatory driver checks compliant.</div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block font-medium text-[#2F3542]">Select Vehicle</label>
+              <SelectDropdown
+                value={vehicle?.id || ""}
+                options={activeVehicles.map((v) => ({
+                  value: v.id,
+                  label: `${statusSymbol(vehicleEvals[v.id]?.overallStatus)} ${v.registrationNo} • ${v.vehicleType} (${vehicleEvals[v.id]?.overallStatus || "Unknown"})`,
+                }))}
+                onChange={setSelectedVehicleId}
+              />
+              {vehicleEval && vehicle && (
+                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <EtLicensePlate>{vehicle.registrationNo}</EtLicensePlate>
+                    <EtStatusBadge status={vehicleEval.overallStatus} size="xs" />
+                  </div>
+                  {vehicleEval.reasons.length > 0 ? (
+                    <ul className="text-[11px] text-rose-700 space-y-0.5 list-disc list-inside">
+                      {vehicleEval.reasons.map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="text-[11px] text-emerald-700">
+                      All mandatory vehicle &amp; EHS checks compliant.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DFE3EB] flex items-center justify-between">
