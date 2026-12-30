@@ -508,7 +508,7 @@ export function EtSettingShell({
           </div>
         )}
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3">{children}</div>
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto px-5 py-3">{children}</div>
 
         {footer && <div className="shrink-0">{footer}</div>}
       </div>

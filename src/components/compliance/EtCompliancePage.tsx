@@ -133,12 +133,7 @@ export function EtCompliancePage({
 
       {/* Main White Content Container */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 border-t border-[#DFE3EB] dark:border-slate-800">
-        <div
-          className={cn(
-            "flex-1 min-h-0 flex flex-col p-3.5 sm:p-4",
-            normalizedView === "assignment" ? "overflow-y-auto" : "overflow-hidden",
-          )}
-        >
+        <div className="flex-1 min-h-0 flex flex-col p-3.5 sm:p-4 overflow-hidden">
           {normalizedView === "dashboard" && (
             <EtComplianceDashboardView
               onNavigate={(view) => onChangeView(view)}
