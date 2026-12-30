@@ -3,12 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
   ChevronDown,
-  ChevronRight,
   ExternalLink,
-  RotateCcw,
   Settings,
   SlidersHorizontal,
-  X,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -98,12 +95,6 @@ export function EtComplianceDashboardView({
   const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
     columns: VEHICLE_DASHBOARD_COLUMNS,
     frozenColumnsCount: 1,
-  });
-
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({
-    pendingInfo: false,
-    active: false,
-    inactive: false,
   });
 
   const entities = entityType === "vehicle" ? companyVehicles : companyDrivers;
@@ -231,12 +222,17 @@ export function EtComplianceDashboardView({
     itemFilter,
   ]);
 
-  const sections = useMemo(() => {
-    return {
-      pendingInfo: filtered.filter((e) => evals[e.id]?.dashboardSection === "pendingInfo"),
-      active: filtered.filter((e) => evals[e.id]?.dashboardSection === "active"),
-      inactive: filtered.filter((e) => evals[e.id]?.dashboardSection === "inactive"),
+  const sortedFiltered = useMemo(() => {
+    const rank: Record<string, number> = {
+      pendingInfo: 0,
+      active: 1,
+      inactive: 2,
     };
+    return [...filtered].sort((a, b) => {
+      const ra = rank[evals[a.id]?.dashboardSection || "active"] ?? 1;
+      const rb = rank[evals[b.id]?.dashboardSection || "active"] ?? 1;
+      return ra - rb;
+    });
   }, [filtered, evals]);
 
   const activeFilterCount =
@@ -337,173 +333,167 @@ export function EtComplianceDashboardView({
     { key: "Expiring Soon", label: "Expiring Soon", value: stats.expiringSoon, accent: "border-l-orange-500", valCls: "text-orange-600 dark:text-orange-400" },
   ];
 
-  const renderSectionTable = (
-    secKey: string,
-    title: string,
-    badgeClass: string,
-    list: (EtVehicle | EtDriver)[],
-    emptyHint: string,
-  ) => (
-    <div
-      key={secKey}
-      className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs"
-    >
-      <button
-        type="button"
-        onClick={() => setCollapsed((p) => ({ ...p, [secKey]: !p[secKey] }))}
-        className="w-full px-4 py-2.5 flex items-center justify-between bg-[#F8FAFC] dark:bg-slate-800/70 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition border-b border-[#DFE3EB] dark:border-slate-800 cursor-pointer"
-      >
-        <div className="flex items-center gap-2">
-          {collapsed[secKey] ? (
-            <ChevronRight className="w-4 h-4 text-slate-500" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-slate-500" />
-          )}
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{title}</span>
-          <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-bold", badgeClass)}>
-            {list.length}
-          </span>
-          <span className="text-[11px] text-slate-400 hidden sm:inline">— {emptyHint}</span>
-        </div>
-        <span className="text-[11px] text-slate-400">{collapsed[secKey] ? "Expand" : "Collapse"}</span>
-      </button>
-
-      {!collapsed[secKey] && (
-        <div className="overflow-x-auto">
-          {list.length === 0 ? (
-            <div className="px-4 py-6 text-center text-xs text-slate-400">
-              No {entityType === "vehicle" ? "vehicles" : "drivers"} in this group matching current filters.
-            </div>
-          ) : (
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {visibleColIds.has("resource") && (
-                    <th className="px-4 py-2.5">{entityType === "vehicle" ? "Vehicle" : "Driver"}</th>
-                  )}
-                  {visibleColIds.has("typeOrLicense") && (
-                    <th className="px-3 py-2.5">{entityType === "vehicle" ? "Type" : "License No."}</th>
-                  )}
-                  {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
-                  {visibleColIds.has("branch") && <th className="px-3 py-2.5">Branch</th>}
-                  {visibleColIds.has("mandatory") && <th className="px-3 py-2.5">Mandatory Items</th>}
-                  {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
-                    <th className="px-3 py-2.5">EHS Audit</th>
-                  )}
-                  {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
-                    <th className="px-3 py-2.5">EHS Valid Till</th>
-                  )}
-                  {visibleColIds.has("status") && <th className="px-3 py-2.5">Compliance Status</th>}
-                  <th className="px-4 py-2.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-                {list.map((ent) => {
-                  const ev = evals[ent.id];
-                  if (!ev) return null;
-                  const veh = ent as EtVehicle;
-                  const drv = ent as EtDriver;
-                  return (
-                    <tr key={ent.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                      {visibleColIds.has("resource") && (
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          {entityType === "vehicle" ? (
+  const singleTableCard = (
+    <div className="rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
+      <div className="overflow-x-auto">
+        {sortedFiltered.length === 0 ? (
+          <div className="px-4 py-10 text-center text-xs text-slate-400">
+            No {entityType === "vehicle" ? "vehicles" : "drivers"} matching current filters.
+          </div>
+        ) : (
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                {visibleColIds.has("resource") && (
+                  <th className="px-4 py-2.5">{entityType === "vehicle" ? "Vehicle" : "Driver"}</th>
+                )}
+                {visibleColIds.has("typeOrLicense") && (
+                  <th className="px-3 py-2.5">{entityType === "vehicle" ? "Type" : "License No."}</th>
+                )}
+                {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
+                {visibleColIds.has("branch") && <th className="px-3 py-2.5">Branch</th>}
+                {visibleColIds.has("mandatory") && <th className="px-3 py-2.5">Mandatory Items</th>}
+                {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
+                  <th className="px-3 py-2.5">EHS Audit</th>
+                )}
+                {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
+                  <th className="px-3 py-2.5">EHS Valid Till</th>
+                )}
+                {visibleColIds.has("status") && <th className="px-3 py-2.5">Compliance Status</th>}
+                <th className="px-4 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
+              {sortedFiltered.map((ent) => {
+                const ev = evals[ent.id];
+                if (!ev) return null;
+                const veh = ent as EtVehicle;
+                const drv = ent as EtDriver;
+                return (
+                  <tr
+                    key={ent.id}
+                    className={cn(
+                      "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
+                      !ent.isActive && "bg-slate-50/40 dark:bg-slate-900/40",
+                    )}
+                  >
+                    {visibleColIds.has("resource") && (
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        {entityType === "vehicle" ? (
+                          <div className="inline-flex items-center gap-2">
                             <EtLicensePlate>{veh.registrationNo}</EtLicensePlate>
-                          ) : (
-                            <div>
-                              <div className="font-semibold text-slate-900 dark:text-slate-100">{drv.name}</div>
-                              <div className="text-[11px] text-slate-400">{drv.phone}</div>
-                            </div>
-                          )}
-                        </td>
-                      )}
-                      {visibleColIds.has("typeOrLicense") && (
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {entityType === "vehicle" ? veh.vehicleType : drv.licenseNo}
-                        </td>
-                      )}
-                      {visibleColIds.has("transporter") && (
-                        <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
-                          {ent.transporter}
-                        </td>
-                      )}
-                      {visibleColIds.has("branch") && (
-                        <td className="px-3 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{ent.branch}</td>
-                      )}
-                      {visibleColIds.has("mandatory") && (
-                        <td className="px-3 py-2.5">
-                          <div className="flex flex-wrap gap-1 max-w-[270px]">
-                            {mandatoryItems.map((it) => {
-                              const ie = ev.itemEvaluations[it.code];
-                              const dotColor =
-                                ie?.status === "Compliant"
-                                  ? ie.hasPendingRenewal
-                                    ? "bg-emerald-100 text-emerald-800 border-amber-400 dark:bg-emerald-950/60 dark:text-emerald-200"
-                                    : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
-                                  : ie?.status === "Pending Approval"
-                                    ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300"
-                                    : ie?.status === "Non-Compliant"
-                                      ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300"
-                                      : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400";
-                              return (
-                                <span
-                                  key={it.code}
-                                  title={`${it.name}: ${ie?.status || "Not Uploaded"}${ie?.effectiveRecord?.expiryDate ? ` (Exp: ${formatDateDisplay(ie.effectiveRecord.expiryDate)})` : ""}${ie?.hasPendingRenewal ? " • Renewal Pending" : ""}`}
-                                  className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium", dotColor)}
-                                >
-                                  {it.code}
-                                  {ie?.hasPendingRenewal && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
-                                </span>
-                              );
-                            })}
+                            {!ent.isActive && (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
+                                Inactive
+                              </span>
+                            )}
                           </div>
-                        </td>
-                      )}
-                      {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
-                        <td className="px-3 py-2.5 whitespace-nowrap">
-                          <EtStatusBadge status={ev.ehsSummary.status} size="xs" />
-                        </td>
-                      )}
-                      {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {ev.ehsSummary.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
-                        </td>
-                      )}
-                      {visibleColIds.has("status") && (
-                        <td className="px-3 py-2.5">
-                          <EtOverallStatusCell
-                            status={ev.overallStatus}
-                            reasons={ev.reasons}
-                            entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
-                            entitySubtitle={ent.transporter}
-                            onOpenDocuments={() => onOpenEntity(entityType, ent.id)}
-                          />
-                        </td>
-                      )}
-                      <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => onOpenEntity(entityType, ent.id)}
-                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-sky-50 dark:bg-sky-950/40 text-[#0089FF] hover:bg-[#0089FF] hover:text-white border border-sky-200 dark:border-sky-800/60 text-[11px] font-semibold transition cursor-pointer"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          Documents
-                        </button>
+                        ) : (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-semibold text-slate-900 dark:text-slate-100">{drv.name}</span>
+                              {!ent.isActive && (
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
+                                  Inactive
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-400">{drv.phone}</div>
+                          </div>
+                        )}
                       </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-        </div>
-      )}
+                    )}
+                    {visibleColIds.has("typeOrLicense") && (
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {entityType === "vehicle" ? veh.vehicleType : drv.licenseNo}
+                      </td>
+                    )}
+                    {visibleColIds.has("transporter") && (
+                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
+                        {ent.transporter}
+                      </td>
+                    )}
+                    {visibleColIds.has("branch") && (
+                      <td className="px-3 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{ent.branch}</td>
+                    )}
+                    {visibleColIds.has("mandatory") && (
+                      <td className="px-3 py-2.5">
+                        <div className="flex flex-wrap gap-1 max-w-[270px]">
+                          {mandatoryItems.map((it) => {
+                            const ie = ev.itemEvaluations[it.code];
+                            const dotColor =
+                              ie?.status === "Compliant"
+                                ? ie.hasPendingRenewal
+                                  ? "bg-emerald-100 text-emerald-800 border-amber-400 dark:bg-emerald-950/60 dark:text-emerald-200"
+                                  : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
+                                : ie?.status === "Pending Approval"
+                                  ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300"
+                                  : ie?.status === "Non-Compliant"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300"
+                                    : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400";
+                            return (
+                              <span
+                                key={it.code}
+                                title={`${it.name}: ${ie?.status || "Not Uploaded"}${ie?.effectiveRecord?.expiryDate ? ` (Exp: ${formatDateDisplay(ie.effectiveRecord.expiryDate)})` : ""}${ie?.hasPendingRenewal ? " • Renewal Pending" : ""}`}
+                                className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium", dotColor)}
+                              >
+                                {it.code}
+                                {ie?.hasPendingRenewal && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </td>
+                    )}
+                    {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <EtStatusBadge status={ev.ehsSummary.status} size="xs" />
+                      </td>
+                    )}
+                    {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
+                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                        {ev.ehsSummary.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
+                      </td>
+                    )}
+                    {visibleColIds.has("status") && (
+                      <td className="px-3 py-2.5">
+                        <EtOverallStatusCell
+                          status={ev.overallStatus}
+                          reasons={ev.reasons}
+                          entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
+                          entitySubtitle={ent.transporter}
+                          onOpenDocuments={() => onOpenEntity(entityType, ent.id)}
+                        />
+                      </td>
+                    )}
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onOpenEntity(entityType, ent.id)}
+                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-sky-50 dark:bg-sky-950/40 text-[#0089FF] hover:bg-[#0089FF] hover:text-white border border-sky-200 dark:border-sky-800/60 text-[11px] font-semibold transition cursor-pointer"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Documents
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <div className="px-4 py-2 border-t border-[#EFF2F7] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/40 text-[11px] text-slate-500 flex items-center justify-between">
+        <span>
+          {sortedFiltered.length} {sortedFiltered.length === 1 ? "record" : "records"}
+        </span>
+      </div>
     </div>
   );
 
   return (
     <div className="space-y-3">
-      {/* Trakzee Quick Filter Strip + Right Toolbar */}
+      {/* Trakzee Quick Filter Strip + Filter + Right Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[#EFF2F7] dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <DropdownMenu>
@@ -563,22 +553,8 @@ export function EtComplianceDashboardView({
             <strong className="text-slate-900 dark:text-white">{transporterFilter}</strong>
             <ChevronDown className="h-3 w-3 opacity-60" />
           </button>
-        </div>
 
-        {/* Right: Field Search + Filter Drawer + Column Settings + Export */}
-        <div className="flex flex-wrap items-center gap-2 ml-auto">
-          <EtFieldSearchBar
-            fields={[
-              { id: "resource", label: entityType === "vehicle" ? "Vehicle" : "Driver" },
-              { id: "typeOrLicense", label: entityType === "vehicle" ? "Type" : "License No." },
-              { id: "transporter", label: "Transporter" },
-              { id: "branch", label: "Branch" },
-            ]}
-            selectedField={searchField}
-            onSelectField={setSearchField}
-            query={search}
-            onQueryChange={setSearch}
-          />
+          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
 
           <button
             type="button"
@@ -596,6 +572,22 @@ export function EtComplianceDashboardView({
               </span>
             )}
           </button>
+        </div>
+
+        {/* Right: Field Search + Column Settings + Export */}
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          <EtFieldSearchBar
+            fields={[
+              { id: "resource", label: entityType === "vehicle" ? "Vehicle" : "Driver" },
+              { id: "typeOrLicense", label: entityType === "vehicle" ? "Type" : "License No." },
+              { id: "transporter", label: "Transporter" },
+              { id: "branch", label: "Branch" },
+            ]}
+            selectedField={searchField}
+            onSelectField={setSearchField}
+            query={search}
+            onQueryChange={setSearch}
+          />
 
           <EtToolbarIconButton label="Column Settings" onClick={() => setColumnModalOpen(true)}>
             <Settings className="h-[18px] w-[18px] stroke-[2.2]" />
@@ -604,69 +596,6 @@ export function EtComplianceDashboardView({
           <ExportPopover variant="icon" onSelect={() => handleExport()} />
         </div>
       </div>
-
-      {/* Removable Active Filter Pills matching FuelDashboardPage */}
-      {(activeFilterCount > 0 || search) && (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[11px] font-semibold text-slate-500">Active Filters:</span>
-          {transporterFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-[#DFE3EB] text-[11px] font-medium">
-              Transporter: {transporterFilter}
-              <button type="button" onClick={() => setTransporterFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          {branchFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-[#DFE3EB] text-[11px] font-medium">
-              Branch: {branchFilter}
-              <button type="button" onClick={() => setBranchFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          {vehicleTypeFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-[#DFE3EB] text-[11px] font-medium">
-              Type: {vehicleTypeFilter}
-              <button type="button" onClick={() => setVehicleTypeFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          {statusFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#0089FF] border border-blue-200 text-[11px] font-medium">
-              Status: {statusFilter}
-              <button type="button" onClick={() => setStatusFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          {kpiFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#0089FF] border border-blue-200 text-[11px] font-medium">
-              KPI: {kpiFilter}
-              <button type="button" onClick={() => setKpiFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          {itemFilter !== "All" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">
-              Item Attention: {itemFilter}
-              <button type="button" onClick={() => setItemFilter("All")} className="cursor-pointer">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            Reset All
-          </button>
-        </div>
-      )}
 
       {permissions.ownOnly && (
         <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 rounded-lg px-3.5 py-2 text-xs">
@@ -684,7 +613,7 @@ export function EtComplianceDashboardView({
               type="button"
               onClick={() => setKpiFilter(k.key === kpiFilter ? "All" : k.key)}
               className={cn(
-                "rounded-xl border border-l-4 p-3 text-left transition cursor-pointer bg-white dark:bg-slate-900",
+                "rounded-xl border border-l-4 px-3.5 py-2.5 text-left transition cursor-pointer bg-white dark:bg-slate-900",
                 k.accent,
                 isActive
                   ? "border-[#0089FF] ring-2 ring-[#0089FF]/20 shadow-sm"
@@ -695,36 +624,12 @@ export function EtComplianceDashboardView({
                 {k.label}
               </div>
               <div className={cn("text-xl font-bold mt-1 leading-tight", k.valCls)}>{k.value}</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">{isActive ? "Filter active" : "Click to filter"}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Three Collapsible Status Sections */}
-      <div className="space-y-3">
-        {renderSectionTable(
-          "pendingInfo",
-          "Pending Compliance Information",
-          "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200",
-          sections.pendingInfo,
-          "No compliance documents uploaded yet",
-        )}
-        {renderSectionTable(
-          "active",
-          "Active with Compliance Information",
-          "bg-sky-100 dark:bg-sky-900/50 text-[#0089FF]",
-          sections.active,
-          "Active resources with submitted compliance details",
-        )}
-        {renderSectionTable(
-          "inactive",
-          "Inactive",
-          "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300",
-          sections.inactive,
-          "Decommissioned or inactive records",
-        )}
-      </div>
+      {singleTableCard}
 
       {/* Trakzee Slide-Over Filter Drawer */}
       <EtSlideOverDrawer
