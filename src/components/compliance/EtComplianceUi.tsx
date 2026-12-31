@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -102,6 +104,8 @@ export function EtStatusBadge({
 export function EtOverallStatusCell({
   status,
   reasons,
+  entityLabel,
+  entitySubtitle,
   onOpenDocuments,
 }: {
   status: string;
@@ -110,6 +114,14 @@ export function EtOverallStatusCell({
   entitySubtitle?: string;
   onOpenDocuments: () => void;
 }) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [hoverPos, setHoverPos] = useState<{
+    left: number;
+    top: number;
+    bottom: number;
+    openUp: boolean;
+  } | null>(null);
+
   const Icon =
     status === "Compliant"
       ? CheckCircle2
@@ -119,25 +131,120 @@ export function EtOverallStatusCell({
           ? Clock
           : HelpCircle;
 
+  const ReasonIcon =
+    status === "Non-Compliant"
+      ? XCircle
+      : status === "Pending Approval"
+        ? AlertTriangle
+        : status === "Pending Information"
+          ? HelpCircle
+          : CheckCircle2;
+
+  const reasonIconClass =
+    status === "Non-Compliant"
+      ? "text-rose-500"
+      : status === "Pending Approval"
+        ? "text-amber-500"
+        : status === "Pending Information"
+          ? "text-slate-400"
+          : "text-emerald-500";
+
   const badgeTone = STATUS_STYLES[status] || "bg-slate-100 text-slate-600 border-slate-200";
 
+  const showHoverCard = () => {
+    if (!triggerRef.current || typeof window === "undefined") return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const cardWidth = 310;
+    const left = Math.max(12, Math.min(rect.right - cardWidth, window.innerWidth - cardWidth - 12));
+    const estimatedHeight = 84 + Math.max(1, reasons.length) * 24;
+    const openUp = rect.bottom + estimatedHeight > window.innerHeight - 12 && rect.top > estimatedHeight;
+    setHoverPos({
+      left,
+      top: rect.bottom + 6,
+      bottom: window.innerHeight - rect.top + 6,
+      openUp,
+    });
+  };
+
   return (
-    <button
-      type="button"
-      onClick={onOpenDocuments}
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition hover:opacity-90",
-        badgeTone,
-      )}
-    >
-      <Icon className="w-3.5 h-3.5 shrink-0" />
-      <span>{status}</span>
-      {reasons.length > 0 && status !== "Compliant" && (
-        <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-white/70 dark:bg-slate-900/50 px-1.5 text-[10px] font-bold">
-          {reasons.length}
-        </span>
-      )}
-    </button>
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          setHoverPos(null);
+          onOpenDocuments();
+        }}
+        onMouseEnter={showHoverCard}
+        onMouseLeave={() => setHoverPos(null)}
+        onFocus={showHoverCard}
+        onBlur={() => setHoverPos(null)}
+        className={cn(
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition hover:opacity-90",
+          badgeTone,
+        )}
+      >
+        <Icon className="w-3.5 h-3.5 shrink-0" />
+        <span>{status}</span>
+        {reasons.length > 0 && status !== "Compliant" && (
+          <span className="ml-0.5 inline-flex items-center justify-center rounded-full bg-white/70 dark:bg-slate-900/50 px-1.5 text-[10px] font-bold">
+            {reasons.length}
+          </span>
+        )}
+      </button>
+
+      {hoverPos &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            style={{
+              left: `${hoverPos.left}px`,
+              ...(hoverPos.openUp
+                ? { bottom: `${hoverPos.bottom}px` }
+                : { top: `${hoverPos.top}px` }),
+            }}
+            className="fixed z-[90] w-[310px] rounded-xl border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-xl pointer-events-none animate-in fade-in duration-100"
+          >
+            {(entityLabel || entitySubtitle) && (
+              <div className="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+                <div className="min-w-0">
+                  {entityLabel && (
+                    <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      {entityLabel}
+                    </div>
+                  )}
+                  {entitySubtitle && (
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {entitySubtitle}
+                    </div>
+                  )}
+                </div>
+                <EtStatusBadge status={status} size="xs" />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              {reasons.length > 0 ? (
+                reasons.map((reason, idx) => (
+                  <div
+                    key={`${idx}-${reason}`}
+                    className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-700 dark:text-slate-200"
+                  >
+                    <ReasonIcon className={cn("w-3.5 h-3.5 shrink-0 mt-0.5", reasonIconClass)} />
+                    <span>{reason}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+                  <span>All mandatory compliance requirements met</span>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
