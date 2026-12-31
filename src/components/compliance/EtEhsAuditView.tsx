@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -27,6 +27,15 @@ import {
   formatDateTimeDisplay,
 } from "@/lib/etComplianceEngine";
 import {
+  getOrderedVisibleColumns,
+  getPrintableColumns,
+  getStickyBodyCellStyle,
+  sortRowsByColumnSettings,
+  toggleColumnSort,
+  useStickyColumnOffsets,
+} from "@/lib/etColumnUtils";
+import {
+  EtColumnHeader,
   EtDetailDrawer,
   EtFieldSearchBar,
   EtLicensePlate,
@@ -53,9 +62,9 @@ const EHS_VEHICLE_COLUMNS: ColumnConfigItem[] = [
   { id: "branch", label: "Branch", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
   { id: "ehsStatus", label: "EHS Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
   { id: "overallStatus", label: "Compliance Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 5 },
-  { id: "lastAudit", label: "Last Audit", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 6 },
-  { id: "validTill", label: "Valid Till", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 7 },
-  { id: "failedItems", label: "Failed Items", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 8 },
+  { id: "lastAudit", label: "Last Audit", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 6 },
+  { id: "validTill", label: "Valid Till", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 7 },
+  { id: "failedItems", label: "Failed Items", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 8 },
 ];
 
 export function EtEhsAuditView() {
@@ -98,11 +107,12 @@ export function EtEhsAuditView() {
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageSize, setHistoryPageSize] = useState(20);
 
-  const visibleColIds = useMemo(() => {
-    const s = new Set<string>();
-    columnSettings.columns.filter((c) => c.showable).forEach((c) => s.add(c.id));
-    return s;
-  }, [columnSettings]);
+  const tableRef = useRef<HTMLTableElement>(null);
+
+  const activeColumns = useMemo(
+    () => getOrderedVisibleColumns(columnSettings.columns),
+    [columnSettings.columns],
+  );
 
   const transporters = useMemo(
     () => ["All", ...new Set(companyVehicles.map((v) => v.transporter).filter(Boolean))],
@@ -131,6 +141,48 @@ export function EtEhsAuditView() {
       return true;
     });
   }, [companyVehicles, vehicleEvals, search, searchField, transporterFilter, ehsStatusFilter]);
+
+  const sortedVehicles = useMemo(
+    () =>
+      sortRowsByColumnSettings(filteredVehicles, columnSettings.columns, (v, colId) => {
+        const ev = vehicleEvals[v.id];
+        const latestAudit = ev?.ehsSummary?.latestAudit;
+        const failedCount = latestAudit
+          ? (latestAudit.responses || []).filter((r) => !r.passed).length
+          : latestAudit === undefined
+            ? -1
+            : 0;
+        switch (colId) {
+          case "vehicle":
+            return v.registrationNo;
+          case "type":
+            return v.vehicleType;
+          case "transporter":
+            return v.transporter;
+          case "branch":
+            return v.branch;
+          case "ehsStatus":
+            return ev?.ehsSummary?.status || "Not Done";
+          case "overallStatus":
+            return ev?.overallStatus || "Pending Information";
+          case "lastAudit":
+            return latestAudit?.auditDate || "";
+          case "validTill":
+            return ev?.ehsSummary?.validTill || "";
+          case "failedItems":
+            return failedCount < 0 ? null : failedCount;
+          default:
+            return "";
+        }
+      }),
+    [filteredVehicles, columnSettings.columns, vehicleEvals],
+  );
+
+  const { offsets: stickyOffsets, lastPinnedId } = useStickyColumnOffsets(
+    activeColumns,
+    tableRef,
+    [sortedVehicles.length, page, pageSize],
+  );
 
   const auditVehicle = auditVehicleId
     ? companyVehicles.find((v) => v.id === auditVehicleId) || null
@@ -189,34 +241,40 @@ export function EtEhsAuditView() {
   };
 
   const handleExportVehicles = () => {
-    const headers = [
-      "Vehicle",
-      "Type",
-      "Transporter",
-      "Branch",
-      "EHS Status",
-      "Compliance Status",
-      "Last Audit",
-      "Auditor",
-      "Valid Till",
-      "Failed Items",
-    ];
-    const rows = filteredVehicles.map((v) => {
+    const printableCols = getPrintableColumns(columnSettings.columns);
+    if (printableCols.length === 0) {
+      toast.error("No printable columns selected in Column Settings.");
+      return;
+    }
+    const headers = printableCols.map((c) => c.label);
+    const rows = sortedVehicles.map((v) => {
       const ev = vehicleEvals[v.id];
       const latest = ev?.ehsSummary?.latestAudit;
       const failedCount = latest ? (latest.responses || []).filter((r) => !r.passed).length : 0;
-      return [
-        v.registrationNo,
-        v.vehicleType,
-        v.transporter,
-        v.branch,
-        ev?.ehsSummary?.status || "Not Done",
-        ev?.overallStatus || "—",
-        latest ? formatDateDisplay(latest.auditDate) : "—",
-        latest?.auditorName || "—",
-        ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—",
-        String(failedCount),
-      ];
+      return printableCols.map((col) => {
+        switch (col.id) {
+          case "vehicle":
+            return v.registrationNo;
+          case "type":
+            return v.vehicleType;
+          case "transporter":
+            return v.transporter;
+          case "branch":
+            return v.branch;
+          case "ehsStatus":
+            return ev?.ehsSummary?.status || "Not Done";
+          case "overallStatus":
+            return ev?.overallStatus || "—";
+          case "lastAudit":
+            return latest ? `${formatDateDisplay(latest.auditDate)} (${latest.auditorName})` : "—";
+          case "validTill":
+            return ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—";
+          case "failedItems":
+            return latest ? String(failedCount) : "—";
+          default:
+            return "—";
+        }
+      });
     });
     exportToCsv(`ehs_audit_vehicles_${company.id}.csv`, headers, rows);
   };
@@ -409,31 +467,37 @@ export function EtEhsAuditView() {
           {/* Single Unified Report-Style Vehicle Table Card */}
           <div className="flex-1 min-h-0 flex flex-col rounded-xl border border-[#DFE3EB] dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
             <div className="flex-1 min-h-0 overflow-auto">
-              {filteredVehicles.length === 0 ? (
+              {sortedVehicles.length === 0 ? (
                 <div className="px-4 py-10 text-center text-xs text-slate-400">
                   No vehicles matching current filters.
                 </div>
               ) : (
-                <table className="w-full text-left border-collapse">
+                <table ref={tableRef} className="w-full text-left border-collapse">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                      {visibleColIds.has("vehicle") && <th className="px-4 py-2.5">Vehicle</th>}
-                      {visibleColIds.has("type") && <th className="px-3 py-2.5">Type</th>}
-                      {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
-                      {visibleColIds.has("branch") && <th className="px-3 py-2.5">Branch</th>}
-                      {visibleColIds.has("ehsStatus") && <th className="px-3 py-2.5">EHS Status</th>}
-                      {visibleColIds.has("overallStatus") && <th className="px-3 py-2.5">Compliance Status</th>}
-                      {visibleColIds.has("lastAudit") && <th className="px-3 py-2.5">Last Audit</th>}
-                      {visibleColIds.has("validTill") && <th className="px-3 py-2.5">Valid Till</th>}
-                      {visibleColIds.has("failedItems") && <th className="px-3 py-2.5">Failed Items</th>}
+                      {activeColumns.map((col, colIdx) => (
+                        <EtColumnHeader
+                          key={col.id}
+                          col={col}
+                          onToggleSort={(id) =>
+                            setColumnSettings((p) => ({
+                              ...p,
+                              columns: toggleColumnSort(p.columns, id),
+                            }))
+                          }
+                          stickyLeft={stickyOffsets[col.id]}
+                          isLastPinned={col.id === lastPinnedId}
+                          className={colIdx === 0 ? "px-4" : "px-3"}
+                        />
+                      ))}
                       <th className="px-4 py-2.5 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
-                    {filteredVehicles
+                    {sortedVehicles
                       .slice(
-                        (Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize))) - 1) * pageSize,
-                        Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize))) * pageSize,
+                        (Math.min(page, Math.max(1, Math.ceil(sortedVehicles.length / pageSize))) - 1) * pageSize,
+                        Math.min(page, Math.max(1, Math.ceil(sortedVehicles.length / pageSize))) * pageSize,
                       )
                       .map((v) => {
                       const ev = vehicleEvals[v.id];
@@ -442,65 +506,82 @@ export function EtEhsAuditView() {
                         ? (latestAudit.responses || []).filter((r) => !r.passed).length
                         : 0;
                       return (
-                        <tr key={v.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                          {visibleColIds.has("vehicle") && (
-                            <td className="px-4 py-2.5 whitespace-nowrap">
-                              <EtLicensePlate>{v.registrationNo}</EtLicensePlate>
-                            </td>
-                          )}
-                          {visibleColIds.has("type") && (
-                            <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                              {v.vehicleType}
-                            </td>
-                          )}
-                          {visibleColIds.has("transporter") && (
-                            <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
-                              {v.transporter}
-                            </td>
-                          )}
-                          {visibleColIds.has("branch") && (
-                            <td className="px-3 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                              {v.branch}
-                            </td>
-                          )}
-                          {visibleColIds.has("ehsStatus") && (
-                            <td className="px-3 py-2.5 whitespace-nowrap">
-                              <EtStatusBadge status={ev?.ehsSummary?.status || "Not Done"} size="xs" />
-                            </td>
-                          )}
-                          {visibleColIds.has("overallStatus") && (
-                            <td className="px-3 py-2.5 whitespace-nowrap">
-                              <EtStatusBadge status={ev?.overallStatus || "Pending Information"} size="xs" />
-                            </td>
-                          )}
-                          {visibleColIds.has("lastAudit") && (
-                            <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                              {latestAudit ? (
-                                <span>
-                                  {formatDateDisplay(latestAudit.auditDate)}{" "}
-                                  <span className="text-slate-400">• {latestAudit.auditorName}</span>
-                                </span>
-                              ) : (
-                                <span className="text-slate-400">—</span>
-                              )}
-                            </td>
-                          )}
-                          {visibleColIds.has("validTill") && (
-                            <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                              {ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
-                            </td>
-                          )}
-                          {visibleColIds.has("failedItems") && (
-                            <td className="px-3 py-2.5 whitespace-nowrap">
-                              {failedCount > 0 ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
-                                  {failedCount} failed
-                                </span>
-                              ) : (
-                                <span className="text-slate-400">{latestAudit ? "0" : "—"}</span>
-                              )}
-                            </td>
-                          )}
+                        <tr key={v.id} className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                          {activeColumns.map((col, colIdx) => {
+                            const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                            const pad = colIdx === 0 ? "px-4" : "px-3";
+                            switch (col.id) {
+                              case "vehicle":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                    <EtLicensePlate>{v.registrationNo}</EtLicensePlate>
+                                  </td>
+                                );
+                              case "type":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap", sticky.className)}>
+                                    {v.vehicleType}
+                                  </td>
+                                );
+                              case "transporter":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap", sticky.className)}>
+                                    {v.transporter}
+                                  </td>
+                                );
+                              case "branch":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap", sticky.className)}>
+                                    {v.branch}
+                                  </td>
+                                );
+                              case "ehsStatus":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                    <EtStatusBadge status={ev?.ehsSummary?.status || "Not Done"} size="xs" />
+                                  </td>
+                                );
+                              case "overallStatus":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                    <EtStatusBadge status={ev?.overallStatus || "Pending Information"} size="xs" />
+                                  </td>
+                                );
+                              case "lastAudit":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap", sticky.className)}>
+                                    {latestAudit ? (
+                                      <span>
+                                        {formatDateDisplay(latestAudit.auditDate)}{" "}
+                                        <span className="text-slate-400">• {latestAudit.auditorName}</span>
+                                      </span>
+                                    ) : (
+                                      <span className="text-slate-400">—</span>
+                                    )}
+                                  </td>
+                                );
+                              case "validTill":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap", sticky.className)}>
+                                    {ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
+                                  </td>
+                                );
+                              case "failedItems":
+                                return (
+                                  <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                    {failedCount > 0 ? (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+                                        {failedCount} failed
+                                      </span>
+                                    ) : (
+                                      <span className="text-slate-400">{latestAudit ? "0" : "—"}</span>
+                                    )}
+                                  </td>
+                                );
+                              default:
+                                return null;
+                            }
+                          })}
                           <td className="px-4 py-2.5 text-right whitespace-nowrap">
                             <button
                               type="button"
@@ -520,9 +601,9 @@ export function EtEhsAuditView() {
               )}
             </div>
             <TablePaginationBar
-              page={Math.min(page, Math.max(1, Math.ceil(filteredVehicles.length / pageSize)))}
+              page={Math.min(page, Math.max(1, Math.ceil(sortedVehicles.length / pageSize)))}
               pageSize={pageSize}
-              totalRows={filteredVehicles.length}
+              totalRows={sortedVehicles.length}
               pageSizeOptions={[10, 20, 50, 100]}
               onPageChange={setPage}
               onPageSizeChange={(sz) => {

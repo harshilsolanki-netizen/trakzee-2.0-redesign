@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -34,6 +35,14 @@ import {
   formatDateTimeDisplay,
 } from "@/lib/etComplianceEngine";
 import {
+  getOrderedVisibleColumns,
+  getStickyBodyCellStyle,
+  sortRowsByColumnSettings,
+  toggleColumnSort,
+  useStickyColumnOffsets,
+} from "@/lib/etColumnUtils";
+import {
+  EtColumnHeader,
   EtDetailDrawer,
   EtDocPreview,
   EtFieldSearchBar,
@@ -59,16 +68,22 @@ import type {
   EtVerificationResult,
 } from "@/data/etComplianceData";
 
-const DOC_TABLE_COLUMNS: ColumnConfigItem[] = [
+const VEHICLE_DOC_TABLE_COLUMNS: ColumnConfigItem[] = [
   { id: "docType", label: "Document Type", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-  { id: "docName", label: "Document Name", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-  { id: "docNo", label: "Doc. Number", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+  { id: "docName", label: "Document Name", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+  { id: "docNo", label: "Doc. Number", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
   { id: "files", label: "Uploaded File(s)", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 3 },
-  { id: "issueDate", label: "Issue Date", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 4 },
-  { id: "expiryDate", label: "Expiry Date", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 5 },
-  { id: "approval", label: "Approval Status", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 6 },
-  { id: "validity", label: "Validity Status", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 7 },
-  { id: "remarks", label: "Remarks", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 8 },
+  { id: "issueDate", label: "Issue Date", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+  { id: "expiryDate", label: "Expiry Date", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 5 },
+  { id: "approval", label: "Approval Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 6 },
+  { id: "validity", label: "Validity Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 7 },
+  { id: "remarks", label: "Remarks", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 8 },
+];
+
+const DRIVER_DOC_TABLE_COLUMNS: ColumnConfigItem[] = [
+  ...VEHICLE_DOC_TABLE_COLUMNS.slice(0, 6),
+  { id: "verification", label: "Verification Result", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 6 },
+  ...VEHICLE_DOC_TABLE_COLUMNS.slice(6).map((c, idx) => ({ ...c, originalIndex: 7 + idx })),
 ];
 
 interface RecordModalState {
@@ -115,11 +130,19 @@ export function EtDocumentView({
 
   const [searchField, setSearchField] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const defaultDocColumns =
+    entityType === "driver" ? DRIVER_DOC_TABLE_COLUMNS : VEHICLE_DOC_TABLE_COLUMNS;
   const [columnModalOpen, setColumnModalOpen] = useState(false);
-  const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
-    columns: DOC_TABLE_COLUMNS,
+  const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>(() => ({
+    columns: defaultDocColumns,
     frozenColumnsCount: 1,
-  });
+  }));
+
+  useEffect(() => {
+    setColumnSettings({ columns: defaultDocColumns, frozenColumnsCount: 1 });
+  }, [entityType, defaultDocColumns]);
+
+  const tableRef = useRef<HTMLTableElement>(null);
 
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("documents");
   const [historyFilterCode, setHistoryFilterCode] = useState<string>("ALL");
@@ -192,11 +215,10 @@ export function EtDocumentView({
     setCreateDriverOpen(false);
   }, [entityKey]);
 
-  const visibleColIds = useMemo(() => {
-    const s = new Set<string>();
-    columnSettings.columns.filter((c) => c.showable).forEach((c) => s.add(c.id));
-    return s;
-  }, [columnSettings]);
+  const activeColumns = useMemo(
+    () => getOrderedVisibleColumns(columnSettings.columns),
+    [columnSettings.columns],
+  );
 
   const evaluation = entity ? evaluations[entity.id] : null;
   const itemConfigs = (
@@ -229,8 +251,38 @@ export function EtDocumentView({
         rows.push({ itemConfig: ic, evalItem: ev });
       }
     }
-    return rows;
-  }, [entity, evaluation, itemConfigs, searchQuery, searchField]);
+    return sortRowsByColumnSettings(rows, columnSettings.columns, ({ itemConfig: ic, evalItem: ev }, colId) => {
+      const rec = ev?.latestRecord;
+      switch (colId) {
+        case "docType":
+          return ic.name;
+        case "docName":
+          return rec?.documentName || ic.name;
+        case "docNo":
+          return rec?.documentNumber || "";
+        case "issueDate":
+          return rec?.issueDate || "";
+        case "expiryDate":
+          return rec?.isLifetime ? "9999-12-31" : rec?.expiryDate || "";
+        case "verification":
+          return rec?.verificationResult || "";
+        case "approval":
+          return rec?.approvalStatus || "";
+        case "validity":
+          return ev?.validityStatus || "Not Uploaded";
+        case "remarks":
+          return rec?.remarks || "";
+        default:
+          return "";
+      }
+    });
+  }, [entity, evaluation, itemConfigs, searchQuery, searchField, columnSettings.columns]);
+
+  const { offsets: stickyOffsets, lastPinnedId } = useStickyColumnOffsets(
+    activeColumns,
+    tableRef,
+    [gridRows.length, entityType],
+  );
 
   const emptyBody = (
     <div className="p-10 text-center text-sm text-slate-500">
@@ -548,19 +600,24 @@ export function EtDocumentView({
 
           {/* Document Grid (FRS FR-010) */}
           <div className="overflow-x-auto border border-[#DFE3EB] dark:border-slate-800 rounded-xl">
-            <table className="w-full text-left border-collapse min-w-[1140px]">
+            <table ref={tableRef} className="w-full text-left border-collapse min-w-[1140px]">
               <thead>
-                <tr className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
-                  {visibleColIds.has("docType") && <th className="px-3 py-2.5">Document Type</th>}
-                  {visibleColIds.has("docName") && <th className="px-2.5 py-2.5">Document Name</th>}
-                  {visibleColIds.has("docNo") && <th className="px-2.5 py-2.5">Document Number</th>}
-                  {visibleColIds.has("files") && <th className="px-2.5 py-2.5">Upload Document</th>}
-                  {visibleColIds.has("issueDate") && <th className="px-2.5 py-2.5">Issue Date</th>}
-                  {visibleColIds.has("expiryDate") && <th className="px-2.5 py-2.5">Expiry Date</th>}
-                  {entityType === "driver" && <th className="px-2.5 py-2.5">Verification Result</th>}
-                  {visibleColIds.has("approval") && <th className="px-2.5 py-2.5">Approval Status</th>}
-                  {visibleColIds.has("validity") && <th className="px-2.5 py-2.5">Validity Status</th>}
-                  {visibleColIds.has("remarks") && <th className="px-2.5 py-2.5">Remarks</th>}
+                <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap">
+                  {activeColumns.map((col, colIdx) => (
+                    <EtColumnHeader
+                      key={col.id}
+                      col={col}
+                      onToggleSort={(id) =>
+                        setColumnSettings((p) => ({
+                          ...p,
+                          columns: toggleColumnSort(p.columns, id),
+                        }))
+                      }
+                      stickyLeft={stickyOffsets[col.id]}
+                      isLastPinned={col.id === lastPinnedId}
+                      className={colIdx === 0 ? "px-3" : "px-2.5"}
+                    />
+                  ))}
                   <th className="px-2 py-2.5 text-center">Download</th>
                   <th className="px-2 py-2.5 text-center">Add Reminder</th>
                   <th className="px-2 py-2.5 text-center">History</th>
@@ -570,7 +627,7 @@ export function EtDocumentView({
               <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
                 {gridRows.length === 0 ? (
                   <tr>
-                    <td colSpan={14} className="p-8 text-center text-slate-500">
+                    <td colSpan={activeColumns.length + 4} className="p-8 text-center text-slate-500">
                       No compliance documents matching filters. Click <strong>+ Document</strong> above to upload.
                     </td>
                   </tr>
@@ -586,142 +643,160 @@ export function EtDocumentView({
                       <tr
                         key={ic.code}
                         className={cn(
-                          "hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition",
+                          "group hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition",
                           !rec && ic.isMandatory && "bg-rose-50/30 dark:bg-rose-950/10",
                         )}
                       >
-                        {visibleColIds.has("docType") && (
-                          <td className="px-3 py-2.5 font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                            {ic.name}
-                            {ic.isMandatory && <span className="text-rose-600 ml-0.5 font-bold">*</span>}
-                          </td>
-                        )}
-                        {visibleColIds.has("docName") && (
-                          <td className="px-2.5 py-2.5 text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                            {rec?.documentName || ic.name}
-                            {rec?.extraValue && (
-                              <div className="text-[10px] text-slate-400">
-                                {ic.extraField}: {rec.extraValue}
-                              </div>
-                            )}
-                          </td>
-                        )}
-                        {visibleColIds.has("docNo") && (
-                          <td className="px-2.5 py-2.5 text-slate-700 dark:text-slate-200">
-                            {rec?.documentNumber || <span className="text-slate-400">—</span>}
-                          </td>
-                        )}
-                        {visibleColIds.has("files") && (
-                          <td className="px-2.5 py-2.5 max-w-[210px]">
-                            {hasFiles && rec ? (
-                              <button
-                                type="button"
-                                onClick={() => setPreviewModal(rec)}
-                                className="flex items-center gap-1.5 text-left group w-full cursor-pointer"
-                              >
-                                <span className="p-1 rounded bg-[#0089FF]/10 text-[#0089FF] group-hover:bg-[#0089FF] group-hover:text-white transition shrink-0">
-                                  <Eye className="w-3.5 h-3.5" />
-                                </span>
-                                <span className="truncate text-[11px] text-slate-700 dark:text-slate-200 underline decoration-dotted">
-                                  {rec.files.map((f) => f.name).join(", ")}
-                                </span>
-                              </button>
-                            ) : ic.requiresFile === false ? (
-                              <span className="text-[11px] text-slate-400">Not required</span>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={!permissions.uploadEdit}
-                                onClick={() => openAddModal(ic.code)}
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-dashed border-slate-300 dark:border-slate-600 text-[11px] text-slate-500 hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer disabled:opacity-50"
-                              >
-                                <Upload className="w-3 h-3" />
-                                {rec ? "Attach file" : "Upload file"}
-                              </button>
-                            )}
-                          </td>
-                        )}
-                        {visibleColIds.has("issueDate") && (
-                          <td className="px-2.5 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                            {rec?.issueDate ? formatDateDisplay(rec.issueDate) : "—"}
-                          </td>
-                        )}
-                        {visibleColIds.has("expiryDate") && (
-                          <td className="px-2.5 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200 font-medium">
-                            {rec?.isLifetime ? (
-                              <span className="text-emerald-700 text-[11px] font-semibold">Lifetime</span>
-                            ) : rec?.expiryDate ? (
-                              formatDateDisplay(rec.expiryDate)
-                            ) : (
-                              "—"
-                            )}
-                          </td>
-                        )}
-                        {entityType === "driver" && (
-                          <td className="px-2.5 py-2.5">
-                            {ic.isVerification ? (
-                              rec?.verificationResult ? (
-                                <EtStatusBadge status={rec.verificationResult} size="xs" />
-                              ) : (
-                                <span className="text-slate-400">—</span>
-                              )
-                            ) : (
-                              <span className="text-slate-300 text-[10px]">N/A</span>
-                            )}
-                          </td>
-                        )}
-                        {visibleColIds.has("approval") && (
-                          <td className="px-2.5 py-2.5 whitespace-nowrap">
-                            {rec ? <EtStatusBadge status={rec.approvalStatus} size="xs" /> : <span className="text-slate-400">—</span>}
-                          </td>
-                        )}
-                        {visibleColIds.has("validity") && (
-                          <td className="px-2.5 py-2.5 whitespace-nowrap">
-                            <EtStatusBadge status={ev?.validityStatus || "Not Uploaded"} size="xs" />
-                          </td>
-                        )}
-                        {visibleColIds.has("remarks") && (
-                          <td className="px-2.5 py-2.5 max-w-[200px]">
-                            <div className="space-y-1">
-                              {rec?.remarks && (
-                                <div className={cn("text-[11px] leading-snug", isRejected ? "text-rose-700 font-medium" : "text-slate-500")}>
-                                  {rec.remarks}
-                                </div>
-                              )}
-                              {permissions.uploadEdit && (
-                                <div className="flex flex-wrap gap-1">
-                                  {!rec && (
+                        {activeColumns.map((col, colIdx) => {
+                          const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                          const pad = colIdx === 0 ? "px-3" : "px-2.5";
+                          switch (col.id) {
+                            case "docType":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap", sticky.className)}>
+                                  {ic.name}
+                                  {ic.isMandatory && <span className="text-rose-600 ml-0.5 font-bold">*</span>}
+                                </td>
+                              );
+                            case "docName":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-700 dark:text-slate-200 whitespace-nowrap", sticky.className)}>
+                                  {rec?.documentName || ic.name}
+                                  {rec?.extraValue && (
+                                    <div className="text-[10px] text-slate-400">
+                                      {ic.extraField}: {rec.extraValue}
+                                    </div>
+                                  )}
+                                </td>
+                              );
+                            case "docNo":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-700 dark:text-slate-200", sticky.className)}>
+                                  {rec?.documentNumber || <span className="text-slate-400">—</span>}
+                                </td>
+                              );
+                            case "files":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 max-w-[210px]", sticky.className)}>
+                                  {hasFiles && rec ? (
                                     <button
                                       type="button"
+                                      onClick={() => setPreviewModal(rec)}
+                                      className="flex items-center gap-1.5 text-left group w-full cursor-pointer"
+                                    >
+                                      <span className="p-1 rounded bg-[#0089FF]/10 text-[#0089FF] group-hover:bg-[#0089FF] group-hover:text-white transition shrink-0">
+                                        <Eye className="w-3.5 h-3.5" />
+                                      </span>
+                                      <span className="truncate text-[11px] text-slate-700 dark:text-slate-200 underline decoration-dotted">
+                                        {rec.files.map((f) => f.name).join(", ")}
+                                      </span>
+                                    </button>
+                                  ) : ic.requiresFile === false ? (
+                                    <span className="text-[11px] text-slate-400">Not required</span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={!permissions.uploadEdit}
                                       onClick={() => openAddModal(ic.code)}
-                                      className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#0089FF] text-white hover:bg-[#0070d6] cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-dashed border-slate-300 dark:border-slate-600 text-[11px] text-slate-500 hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer disabled:opacity-50"
                                     >
-                                      Upload
+                                      <Upload className="w-3 h-3" />
+                                      {rec ? "Attach file" : "Upload file"}
                                     </button>
                                   )}
-                                  {isRejected && rec && (
-                                    <button
-                                      type="button"
-                                      onClick={() => openReuploadModal(ic.code, rec)}
-                                      className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
-                                    >
-                                      <Upload className="w-2.5 h-2.5" /> Re-upload
-                                    </button>
+                                </td>
+                              );
+                            case "issueDate":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300", sticky.className)}>
+                                  {rec?.issueDate ? formatDateDisplay(rec.issueDate) : "—"}
+                                </td>
+                              );
+                            case "expiryDate":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-200 font-medium", sticky.className)}>
+                                  {rec?.isLifetime ? (
+                                    <span className="text-emerald-700 text-[11px] font-semibold">Lifetime</span>
+                                  ) : rec?.expiryDate ? (
+                                    formatDateDisplay(rec.expiryDate)
+                                  ) : (
+                                    "—"
                                   )}
-                                  {rec && rec.approvalStatus === "Approved" && (
-                                    <button
-                                      type="button"
-                                      onClick={() => openRenewModal(ic.code, rec)}
-                                      className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-50 text-[#0089FF] border border-sky-200 hover:bg-sky-100 cursor-pointer"
-                                    >
-                                      <RotateCw className="w-2.5 h-2.5" /> Renew
-                                    </button>
+                                </td>
+                              );
+                            case "verification":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5", sticky.className)}>
+                                  {ic.isVerification ? (
+                                    rec?.verificationResult ? (
+                                      <EtStatusBadge status={rec.verificationResult} size="xs" />
+                                    ) : (
+                                      <span className="text-slate-400">—</span>
+                                    )
+                                  ) : (
+                                    <span className="text-slate-300 text-[10px]">N/A</span>
                                   )}
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                        )}
+                                </td>
+                              );
+                            case "approval":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                  {rec ? <EtStatusBadge status={rec.approvalStatus} size="xs" /> : <span className="text-slate-400">—</span>}
+                                </td>
+                              );
+                            case "validity":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                                  <EtStatusBadge status={ev?.validityStatus || "Not Uploaded"} size="xs" />
+                                </td>
+                              );
+                            case "remarks":
+                              return (
+                                <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 max-w-[200px]", sticky.className)}>
+                                  <div className="space-y-1">
+                                    {rec?.remarks && (
+                                      <div className={cn("text-[11px] leading-snug", isRejected ? "text-rose-700 font-medium" : "text-slate-500")}>
+                                        {rec.remarks}
+                                      </div>
+                                    )}
+                                    {permissions.uploadEdit && (
+                                      <div className="flex flex-wrap gap-1">
+                                        {!rec && (
+                                          <button
+                                            type="button"
+                                            onClick={() => openAddModal(ic.code)}
+                                            className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#0089FF] text-white hover:bg-[#0070d6] cursor-pointer"
+                                          >
+                                            Upload
+                                          </button>
+                                        )}
+                                        {isRejected && rec && (
+                                          <button
+                                            type="button"
+                                            onClick={() => openReuploadModal(ic.code, rec)}
+                                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                                          >
+                                            <Upload className="w-2.5 h-2.5" /> Re-upload
+                                          </button>
+                                        )}
+                                        {rec && rec.approvalStatus === "Approved" && (
+                                          <button
+                                            type="button"
+                                            onClick={() => openRenewModal(ic.code, rec)}
+                                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-50 text-[#0089FF] border border-sky-200 hover:bg-sky-100 cursor-pointer"
+                                          >
+                                            <RotateCw className="w-2.5 h-2.5" /> Renew
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              );
+                            default:
+                              return null;
+                          }
+                        })}
                         <td className="px-2 py-2.5 text-center">
                           {hasFiles && rec ? (
                             <button
@@ -1029,15 +1104,19 @@ export function EtDocumentView({
         </div>
       </EtModal>
 
-      <ColumnConfigModal
-        open={columnModalOpen}
-        onClose={() => setColumnModalOpen(false)}
-        settings={columnSettings}
-        onSave={setColumnSettings}
-        defaultColumns={DOC_TABLE_COLUMNS}
-        hideDetailTab
-        hidePreferenceTab
-      />
+      {typeof document !== "undefined" &&
+        createPortal(
+          <ColumnConfigModal
+            open={columnModalOpen}
+            onClose={() => setColumnModalOpen(false)}
+            settings={columnSettings}
+            onSave={setColumnSettings}
+            defaultColumns={defaultDocColumns}
+            hideDetailTab
+            hidePreferenceTab
+          />,
+          document.body,
+        )}
     </div>
   );
 

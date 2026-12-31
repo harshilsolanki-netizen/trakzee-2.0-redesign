@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
@@ -17,6 +17,15 @@ import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
 import { exportToCsv, formatDateDisplay } from "@/lib/etComplianceEngine";
 import {
+  getOrderedVisibleColumns,
+  getPrintableColumns,
+  getStickyBodyCellStyle,
+  sortRowsByColumnSettings,
+  toggleColumnSort,
+  useStickyColumnOffsets,
+} from "@/lib/etColumnUtils";
+import {
+  EtColumnHeader,
   EtFieldSearchBar,
   EtLicensePlate,
   EtOverallStatusCell,
@@ -43,10 +52,19 @@ const VEHICLE_DASHBOARD_COLUMNS: ColumnConfigItem[] = [
   { id: "typeOrLicense", label: "Type", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
   { id: "transporter", label: "Transporter", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
   { id: "branch", label: "Branch", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
-  { id: "mandatory", label: "Mandatory Items", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 4 },
-  { id: "ehsStatus", label: "EHS Audit", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 5 },
-  { id: "ehsValidTill", label: "EHS Valid Till", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 6 },
+  { id: "mandatory", label: "Mandatory Items", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+  { id: "ehsStatus", label: "EHS Audit", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 5 },
+  { id: "ehsValidTill", label: "EHS Valid Till", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 6 },
   { id: "status", label: "Compliance Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 7 },
+];
+
+const DRIVER_DASHBOARD_COLUMNS: ColumnConfigItem[] = [
+  { id: "resource", label: "Driver", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
+  { id: "typeOrLicense", label: "License No.", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+  { id: "transporter", label: "Transporter", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+  { id: "branch", label: "Branch", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+  { id: "mandatory", label: "Mandatory Items", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+  { id: "status", label: "Compliance Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 5 },
 ];
 
 export function EtComplianceDashboardView({
@@ -94,10 +112,23 @@ export function EtComplianceDashboardView({
   const [draftItem, setDraftItem] = useState("All");
 
   const [columnModalOpen, setColumnModalOpen] = useState(false);
-  const [columnSettings, setColumnSettings] = useState<ReportColumnSettings>({
+  const [vehicleColumnSettings, setVehicleColumnSettings] = useState<ReportColumnSettings>({
     columns: VEHICLE_DASHBOARD_COLUMNS,
     frozenColumnsCount: 1,
   });
+  const [driverColumnSettings, setDriverColumnSettings] = useState<ReportColumnSettings>({
+    columns: DRIVER_DASHBOARD_COLUMNS,
+    frozenColumnsCount: 1,
+  });
+
+  const columnSettings =
+    entityType === "vehicle" ? vehicleColumnSettings : driverColumnSettings;
+  const setColumnSettings =
+    entityType === "vehicle" ? setVehicleColumnSettings : setDriverColumnSettings;
+  const defaultColumnsForEntity =
+    entityType === "vehicle" ? VEHICLE_DASHBOARD_COLUMNS : DRIVER_DASHBOARD_COLUMNS;
+
+  const tableRef = useRef<HTMLTableElement>(null);
 
   const entities = entityType === "vehicle" ? companyVehicles : companyDrivers;
   const evals = entityType === "vehicle" ? vehicleEvals : driverEvals;
@@ -109,11 +140,10 @@ export function EtComplianceDashboardView({
     [enabledItems],
   );
 
-  const visibleColIds = useMemo(() => {
-    const map = new Set<string>();
-    columnSettings.columns.filter((c) => c.showable).forEach((c) => map.add(c.id));
-    return map;
-  }, [columnSettings]);
+  const activeColumns = useMemo(
+    () => getOrderedVisibleColumns(columnSettings.columns),
+    [columnSettings.columns],
+  );
 
   const roleScopedEntities = useMemo(() => {
     if (permissions.ownOnly && currentUser.transporter) {
@@ -225,17 +255,42 @@ export function EtComplianceDashboardView({
   ]);
 
   const sortedFiltered = useMemo(() => {
-    const rank: Record<string, number> = {
-      pendingInfo: 0,
-      active: 1,
-      inactive: 2,
-    };
-    return [...filtered].sort((a, b) => {
-      const ra = rank[evals[a.id]?.dashboardSection || "active"] ?? 1;
-      const rb = rank[evals[b.id]?.dashboardSection || "active"] ?? 1;
-      return ra - rb;
+    return sortRowsByColumnSettings(filtered, columnSettings.columns, (ent, colId) => {
+      const ev = evals[ent.id];
+      const veh = ent as EtVehicle;
+      const drv = ent as EtDriver;
+      switch (colId) {
+        case "resource":
+          return entityType === "vehicle" ? veh.registrationNo : drv.name;
+        case "typeOrLicense":
+          return entityType === "vehicle" ? veh.vehicleType : drv.licenseNo;
+        case "transporter":
+          return ent.transporter;
+        case "branch":
+          return ent.branch;
+        case "mandatory": {
+          const compliantCount = mandatoryItems.filter(
+            (it) => ev?.itemEvaluations?.[it.code]?.status === "Compliant",
+          ).length;
+          return compliantCount;
+        }
+        case "ehsStatus":
+          return ev?.ehsSummary?.status || "Not Done";
+        case "ehsValidTill":
+          return ev?.ehsSummary?.validTill || "";
+        case "status":
+          return ev?.overallStatus || "Pending Information";
+        default:
+          return "";
+      }
     });
-  }, [filtered, evals]);
+  }, [filtered, columnSettings.columns, evals, entityType, mandatoryItems]);
+
+  const { offsets: stickyOffsets, lastPinnedId } = useStickyColumnOffsets(
+    activeColumns,
+    tableRef,
+    [sortedFiltered.length, page, pageSize, entityType],
+  );
 
   const pagedRows = useMemo(() => {
     const safePage = Math.min(page, Math.max(1, Math.ceil(sortedFiltered.length / pageSize)));
@@ -294,40 +349,37 @@ export function EtComplianceDashboardView({
   };
 
   const handleExport = () => {
-    const headers =
-      entityType === "vehicle"
-        ? ["Section", "Vehicle Reg No.", "Type", "Transporter", "Branch", "EHS Status", "EHS Valid Till", "Overall Status", "Reasons"]
-        : ["Section", "Driver Name", "License No.", "Phone", "Transporter", "Branch", "Overall Status", "Reasons"];
-    const rows = filtered.map((e) => {
+    const printableCols = getPrintableColumns(columnSettings.columns);
+    if (printableCols.length === 0) return;
+    const headers = printableCols.map((c) => c.label);
+    const rows = sortedFiltered.map((e) => {
       const ev = evals[e.id];
-      const sec =
-        ev?.dashboardSection === "pendingInfo"
-          ? "Pending Compliance Info"
-          : ev?.dashboardSection === "inactive"
-            ? "Inactive"
-            : "Active";
-      return entityType === "vehicle"
-        ? [
-            sec,
-            (e as EtVehicle).registrationNo,
-            (e as EtVehicle).vehicleType,
-            e.transporter,
-            e.branch,
-            ev?.ehsSummary?.status || "—",
-            ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—",
-            ev?.overallStatus || "—",
-            (ev?.reasons || []).join("; "),
-          ]
-        : [
-            sec,
-            (e as EtDriver).name,
-            (e as EtDriver).licenseNo,
-            (e as EtDriver).phone,
-            e.transporter,
-            e.branch,
-            ev?.overallStatus || "—",
-            (ev?.reasons || []).join("; "),
-          ];
+      const veh = e as EtVehicle;
+      const drv = e as EtDriver;
+      return printableCols.map((col) => {
+        switch (col.id) {
+          case "resource":
+            return entityType === "vehicle" ? veh.registrationNo : drv.name;
+          case "typeOrLicense":
+            return entityType === "vehicle" ? veh.vehicleType : drv.licenseNo;
+          case "transporter":
+            return e.transporter;
+          case "branch":
+            return e.branch;
+          case "mandatory":
+            return mandatoryItems
+              .map((it) => `${it.code}: ${ev?.itemEvaluations?.[it.code]?.status || "Not Uploaded"}`)
+              .join("; ");
+          case "ehsStatus":
+            return ev?.ehsSummary?.status || "—";
+          case "ehsValidTill":
+            return ev?.ehsSummary?.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—";
+          case "status":
+            return ev?.overallStatus || "—";
+          default:
+            return "—";
+        }
+      });
     });
     exportToCsv(`compliance_${entityType}_${company.id}.csv`, headers, rows);
   };
@@ -349,26 +401,25 @@ export function EtComplianceDashboardView({
             No {entityType === "vehicle" ? "vehicles" : "drivers"} matching current filters.
           </div>
         ) : (
-          <table className="w-full text-left border-collapse">
+          <table ref={tableRef} className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-10">
               <tr className="bg-[#EAF0F6]/70 dark:bg-slate-800/50 border-b border-[#DFE3EB] dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                {visibleColIds.has("resource") && (
-                  <th className="px-4 py-2.5">{entityType === "vehicle" ? "Vehicle" : "Driver"}</th>
-                )}
-                {visibleColIds.has("typeOrLicense") && (
-                  <th className="px-3 py-2.5">{entityType === "vehicle" ? "Type" : "License No."}</th>
-                )}
-                {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
-                {visibleColIds.has("branch") && <th className="px-3 py-2.5">Branch</th>}
-                {visibleColIds.has("mandatory") && <th className="px-3 py-2.5">Mandatory Items</th>}
-                {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
-                  <th className="px-3 py-2.5">EHS Audit</th>
-                )}
-                {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
-                  <th className="px-3 py-2.5">EHS Valid Till</th>
-                )}
-                {visibleColIds.has("status") && <th className="px-3 py-2.5">Compliance Status</th>}
-                <th className="px-4 py-2.5 text-right">Action</th>
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={(id) =>
+                      setColumnSettings((p) => ({
+                        ...p,
+                        columns: toggleColumnSort(p.columns, id),
+                      }))
+                    }
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
+                <th className="px-4 py-2.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800 text-xs">
@@ -381,98 +432,116 @@ export function EtComplianceDashboardView({
                   <tr
                     key={ent.id}
                     className={cn(
-                      "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
+                      "group hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors",
                       !ent.isActive && "bg-slate-50/40 dark:bg-slate-900/40",
                     )}
                   >
-                    {visibleColIds.has("resource") && (
-                      <td className="px-4 py-2.5 whitespace-nowrap">
-                        {entityType === "vehicle" ? (
-                          <div className="inline-flex items-center gap-2">
-                            <EtLicensePlate>{veh.registrationNo}</EtLicensePlate>
-                            {!ent.isActive && (
-                              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
-                                Inactive
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-slate-900 dark:text-slate-100">{drv.name}</span>
-                              {!ent.isActive && (
-                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
-                                  Inactive
-                                </span>
+                    {activeColumns.map((col, colIdx) => {
+                      const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                      const pad = colIdx === 0 ? "px-4" : "px-3";
+                      switch (col.id) {
+                        case "resource":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                              {entityType === "vehicle" ? (
+                                <div className="inline-flex items-center gap-2">
+                                  <EtLicensePlate>{veh.registrationNo}</EtLicensePlate>
+                                  {!ent.isActive && (
+                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
+                                      Inactive
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-semibold text-slate-900 dark:text-slate-100">{drv.name}</span>
+                                    {!ent.isActive && (
+                                      <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold">
+                                        Inactive
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400">{drv.phone}</div>
+                                </div>
                               )}
-                            </div>
-                            <div className="text-[11px] text-slate-400">{drv.phone}</div>
-                          </div>
-                        )}
-                      </td>
-                    )}
-                    {visibleColIds.has("typeOrLicense") && (
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {entityType === "vehicle" ? veh.vehicleType : drv.licenseNo}
-                      </td>
-                    )}
-                    {visibleColIds.has("transporter") && (
-                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap">
-                        {ent.transporter}
-                      </td>
-                    )}
-                    {visibleColIds.has("branch") && (
-                      <td className="px-3 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{ent.branch}</td>
-                    )}
-                    {visibleColIds.has("mandatory") && (
-                      <td className="px-3 py-2.5">
-                        <div className="flex flex-wrap gap-1 max-w-[270px]">
-                          {mandatoryItems.map((it) => {
-                            const ie = ev.itemEvaluations[it.code];
-                            const dotColor =
-                              ie?.status === "Compliant"
-                                ? ie.hasPendingRenewal
-                                  ? "bg-emerald-100 text-emerald-800 border-amber-400 dark:bg-emerald-950/60 dark:text-emerald-200"
-                                  : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
-                                : ie?.status === "Pending Approval"
-                                  ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300"
-                                  : ie?.status === "Non-Compliant"
-                                    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300"
-                                    : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400";
-                            return (
-                              <span
-                                key={it.code}
-                                title={`${it.name}: ${ie?.status || "Not Uploaded"}${ie?.effectiveRecord?.expiryDate ? ` (Exp: ${formatDateDisplay(ie.effectiveRecord.expiryDate)})` : ""}${ie?.hasPendingRenewal ? " • Renewal Pending" : ""}`}
-                                className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium", dotColor)}
-                              >
-                                {it.code}
-                                {ie?.hasPendingRenewal && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </td>
-                    )}
-                    {entityType === "vehicle" && visibleColIds.has("ehsStatus") && (
-                      <td className="px-3 py-2.5 whitespace-nowrap">
-                        <EtStatusBadge status={ev.ehsSummary.status} size="xs" />
-                      </td>
-                    )}
-                    {entityType === "vehicle" && visibleColIds.has("ehsValidTill") && (
-                      <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                        {ev.ehsSummary.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
-                      </td>
-                    )}
-                    {visibleColIds.has("status") && (
-                      <td className="px-3 py-2.5">
-                        <EtOverallStatusCell
-                          status={ev.overallStatus}
-                          reasons={ev.reasons}
-                          entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
-                          entitySubtitle={ent.transporter}
-                        />
-                      </td>
-                    )}
+                            </td>
+                          );
+                        case "typeOrLicense":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap", sticky.className)}>
+                              {entityType === "vehicle" ? veh.vehicleType : drv.licenseNo}
+                            </td>
+                          );
+                        case "transporter":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap", sticky.className)}>
+                              {ent.transporter}
+                            </td>
+                          );
+                        case "branch":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap", sticky.className)}>
+                              {ent.branch}
+                            </td>
+                          );
+                        case "mandatory":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5", sticky.className)}>
+                              <div className="flex flex-wrap gap-1 max-w-[270px]">
+                                {mandatoryItems.map((it) => {
+                                  const ie = ev.itemEvaluations[it.code];
+                                  const dotColor =
+                                    ie?.status === "Compliant"
+                                      ? ie.hasPendingRenewal
+                                        ? "bg-emerald-100 text-emerald-800 border-amber-400 dark:bg-emerald-950/60 dark:text-emerald-200"
+                                        : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
+                                      : ie?.status === "Pending Approval"
+                                        ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300"
+                                        : ie?.status === "Non-Compliant"
+                                          ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300"
+                                          : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400";
+                                  return (
+                                    <span
+                                      key={it.code}
+                                      title={`${it.name}: ${ie?.status || "Not Uploaded"}${ie?.effectiveRecord?.expiryDate ? ` (Exp: ${formatDateDisplay(ie.effectiveRecord.expiryDate)})` : ""}${ie?.hasPendingRenewal ? " • Renewal Pending" : ""}`}
+                                      className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium", dotColor)}
+                                    >
+                                      {it.code}
+                                      {ie?.hasPendingRenewal && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </td>
+                          );
+                        case "ehsStatus":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                              <EtStatusBadge status={ev.ehsSummary.status} size="xs" />
+                            </td>
+                          );
+                        case "ehsValidTill":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap", sticky.className)}>
+                              {ev.ehsSummary.validTill ? formatDateDisplay(ev.ehsSummary.validTill) : "—"}
+                            </td>
+                          );
+                        case "status":
+                          return (
+                            <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5", sticky.className)}>
+                              <EtOverallStatusCell
+                                status={ev.overallStatus}
+                                reasons={ev.reasons}
+                                entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
+                                entitySubtitle={ent.transporter}
+                              />
+                            </td>
+                          );
+                        default:
+                          return null;
+                      }
+                    })}
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       <button
                         type="button"
@@ -835,7 +904,7 @@ export function EtComplianceDashboardView({
         onClose={() => setColumnModalOpen(false)}
         settings={columnSettings}
         onSave={setColumnSettings}
-        defaultColumns={VEHICLE_DASHBOARD_COLUMNS}
+        defaultColumns={defaultColumnsForEntity}
         hideDetailTab
         hidePreferenceTab
       />

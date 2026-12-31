@@ -2,13 +2,16 @@ import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
+  ArrowUpDown,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Clock,
   FileImage,
   FileText,
   HelpCircle,
+  Pin,
   RotateCcw,
   Search,
   ShieldAlert,
@@ -16,6 +19,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import type { ColumnConfigItem } from "@/components/report/ColumnConfigModal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -692,5 +696,68 @@ export function EtDocPreview({ file }: { file: EtDocFile }) {
         Uploaded attachment stored with record ({file.type || "application/pdf"}).
       </div>
     </div>
+  );
+}
+
+/** Shared table header cell supporting ColumnConfigModal sorting, pinning, and ordering */
+export function EtColumnHeader({
+  col,
+  labelOverride,
+  onToggleSort,
+  stickyLeft,
+  isLastPinned,
+  className,
+}: {
+  col: ColumnConfigItem;
+  labelOverride?: string;
+  onToggleSort?: (colId: string) => void;
+  stickyLeft?: number;
+  isLastPinned?: boolean;
+  className?: string;
+}) {
+  const isPinned = Boolean(col.pinned && stickyLeft !== undefined);
+  const isSorted = Boolean(col.sortable && col.sortPriority !== null && col.sortPriority !== undefined);
+
+  return (
+    <th
+      data-col-id={col.id}
+      onClick={() => {
+        if (col.sortable && onToggleSort) onToggleSort(col.id);
+      }}
+      style={isPinned ? { left: stickyLeft } : undefined}
+      className={cn(
+        "py-2.5 whitespace-nowrap select-none transition-colors",
+        col.sortable && onToggleSort && "cursor-pointer hover:text-slate-900 dark:hover:text-white group/th",
+        isPinned &&
+          "sticky z-20 bg-[#EAF0F6] dark:bg-slate-800",
+        isPinned &&
+          isLastPinned &&
+          "border-r border-[#DFE3EB] dark:border-slate-700 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.08)]",
+        className,
+      )}
+    >
+      <div className="inline-flex items-center gap-1">
+        {isPinned && <Pin className="h-3 w-3 text-[#0089FF] shrink-0" />}
+        <span>{labelOverride || col.label}</span>
+        {col.sortable && onToggleSort && (
+          <span className="inline-flex items-center gap-0.5 shrink-0">
+            {isSorted ? (
+              <>
+                {col.sortDir === "desc" ? (
+                  <ChevronDown className="h-3.5 w-3.5 text-[#0089FF]" />
+                ) : (
+                  <ChevronUp className="h-3.5 w-3.5 text-[#0089FF]" />
+                )}
+                {col.sortPriority && col.sortPriority > 1 && (
+                  <span className="text-[9px] font-bold text-[#0089FF]">{col.sortPriority}</span>
+                )}
+              </>
+            ) : (
+              <ArrowUpDown className="h-3 w-3 opacity-0 group-hover/th:opacity-60 transition-opacity" />
+            )}
+          </span>
+        )}
+      </div>
+    </th>
   );
 }

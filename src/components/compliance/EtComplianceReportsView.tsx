@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { ChevronDown, Settings, SlidersHorizontal, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEtCompliance, type EtReportSubTab } from "@/compliance/EtComplianceContext";
@@ -9,6 +9,15 @@ import {
   formatDateTimeDisplay,
 } from "@/lib/etComplianceEngine";
 import {
+  getOrderedVisibleColumns,
+  getPrintableColumns,
+  getStickyBodyCellStyle,
+  sortRowsByColumnSettings,
+  toggleColumnSort,
+  useStickyColumnOffsets,
+} from "@/lib/etColumnUtils";
+import {
+  EtColumnHeader,
   EtFieldSearchBar,
   EtLicensePlate,
   EtSlideOverDrawer,
@@ -55,42 +64,42 @@ const BASE_REPORT_COLUMNS_MAP: Record<EtReportSubTab, ColumnConfigItem[]> = {
   vehicle: [
     { id: "reg", label: "Registration No.", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
     { id: "transporter", label: "Transporter", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-    { id: "type", label: "Type", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+    { id: "type", label: "Type", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
     { id: "overall", label: "Overall Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 98 },
-    { id: "ehs", label: "EHS", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 99 },
+    { id: "ehs", label: "EHS", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 99 },
   ],
   driver: [
     { id: "driver", label: "Driver", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-    { id: "license", label: "License No.", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+    { id: "license", label: "License No.", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
     { id: "transporter", label: "Transporter", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
     { id: "overall", label: "Overall Status", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 99 },
   ],
   expiry: [
     { id: "entity", label: "Entity", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-    { id: "item", label: "Item", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-    { id: "expiryDate", label: "Expiry Date", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
-    { id: "daysLeft", label: "Days Left", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+    { id: "item", label: "Item", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+    { id: "expiryDate", label: "Expiry Date", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+    { id: "daysLeft", label: "Days Left", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
   ],
   approval: [
     { id: "entity", label: "Entity", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-    { id: "item", label: "Item", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-    { id: "changed", label: "Changed By / Time", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
-    { id: "decision", label: "Decision By / Time", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 3 },
-    { id: "comments", label: "Comments", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+    { id: "item", label: "Item", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+    { id: "changed", label: "Changed By / Time", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+    { id: "decision", label: "Decision By / Time", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+    { id: "comments", label: "Comments", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
   ],
   ehs: [
     { id: "vehicle", label: "Vehicle", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-    { id: "auditDate", label: "Audit Date", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-    { id: "auditor", label: "Auditor", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
-    { id: "result", label: "Result", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 3 },
-    { id: "failedItems", label: "Failed Items", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+    { id: "auditDate", label: "Audit Date", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+    { id: "auditor", label: "Auditor", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+    { id: "result", label: "Result", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+    { id: "failedItems", label: "Failed Items", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
   ],
   override: [
     { id: "trip", label: "Trip", showable: true, printable: true, sortable: true, sortPriority: 1, sortDir: "asc", pinned: true, originalIndex: 0 },
-    { id: "driverVehicle", label: "Driver / Vehicle", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 1 },
-    { id: "reasons", label: "Reasons", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 2 },
-    { id: "overriddenBy", label: "Overridden By", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 3 },
-    { id: "time", label: "Time", showable: true, printable: true, sortable: false, sortPriority: null, sortDir: "asc", originalIndex: 4 },
+    { id: "driverVehicle", label: "Driver / Vehicle", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 1 },
+    { id: "reasons", label: "Reasons", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 2 },
+    { id: "overriddenBy", label: "Overridden By", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 3 },
+    { id: "time", label: "Time", showable: true, printable: true, sortable: true, sortPriority: null, sortDir: "asc", originalIndex: 4 },
   ],
 };
 
@@ -139,7 +148,7 @@ export function EtComplianceReportsView({
         label: it.name,
         showable: true,
         printable: true,
-        sortable: false,
+        sortable: true,
         sortPriority: null,
         sortDir: "asc",
         originalIndex: 3 + i,
@@ -153,7 +162,7 @@ export function EtComplianceReportsView({
         label: it.name,
         showable: true,
         printable: true,
-        sortable: false,
+        sortable: true,
         sortPriority: null,
         sortDir: "asc",
         originalIndex: 3 + i,
@@ -187,11 +196,12 @@ export function EtComplianceReportsView({
     setPage(1);
   }, [active, reportColumns]);
 
-  const visibleColIds = useMemo(() => {
-    const s = new Set<string>();
-    columnSettings.columns.filter((c) => c.showable).forEach((c) => s.add(c.id));
-    return s;
-  }, [columnSettings]);
+  const tableRef = useRef<HTMLTableElement>(null);
+
+  const activeColumns = useMemo(
+    () => getOrderedVisibleColumns(columnSettings.columns),
+    [columnSettings.columns],
+  );
 
   const transporters = useMemo(() => {
     const all = [
@@ -294,125 +304,288 @@ export function EtComplianceReportsView({
       .sort((a, b) => a.daysLeft - b.daysLeft);
   }, [vehicles, drivers, vehicleEvals, driverEvals, referenceDate, expiringThreshold, search]);
 
+  const sortedVehicles = useMemo(
+    () =>
+      sortRowsByColumnSettings(vehicles, columnSettings.columns, (v, colId) => {
+        const ev = vehicleEvals[v.id];
+        if (colId.startsWith("item_")) {
+          const code = colId.slice(5);
+          return ev?.itemEvaluations?.[code]?.status || "Not Uploaded";
+        }
+        switch (colId) {
+          case "reg":
+            return v.registrationNo;
+          case "transporter":
+            return v.transporter;
+          case "type":
+            return v.vehicleType;
+          case "overall":
+            return ev?.overallStatus || "";
+          case "ehs":
+            return ev?.ehsSummary?.status || "";
+          default:
+            return "";
+        }
+      }),
+    [vehicles, columnSettings.columns, vehicleEvals],
+  );
+
+  const sortedDrivers = useMemo(
+    () =>
+      sortRowsByColumnSettings(drivers, columnSettings.columns, (d, colId) => {
+        const ev = driverEvals[d.id];
+        if (colId.startsWith("item_")) {
+          const code = colId.slice(5);
+          return ev?.itemEvaluations?.[code]?.status || "Not Uploaded";
+        }
+        switch (colId) {
+          case "driver":
+            return d.name;
+          case "license":
+            return d.licenseNo;
+          case "transporter":
+            return d.transporter;
+          case "overall":
+            return ev?.overallStatus || "";
+          default:
+            return "";
+        }
+      }),
+    [drivers, columnSettings.columns, driverEvals],
+  );
+
+  const sortedEhs = useMemo(
+    () =>
+      sortRowsByColumnSettings(companyEhs, columnSettings.columns, (a, colId) => {
+        switch (colId) {
+          case "vehicle":
+            return a.vehicleRegNo;
+          case "auditDate":
+            return a.auditDate;
+          case "auditor":
+            return a.auditorName;
+          case "result":
+            return a.result;
+          case "failedItems":
+            return (a.responses || []).filter((r) => !r.passed).length;
+          default:
+            return "";
+        }
+      }),
+    [companyEhs, columnSettings.columns],
+  );
+
+  const sortedAudits = useMemo(
+    () =>
+      sortRowsByColumnSettings(companyAudits, columnSettings.columns, (l, colId) => {
+        switch (colId) {
+          case "entity":
+            return l.entityLabel;
+          case "item":
+            return l.itemName;
+          case "changed":
+            return l.changedTime;
+          case "decision":
+            return l.actionTime || "";
+          case "comments":
+            return l.comments || "";
+          default:
+            return "";
+        }
+      }),
+    [companyAudits, columnSettings.columns],
+  );
+
+  const sortedOverrides = useMemo(
+    () =>
+      sortRowsByColumnSettings(companyOverrides, columnSettings.columns, (o, colId) => {
+        switch (colId) {
+          case "trip":
+            return o.tripId;
+          case "driverVehicle":
+            return `${o.driverLabel} ${o.vehicleLabel}`;
+          case "reasons":
+            return o.reasons;
+          case "overriddenBy":
+            return o.overriddenBy;
+          case "time":
+            return o.timestamp;
+          default:
+            return "";
+        }
+      }),
+    [companyOverrides, columnSettings.columns],
+  );
+
+  const sortedExpiryRows = useMemo(
+    () =>
+      sortRowsByColumnSettings(expiryRows, columnSettings.columns, (r, colId) => {
+        switch (colId) {
+          case "entity":
+            return r.entity;
+          case "item":
+            return r.item;
+          case "expiryDate":
+            return r.expiryDate;
+          case "daysLeft":
+            return r.daysLeft;
+          default:
+            return "";
+        }
+      }),
+    [expiryRows, columnSettings.columns],
+  );
+
   const totalRows =
     active === "vehicle"
-      ? vehicles.length
+      ? sortedVehicles.length
       : active === "driver"
-        ? drivers.length
+        ? sortedDrivers.length
         : active === "expiry"
-          ? expiryRows.length
+          ? sortedExpiryRows.length
           : active === "approval"
-            ? companyAudits.length
+            ? sortedAudits.length
             : active === "ehs"
-              ? companyEhs.length
-              : companyOverrides.length;
+              ? sortedEhs.length
+              : sortedOverrides.length;
+
+  const { offsets: stickyOffsets, lastPinnedId } = useStickyColumnOffsets(
+    activeColumns,
+    tableRef,
+    [active, totalRows, page, pageSize],
+  );
 
   const sliceStart = (page - 1) * pageSize;
   const sliceEnd = sliceStart + pageSize;
 
+  const handleSortToggle = (colId: string) => {
+    setColumnSettings((p) => ({
+      ...p,
+      columns: toggleColumnSort(p.columns, colId),
+    }));
+  };
+
   const handleExport = (_format?: ExportFormat, _scope?: ExportScope) => {
+    const printableCols = getPrintableColumns(columnSettings.columns);
+    if (printableCols.length === 0) return;
+    const headers = printableCols.map((c) => c.label);
+
     if (active === "vehicle") {
       exportToCsv(
         "report_vehicle_compliance.csv",
-        [
-          "Registration No.",
-          "Transporter",
-          "Type",
-          ...enabledVehicleItems.map((it) => `${it.name} (Status / Expiry)`),
-          "Overall Status",
-          "EHS",
-        ],
-        vehicles.map((v) => {
+        headers,
+        sortedVehicles.map((v) => {
           const ev = vehicleEvals[v.id];
-          return [
-            v.registrationNo,
-            v.transporter,
-            v.vehicleType,
-            ...enabledVehicleItems.map((it) => {
-              const ie = ev?.itemEvaluations?.[it.code];
+          return printableCols.map((col) => {
+            if (col.id.startsWith("item_")) {
+              const code = col.id.slice(5);
+              const ie = ev?.itemEvaluations?.[code];
               const exp = ie?.effectiveRecord?.isLifetime
                 ? "Lifetime"
                 : ie?.effectiveRecord?.expiryDate
                   ? formatDateDisplay(ie.effectiveRecord.expiryDate)
                   : "—";
               return `${ie?.status || "Not Uploaded"} (${exp})`;
-            }),
-            ev?.overallStatus,
-            ev?.ehsSummary?.status,
-          ];
+            }
+            if (col.id === "reg") return v.registrationNo;
+            if (col.id === "transporter") return v.transporter;
+            if (col.id === "type") return v.vehicleType;
+            if (col.id === "overall") return ev?.overallStatus || "—";
+            if (col.id === "ehs") return ev?.ehsSummary?.status || "—";
+            return "—";
+          });
         }),
       );
     } else if (active === "driver") {
       exportToCsv(
         "report_driver_compliance.csv",
-        [
-          "Driver",
-          "License No.",
-          "Transporter",
-          ...enabledDriverItems.map((it) => `${it.name} (Status / Expiry)`),
-          "Overall Status",
-        ],
-        drivers.map((d) => {
+        headers,
+        sortedDrivers.map((d) => {
           const ev = driverEvals[d.id];
-          return [
-            d.name,
-            d.licenseNo,
-            d.transporter,
-            ...enabledDriverItems.map((it) => {
-              const ie = ev?.itemEvaluations?.[it.code];
+          return printableCols.map((col) => {
+            if (col.id.startsWith("item_")) {
+              const code = col.id.slice(5);
+              const ie = ev?.itemEvaluations?.[code];
               const exp = ie?.effectiveRecord?.expiryDate
                 ? formatDateDisplay(ie.effectiveRecord.expiryDate)
                 : "—";
               return `${ie?.status || "Not Uploaded"} (${exp})`;
-            }),
-            ev?.overallStatus,
-          ];
+            }
+            if (col.id === "driver") return d.name;
+            if (col.id === "license") return d.licenseNo;
+            if (col.id === "transporter") return d.transporter;
+            if (col.id === "overall") return ev?.overallStatus || "—";
+            return "—";
+          });
         }),
       );
     } else if (active === "expiry") {
       exportToCsv(
         "report_expiring_documents.csv",
-        ["Entity", "Item", "Expiry Date", "Days Left"],
-        expiryRows.map((r) => [r.entity, r.item, formatDateDisplay(r.expiryDate), r.daysLeft]),
+        headers,
+        sortedExpiryRows.map((r) =>
+          printableCols.map((col) => {
+            if (col.id === "entity") return r.entity;
+            if (col.id === "item") return r.item;
+            if (col.id === "expiryDate") return formatDateDisplay(r.expiryDate);
+            if (col.id === "daysLeft") return String(r.daysLeft);
+            return "—";
+          }),
+        ),
       );
     } else if (active === "approval") {
       exportToCsv(
         "report_approval_audit.csv",
-        ["Entity", "Item", "Changed By / Time", "Decision By / Time", "Comments"],
-        companyAudits.map((l) => [
-          l.entityLabel,
-          l.itemName,
-          `${l.changedBy} (${formatDateTimeDisplay(l.changedTime)})`,
-          l.actionBy && l.actionBy !== "—" ? `${l.actionBy} (${formatDateTimeDisplay(l.actionTime)})` : "—",
-          l.comments,
-        ]),
+        headers,
+        sortedAudits.map((l) =>
+          printableCols.map((col) => {
+            if (col.id === "entity") return l.entityLabel;
+            if (col.id === "item") return l.itemName;
+            if (col.id === "changed") return `${l.changedBy} (${formatDateTimeDisplay(l.changedTime)})`;
+            if (col.id === "decision") {
+              return l.actionBy && l.actionBy !== "—"
+                ? `${l.actionBy} (${formatDateTimeDisplay(l.actionTime)})`
+                : "—";
+            }
+            if (col.id === "comments") return l.comments || "—";
+            return "—";
+          }),
+        ),
       );
     } else if (active === "ehs") {
       exportToCsv(
         "report_ehs_audit.csv",
-        ["Vehicle", "Audit Date", "Auditor", "Result", "Failed Items"],
-        companyEhs.map((a) => [
-          a.vehicleRegNo,
-          formatDateDisplay(a.auditDate),
-          a.auditorName,
-          a.result,
-          (a.responses || [])
-            .filter((r) => !r.passed)
-            .map((r) => r.label)
-            .join(", "),
-        ]),
+        headers,
+        sortedEhs.map((a) =>
+          printableCols.map((col) => {
+            if (col.id === "vehicle") return a.vehicleRegNo;
+            if (col.id === "auditDate") return formatDateDisplay(a.auditDate);
+            if (col.id === "auditor") return a.auditorName;
+            if (col.id === "result") return a.result;
+            if (col.id === "failedItems") {
+              return (a.responses || [])
+                .filter((r) => !r.passed)
+                .map((r) => r.label)
+                .join(", ") || "—";
+            }
+            return "—";
+          }),
+        ),
       );
     } else if (active === "override") {
       exportToCsv(
         "report_assignment_overrides.csv",
-        ["Trip", "Driver / Vehicle", "Reasons", "Overridden By", "Time"],
-        companyOverrides.map((o) => [
-          o.tripId,
-          `${o.driverLabel} / ${o.vehicleLabel}`,
-          `${o.reasons} — Override: ${o.reason}`,
-          o.overriddenBy,
-          formatDateTimeDisplay(o.timestamp),
-        ]),
+        headers,
+        sortedOverrides.map((o) =>
+          printableCols.map((col) => {
+            if (col.id === "trip") return o.tripId;
+            if (col.id === "driverVehicle") return `${o.driverLabel} / ${o.vehicleLabel}`;
+            if (col.id === "reasons") return `${o.reasons} — Override: ${o.reason}`;
+            if (col.id === "overriddenBy") return o.overriddenBy;
+            if (col.id === "time") return formatDateTimeDisplay(o.timestamp);
+            return "—";
+          }),
+        ),
       );
     }
   };
@@ -518,48 +691,83 @@ export function EtComplianceReportsView({
       {/* Table Body */}
       <div className="flex-1 min-h-0 overflow-auto px-5 pt-2.5 text-xs">
         {active === "vehicle" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10 whitespace-nowrap">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10 whitespace-nowrap">
               <tr>
-                {visibleColIds.has("reg") && <th className="px-4 py-2.5">Registration No.</th>}
-                {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
-                {visibleColIds.has("type") && <th className="px-3 py-2.5">Type</th>}
-                {enabledVehicleItems.map((it) =>
-                  visibleColIds.has(`item_${it.code}`) ? (
-                    <th key={it.code} className="px-3 py-2.5">{it.name}</th>
-                  ) : null,
-                )}
-                {visibleColIds.has("overall") && <th className="px-3 py-2.5">Overall Status</th>}
-                {visibleColIds.has("ehs") && <th className="px-4 py-2.5">EHS</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {vehicles.slice(sliceStart, sliceEnd).map((v) => {
+              {sortedVehicles.slice(sliceStart, sliceEnd).map((v) => {
                 const ev = vehicleEvals[v.id];
                 return (
-                  <tr key={v.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    {visibleColIds.has("reg") && <td className="px-4 py-2.5 whitespace-nowrap"><EtLicensePlate>{v.registrationNo}</EtLicensePlate></td>}
-                    {visibleColIds.has("transporter") && <td className="px-3 py-2.5 whitespace-nowrap">{v.transporter}</td>}
-                    {visibleColIds.has("type") && <td className="px-3 py-2.5 whitespace-nowrap">{v.vehicleType}</td>}
-                    {enabledVehicleItems.map((it) => {
-                      if (!visibleColIds.has(`item_${it.code}`)) return null;
-                      const ie = ev?.itemEvaluations?.[it.code];
-                      const exp = ie?.effectiveRecord?.isLifetime
-                        ? "Lifetime"
-                        : ie?.effectiveRecord?.expiryDate
-                          ? formatDateDisplay(ie.effectiveRecord.expiryDate)
-                          : "—";
-                      return (
-                        <td key={it.code} className="px-3 py-2.5 whitespace-nowrap">
-                          <div className="space-y-0.5">
-                            <EtStatusBadge status={ie?.status || "Not Uploaded"} size="xs" />
-                            <div className="text-[10px] text-slate-400">{exp}</div>
-                          </div>
-                        </td>
-                      );
+                  <tr key={v.id} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    {activeColumns.map((col, colIdx) => {
+                      const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                      const pad = colIdx === 0 ? "px-4" : "px-3";
+                      if (col.id.startsWith("item_")) {
+                        const code = col.id.slice(5);
+                        const ie = ev?.itemEvaluations?.[code];
+                        const exp = ie?.effectiveRecord?.isLifetime
+                          ? "Lifetime"
+                          : ie?.effectiveRecord?.expiryDate
+                            ? formatDateDisplay(ie.effectiveRecord.expiryDate)
+                            : "—";
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <div className="space-y-0.5">
+                              <EtStatusBadge status={ie?.status || "Not Uploaded"} size="xs" />
+                              <div className="text-[10px] text-slate-400">{exp}</div>
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (col.id === "reg") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <EtLicensePlate>{v.registrationNo}</EtLicensePlate>
+                          </td>
+                        );
+                      }
+                      if (col.id === "transporter") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            {v.transporter}
+                          </td>
+                        );
+                      }
+                      if (col.id === "type") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            {v.vehicleType}
+                          </td>
+                        );
+                      }
+                      if (col.id === "overall") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <EtStatusBadge status={ev?.overallStatus} size="xs" />
+                          </td>
+                        );
+                      }
+                      if (col.id === "ehs") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <EtStatusBadge status={ev?.ehsSummary?.status} size="xs" />
+                          </td>
+                        );
+                      }
+                      return null;
                     })}
-                    {visibleColIds.has("overall") && <td className="px-3 py-2.5 whitespace-nowrap"><EtStatusBadge status={ev?.overallStatus} size="xs" /></td>}
-                    {visibleColIds.has("ehs") && <td className="px-4 py-2.5 whitespace-nowrap"><EtStatusBadge status={ev?.ehsSummary?.status} size="xs" /></td>}
                   </tr>
                 );
               })}
@@ -568,44 +776,74 @@ export function EtComplianceReportsView({
         )}
 
         {active === "driver" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10 whitespace-nowrap">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10 whitespace-nowrap">
               <tr>
-                {visibleColIds.has("driver") && <th className="px-4 py-2.5">Driver</th>}
-                {visibleColIds.has("license") && <th className="px-3 py-2.5">License No.</th>}
-                {visibleColIds.has("transporter") && <th className="px-3 py-2.5">Transporter</th>}
-                {enabledDriverItems.map((it) =>
-                  visibleColIds.has(`item_${it.code}`) ? (
-                    <th key={it.code} className="px-3 py-2.5">{it.name}</th>
-                  ) : null,
-                )}
-                {visibleColIds.has("overall") && <th className="px-4 py-2.5">Overall Status</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {drivers.slice(sliceStart, sliceEnd).map((d) => {
+              {sortedDrivers.slice(sliceStart, sliceEnd).map((d) => {
                 const ev = driverEvals[d.id];
                 return (
-                  <tr key={d.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    {visibleColIds.has("driver") && <td className="px-4 py-2.5 font-semibold whitespace-nowrap">{d.name}</td>}
-                    {visibleColIds.has("license") && <td className="px-3 py-2.5 whitespace-nowrap">{d.licenseNo}</td>}
-                    {visibleColIds.has("transporter") && <td className="px-3 py-2.5 whitespace-nowrap">{d.transporter}</td>}
-                    {enabledDriverItems.map((it) => {
-                      if (!visibleColIds.has(`item_${it.code}`)) return null;
-                      const ie = ev?.itemEvaluations?.[it.code];
-                      const exp = ie?.effectiveRecord?.expiryDate
-                        ? formatDateDisplay(ie.effectiveRecord.expiryDate)
-                        : "—";
-                      return (
-                        <td key={it.code} className="px-3 py-2.5 whitespace-nowrap">
-                          <div className="space-y-0.5">
-                            <EtStatusBadge status={ie?.status || "Not Uploaded"} size="xs" />
-                            <div className="text-[10px] text-slate-400">{exp}</div>
-                          </div>
-                        </td>
-                      );
+                  <tr key={d.id} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    {activeColumns.map((col, colIdx) => {
+                      const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                      const pad = colIdx === 0 ? "px-4" : "px-3";
+                      if (col.id.startsWith("item_")) {
+                        const code = col.id.slice(5);
+                        const ie = ev?.itemEvaluations?.[code];
+                        const exp = ie?.effectiveRecord?.expiryDate
+                          ? formatDateDisplay(ie.effectiveRecord.expiryDate)
+                          : "—";
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <div className="space-y-0.5">
+                              <EtStatusBadge status={ie?.status || "Not Uploaded"} size="xs" />
+                              <div className="text-[10px] text-slate-400">{exp}</div>
+                            </div>
+                          </td>
+                        );
+                      }
+                      if (col.id === "driver") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 font-semibold whitespace-nowrap", sticky.className)}>
+                            {d.name}
+                          </td>
+                        );
+                      }
+                      if (col.id === "license") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            {d.licenseNo}
+                          </td>
+                        );
+                      }
+                      if (col.id === "transporter") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            {d.transporter}
+                          </td>
+                        );
+                      }
+                      if (col.id === "overall") {
+                        return (
+                          <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                            <EtStatusBadge status={ev?.overallStatus} size="xs" />
+                          </td>
+                        );
+                      }
+                      return null;
                     })}
-                    {visibleColIds.has("overall") && <td className="px-4 py-2.5 whitespace-nowrap"><EtStatusBadge status={ev?.overallStatus} size="xs" /></td>}
                   </tr>
                 );
               })}
@@ -614,26 +852,54 @@ export function EtComplianceReportsView({
         )}
 
         {active === "expiry" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10">
               <tr>
-                {visibleColIds.has("entity") && <th className="px-4 py-2.5">Entity</th>}
-                {visibleColIds.has("item") && <th className="px-3 py-2.5">Item</th>}
-                {visibleColIds.has("expiryDate") && <th className="px-3 py-2.5">Expiry Date</th>}
-                {visibleColIds.has("daysLeft") && <th className="px-4 py-2.5">Days Left</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {expiryRows.slice(sliceStart, sliceEnd).map((r, i) => (
-                <tr key={i} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  {visibleColIds.has("entity") && <td className="px-4 py-2.5 font-semibold">{r.entity}</td>}
-                  {visibleColIds.has("item") && <td className="px-3 py-2.5">{r.item}</td>}
-                  {visibleColIds.has("expiryDate") && <td className="px-3 py-2.5">{formatDateDisplay(r.expiryDate)}</td>}
-                  {visibleColIds.has("daysLeft") && (
-                    <td className={cn("px-4 py-2.5 font-semibold", r.daysLeft < 0 ? "text-rose-600" : r.daysLeft <= 30 ? "text-amber-700" : "text-emerald-700")}>
-                      {r.daysLeft < 0 ? `${r.daysLeft}d (overdue)` : `${r.daysLeft}d`}
-                    </td>
-                  )}
+              {sortedExpiryRows.slice(sliceStart, sliceEnd).map((r, i) => (
+                <tr key={i} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  {activeColumns.map((col, colIdx) => {
+                    const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                    const pad = colIdx === 0 ? "px-4" : "px-3";
+                    if (col.id === "entity") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 font-semibold whitespace-nowrap", sticky.className)}>{r.entity}</td>;
+                    }
+                    if (col.id === "item") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>{r.item}</td>;
+                    }
+                    if (col.id === "expiryDate") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>{formatDateDisplay(r.expiryDate)}</td>;
+                    }
+                    if (col.id === "daysLeft") {
+                      return (
+                        <td
+                          key={col.id}
+                          style={sticky.style}
+                          className={cn(
+                            pad,
+                            "py-2.5 font-semibold whitespace-nowrap",
+                            r.daysLeft < 0 ? "text-rose-600" : r.daysLeft <= 30 ? "text-amber-700" : "text-emerald-700",
+                            sticky.className,
+                          )}
+                        >
+                          {r.daysLeft < 0 ? `${r.daysLeft}d (overdue)` : `${r.daysLeft}d`}
+                        </td>
+                      );
+                    }
+                    return null;
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -641,49 +907,73 @@ export function EtComplianceReportsView({
         )}
 
         {active === "approval" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap sticky top-0 z-10">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap sticky top-0 z-10">
               <tr>
-                {visibleColIds.has("entity") && <th className="px-4 py-2.5">Entity</th>}
-                {visibleColIds.has("item") && <th className="px-3 py-2.5">Item</th>}
-                {visibleColIds.has("changed") && <th className="px-3 py-2.5">Changed By / Time</th>}
-                {visibleColIds.has("decision") && <th className="px-3 py-2.5">Decision By / Time</th>}
-                {visibleColIds.has("comments") && <th className="px-4 py-2.5">Comments</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {companyAudits.slice(sliceStart, sliceEnd).map((l) => (
-                <tr key={l.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  {visibleColIds.has("entity") && (
-                    <td className="px-4 py-2.5 font-semibold whitespace-nowrap">
-                      {l.entityType === "vehicle" ? <EtLicensePlate>{l.entityLabel}</EtLicensePlate> : l.entityLabel}
-                    </td>
-                  )}
-                  {visibleColIds.has("item") && (
-                    <td className="px-3 py-2.5 whitespace-nowrap">
-                      <span className="font-medium text-slate-800 dark:text-slate-100">{l.itemName}</span>
-                      <span className="ml-1.5 text-[10px] text-slate-400">({l.action})</span>
-                    </td>
-                  )}
-                  {visibleColIds.has("changed") && (
-                    <td className="px-3 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                      <div>{l.changedBy}</div>
-                      <div className="text-[10px] text-slate-400">{formatDateTimeDisplay(l.changedTime)}</div>
-                    </td>
-                  )}
-                  {visibleColIds.has("decision") && (
-                    <td className="px-3 py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                      {l.actionBy && l.actionBy !== "—" ? (
-                        <>
-                          <div>{l.actionBy}</div>
-                          <div className="text-[10px] text-slate-400">{formatDateTimeDisplay(l.actionTime)}</div>
-                        </>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  )}
-                  {visibleColIds.has("comments") && <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{l.comments || "—"}</td>}
+              {sortedAudits.slice(sliceStart, sliceEnd).map((l) => (
+                <tr key={l.id} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  {activeColumns.map((col, colIdx) => {
+                    const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                    const pad = colIdx === 0 ? "px-4" : "px-3";
+                    if (col.id === "entity") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 font-semibold whitespace-nowrap", sticky.className)}>
+                          {l.entityType === "vehicle" ? <EtLicensePlate>{l.entityLabel}</EtLicensePlate> : l.entityLabel}
+                        </td>
+                      );
+                    }
+                    if (col.id === "item") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                          <span className="font-medium text-slate-800 dark:text-slate-100">{l.itemName}</span>
+                          <span className="ml-1.5 text-[10px] text-slate-400">({l.action})</span>
+                        </td>
+                      );
+                    }
+                    if (col.id === "changed") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300", sticky.className)}>
+                          <div>{l.changedBy}</div>
+                          <div className="text-[10px] text-slate-400">{formatDateTimeDisplay(l.changedTime)}</div>
+                        </td>
+                      );
+                    }
+                    if (col.id === "decision") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300", sticky.className)}>
+                          {l.actionBy && l.actionBy !== "—" ? (
+                            <>
+                              <div>{l.actionBy}</div>
+                              <div className="text-[10px] text-slate-400">{formatDateTimeDisplay(l.actionTime)}</div>
+                            </>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                      );
+                    }
+                    if (col.id === "comments") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-600 dark:text-slate-300", sticky.className)}>
+                          {l.comments || "—"}
+                        </td>
+                      );
+                    }
+                    return null;
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -691,31 +981,51 @@ export function EtComplianceReportsView({
         )}
 
         {active === "ehs" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 sticky top-0 z-10">
               <tr>
-                {visibleColIds.has("vehicle") && <th className="px-4 py-2.5">Vehicle</th>}
-                {visibleColIds.has("auditDate") && <th className="px-3 py-2.5">Audit Date</th>}
-                {visibleColIds.has("auditor") && <th className="px-3 py-2.5">Auditor</th>}
-                {visibleColIds.has("result") && <th className="px-3 py-2.5">Result</th>}
-                {visibleColIds.has("failedItems") && <th className="px-4 py-2.5">Failed Items</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {companyEhs.slice(sliceStart, sliceEnd).map((a) => (
-                <tr key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  {visibleColIds.has("vehicle") && <td className="px-4 py-2.5"><EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate></td>}
-                  {visibleColIds.has("auditDate") && <td className="px-3 py-2.5">{formatDateDisplay(a.auditDate)}</td>}
-                  {visibleColIds.has("auditor") && <td className="px-3 py-2.5">{a.auditorName}</td>}
-                  {visibleColIds.has("result") && <td className="px-3 py-2.5"><EtStatusBadge status={a.result} size="xs" /></td>}
-                  {visibleColIds.has("failedItems") && (
-                    <td className="px-4 py-2.5 text-rose-700 dark:text-rose-300">
-                      {(a.responses || [])
-                        .filter((r) => !r.passed)
-                        .map((r) => r.label)
-                        .join(", ") || "—"}
-                    </td>
-                  )}
+              {sortedEhs.slice(sliceStart, sliceEnd).map((a) => (
+                <tr key={a.id} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  {activeColumns.map((col, colIdx) => {
+                    const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                    const pad = colIdx === 0 ? "px-4" : "px-3";
+                    if (col.id === "vehicle") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}><EtLicensePlate>{a.vehicleRegNo}</EtLicensePlate></td>;
+                    }
+                    if (col.id === "auditDate") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>{formatDateDisplay(a.auditDate)}</td>;
+                    }
+                    if (col.id === "auditor") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>{a.auditorName}</td>;
+                    }
+                    if (col.id === "result") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}><EtStatusBadge status={a.result} size="xs" /></td>;
+                    }
+                    if (col.id === "failedItems") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-rose-700 dark:text-rose-300", sticky.className)}>
+                          {(a.responses || [])
+                            .filter((r) => !r.passed)
+                            .map((r) => r.label)
+                            .join(", ") || "—"}
+                        </td>
+                      );
+                    }
+                    return null;
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -723,39 +1033,59 @@ export function EtComplianceReportsView({
         )}
 
         {active === "override" && (
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC] dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap sticky top-0 z-10">
+          <table ref={tableRef} className="w-full text-left border-collapse">
+            <thead className="bg-[#EAF0F6]/70 dark:bg-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-[#DFE3EB] dark:border-slate-800 whitespace-nowrap sticky top-0 z-10">
               <tr>
-                {visibleColIds.has("trip") && <th className="px-4 py-2.5">Trip</th>}
-                {visibleColIds.has("driverVehicle") && <th className="px-3 py-2.5">Driver / Vehicle</th>}
-                {visibleColIds.has("reasons") && <th className="px-3 py-2.5">Reasons</th>}
-                {visibleColIds.has("overriddenBy") && <th className="px-3 py-2.5">Overridden By</th>}
-                {visibleColIds.has("time") && <th className="px-4 py-2.5">Time</th>}
+                {activeColumns.map((col, colIdx) => (
+                  <EtColumnHeader
+                    key={col.id}
+                    col={col}
+                    onToggleSort={handleSortToggle}
+                    stickyLeft={stickyOffsets[col.id]}
+                    isLastPinned={col.id === lastPinnedId}
+                    className={colIdx === 0 ? "px-4" : "px-3"}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFF2F7] dark:divide-slate-800">
-              {companyOverrides.slice(sliceStart, sliceEnd).map((o) => (
-                <tr key={o.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  {visibleColIds.has("trip") && <td className="px-4 py-2.5 font-bold whitespace-nowrap">{o.tripId}</td>}
-                  {visibleColIds.has("driverVehicle") && (
-                    <td className="px-3 py-2.5 whitespace-nowrap">
-                      <div className="font-medium">{o.driverLabel}</div>
-                      <div className="mt-0.5"><EtLicensePlate>{o.vehicleLabel}</EtLicensePlate></div>
-                    </td>
-                  )}
-                  {visibleColIds.has("reasons") && (
-                    <td className="px-3 py-2.5 max-w-[300px]">
-                      <div className="text-rose-700 dark:text-rose-300">{o.reasons}</div>
-                      <div className="text-slate-600 dark:text-slate-300 italic mt-0.5">Override: "{o.reason}"</div>
-                    </td>
-                  )}
-                  {visibleColIds.has("overriddenBy") && <td className="px-3 py-2.5 whitespace-nowrap">{o.overriddenBy}</td>}
-                  {visibleColIds.has("time") && <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">{formatDateTimeDisplay(o.timestamp)}</td>}
+              {sortedOverrides.slice(sliceStart, sliceEnd).map((o) => (
+                <tr key={o.id} className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                  {activeColumns.map((col, colIdx) => {
+                    const sticky = getStickyBodyCellStyle(col, stickyOffsets, lastPinnedId);
+                    const pad = colIdx === 0 ? "px-4" : "px-3";
+                    if (col.id === "trip") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 font-bold whitespace-nowrap", sticky.className)}>{o.tripId}</td>;
+                    }
+                    if (col.id === "driverVehicle") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>
+                          <div className="font-medium">{o.driverLabel}</div>
+                          <div className="mt-0.5"><EtLicensePlate>{o.vehicleLabel}</EtLicensePlate></div>
+                        </td>
+                      );
+                    }
+                    if (col.id === "reasons") {
+                      return (
+                        <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 max-w-[300px]", sticky.className)}>
+                          <div className="text-rose-700 dark:text-rose-300">{o.reasons}</div>
+                          <div className="text-slate-600 dark:text-slate-300 italic mt-0.5">Override: "{o.reason}"</div>
+                        </td>
+                      );
+                    }
+                    if (col.id === "overriddenBy") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 whitespace-nowrap", sticky.className)}>{o.overriddenBy}</td>;
+                    }
+                    if (col.id === "time") {
+                      return <td key={col.id} style={sticky.style} className={cn(pad, "py-2.5 text-slate-500 whitespace-nowrap", sticky.className)}>{formatDateTimeDisplay(o.timestamp)}</td>;
+                    }
+                    return null;
+                  })}
                 </tr>
               ))}
-              {companyOverrides.length === 0 && (
+              {sortedOverrides.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-slate-400">
+                  <td colSpan={Math.max(1, activeColumns.length)} className="p-8 text-center text-slate-400">
                     No Warn-mode overrides logged yet for {company.name}.
                   </td>
                 </tr>
