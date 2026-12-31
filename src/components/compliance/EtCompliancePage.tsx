@@ -10,14 +10,12 @@ import {
 import { type EtEntityType } from "@/data/etComplianceData";
 import { EtComplianceDashboardView } from "@/components/compliance/EtComplianceDashboardView";
 import { EtApprovalDashboardView } from "@/components/compliance/EtApprovalDashboardView";
-import { EtTripAssignmentView } from "@/components/compliance/EtTripAssignmentView";
 import { EtEhsAuditView } from "@/components/compliance/EtEhsAuditView";
 import { EtDocumentView } from "@/components/compliance/EtDocumentView";
 
 const DASHBOARD_TABS: { id: EtComplianceView; label: string }[] = [
   { id: "dashboard", label: "Compliance Dashboard" },
   { id: "approvals", label: "Approval Dashboard" },
-  { id: "assignment", label: "Route & Trip Check" },
   { id: "ehs", label: "EHS Audit" },
 ];
 
@@ -141,9 +139,6 @@ export function EtCompliancePage({
             />
           )}
           {normalizedView === "approvals" && <EtApprovalDashboardView />}
-          {normalizedView === "assignment" && (
-            <EtTripAssignmentView onNavigate={(view) => onChangeView(view)} />
-          )}
           {normalizedView === "ehs" && <EtEhsAuditView />}
         </div>
       </div>

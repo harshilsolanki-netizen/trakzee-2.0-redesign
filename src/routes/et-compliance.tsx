@@ -5,7 +5,6 @@ import type { EtComplianceView, EtReportSubTab } from "@/compliance/EtCompliance
 const VALID_VIEWS: EtComplianceView[] = [
   "dashboard",
   "approvals",
-  "assignment",
   "ehs",
 ];
 

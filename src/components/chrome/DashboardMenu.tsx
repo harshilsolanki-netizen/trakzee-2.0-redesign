@@ -10,6 +10,8 @@ import {
   Fuel,
   ShieldAlert,
   ShieldCheck,
+  ClipboardCheck,
+  FileCheck2,
   Check,
   ChevronRight,
   Sparkles,
@@ -25,6 +27,8 @@ interface DashboardOption {
   id: string;
   title: string;
   path: string;
+  search?: { view?: "dashboard" | "approvals" | "ehs" };
+  rosterOnly?: boolean;
   icon: typeof LayoutDashboard;
   iconColor: string;
   iconBg: string;
@@ -67,9 +71,31 @@ const DASHBOARD_OPTIONS: DashboardOption[] = [
     id: "et-compliance",
     title: "Employee Compliance",
     path: "/et-compliance",
+    search: { view: "dashboard" },
+    rosterOnly: true,
     icon: ShieldCheck,
     iconColor: "text-sky-400",
     iconBg: "bg-sky-500/15 border-sky-500/30",
+  },
+  {
+    id: "et-approvals",
+    title: "Approval Dashboard",
+    path: "/et-compliance",
+    search: { view: "approvals" },
+    rosterOnly: true,
+    icon: ClipboardCheck,
+    iconColor: "text-amber-400",
+    iconBg: "bg-amber-500/15 border-amber-500/30",
+  },
+  {
+    id: "et-ehs-audit",
+    title: "EHS Audit",
+    path: "/et-compliance",
+    search: { view: "ehs" },
+    rosterOnly: true,
+    icon: FileCheck2,
+    iconColor: "text-teal-400",
+    iconBg: "bg-teal-500/15 border-teal-500/30",
   },
 ];
 
@@ -84,7 +110,7 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
   const { isRoster } = useActiveApp();
 
   const visibleDashboards = useMemo(
-    () => DASHBOARD_OPTIONS.filter((opt) => opt.id !== "et-compliance" || isRoster),
+    () => DASHBOARD_OPTIONS.filter((opt) => !opt.rosterOnly || isRoster),
     [isRoster],
   );
 
@@ -138,12 +164,36 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
     if (open) setSearchQuery("");
   }, [open]);
 
+  const currentEtView = useMemo(() => {
+    if (!location.pathname.startsWith("/et-compliance")) return null;
+    const searchObj = location.search as { view?: string } | undefined;
+    if (
+      searchObj?.view === "approvals" ||
+      searchObj?.view === "ehs" ||
+      searchObj?.view === "dashboard"
+    ) {
+      return searchObj.view;
+    }
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("view") || "dashboard";
+    }
+    return "dashboard";
+  }, [location.pathname, location.search]);
+
   const handleSelect = (option: DashboardOption) => {
     setOpen(false);
-    navigate({ to: option.path });
+    if (option.search) {
+      navigate({
+        to: option.path as "/et-compliance",
+        search: option.search,
+      });
+    } else {
+      navigate({ to: option.path });
+    }
   };
 
-  const isCurrent = (path: string) => {
+  const isCurrent = (option: DashboardOption) => {
+    const path = option.path;
     if (path === "/temperature-dashboard") {
       return location.pathname.startsWith("/temperature-dashboard");
     }
@@ -151,7 +201,9 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
       return location.pathname.startsWith("/safety-dashboard");
     }
     if (path === "/et-compliance") {
-      return location.pathname.startsWith("/et-compliance");
+      if (!location.pathname.startsWith("/et-compliance")) return false;
+      const targetView = option.search?.view || "dashboard";
+      return (currentEtView || "dashboard") === targetView;
     }
     if (path === "/fuel-dashboard") {
       return location.pathname.startsWith("/fuel-dashboard");
@@ -281,7 +333,7 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
                     </button>
                   ) : (
                     <span className="text-[10px] font-mono text-slate-400 bg-slate-800/80 border border-slate-700/60 px-2 py-0.5 rounded-full shrink-0">
-                      {DASHBOARD_OPTIONS.length} Options
+                      {visibleDashboards.length} Options
                     </span>
                   )}
                 </div>
@@ -295,7 +347,7 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
                   </div>
                 ) : (
                   filteredOptions.map((opt) => {
-                    const active = isCurrent(opt.path);
+                    const active = isCurrent(opt);
                     const Icon = opt.icon;
 
                     return (
@@ -348,7 +400,7 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
               <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-950/80 px-3.5 py-2 text-[10px] text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="h-3 w-3 text-blue-400" />
-                  <span>{DASHBOARD_OPTIONS.length} Dashboard Workspaces</span>
+                  <span>{visibleDashboards.length} Dashboard Workspaces</span>
                 </div>
                 <span className="text-slate-400 font-mono">Click to open</span>
               </div>
