@@ -732,7 +732,7 @@ export function EtEhsAuditView() {
             <EtStatusBadge status={auditVehEval.ehsSummary?.status || "Not Done"} size="xs" />
           )
         }
-        width="xl"
+        width="md"
         tabs={[
           { id: "checklist", label: "Inspection Checklist" },
           { id: "history", label: "Vehicle Details & History" },
@@ -790,13 +790,13 @@ export function EtEhsAuditView() {
       >
         {auditVehicle && (
           drawerTab === "checklist" ? (
-            <div className="space-y-4 text-xs">
+            <div className="space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-[13px] font-semibold text-[#1E293B] dark:text-white">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-[#1E293B] dark:text-white">
                     {auditVehicle.transporter} • {auditVehicle.branch} • {auditVehicle.vehicleType}
                   </span>
-                  <span className="rounded-full bg-[#EBF5FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0089FF]">
+                  <span className="rounded-full bg-[#EBF5FF] px-2 py-0.5 text-[11px] font-semibold text-[#0089FF]">
                     {answeredCount} of {enabledItems.length} Checked
                   </span>
                 </div>
@@ -805,36 +805,47 @@ export function EtEhsAuditView() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFC] dark:bg-slate-800/60 rounded-lg border border-[#DFE3EB] dark:border-slate-700 p-3">
+              {/* Editable Fields Stacked Top-to-Bottom (Trakzee 2.0 Standard Form Controls) */}
+              <div className="space-y-2.5">
                 <div>
-                  <label className="block font-medium text-[#2F3542] dark:text-slate-200 mb-1">Audit Location *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Audit Location <span className="text-red-500 font-bold">*</span>
+                  </label>
                   <input
+                    type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full h-9 px-3 border border-[#DFE3EB] dark:border-slate-700 rounded-md bg-white dark:bg-slate-800"
+                    placeholder="Enter Audit Location"
+                    className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-[#2F3542] dark:text-slate-200 mb-1">Driver Present</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Driver Present
+                  </label>
                   <SelectDropdown
                     value={driverId}
                     options={companyDrivers.map((d) => ({ value: d.id, label: d.name }))}
                     onChange={setDriverId}
+                    placeholder="Select Driver"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-[#2F3542] dark:text-slate-200 mb-1">Odometer (km) *</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Odometer (km) <span className="text-red-500 font-bold">*</span>
+                  </label>
                   <input
                     type="number"
                     value={odometer}
                     onChange={(e) => setOdometer(e.target.value)}
-                    className="w-full h-9 px-3 border border-[#DFE3EB] dark:border-slate-700 rounded-md bg-white dark:bg-slate-800"
+                    placeholder="Enter Odometer (km)"
+                    className="h-8 w-full rounded-md border border-input/80 bg-background px-3 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-[#0089FF] focus:ring-2 focus:ring-[#0089FF]/20 focus:outline-none transition-all"
                   />
                 </div>
               </div>
 
               {failedMandatory.length > 0 && (
-                <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 flex items-start gap-2">
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <strong>Audit will be marked FAILED (non-overridable mandatory safety requirement)</strong>
@@ -848,7 +859,7 @@ export function EtEhsAuditView() {
               <div className="border border-[#DFE3EB] dark:border-slate-800 rounded-md overflow-hidden divide-y divide-[#DFE3EB] dark:divide-slate-800">
                 {modules.map(([modName, modItems]) => (
                   <div key={modName}>
-                    <div className="px-3.5 py-2 bg-[#EAF0F6] dark:bg-slate-800/70 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2F3542] dark:text-slate-200">
+                    <div className="px-3 py-1.5 bg-[#EAF0F6] dark:bg-slate-800/70 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2F3542] dark:text-slate-200">
                       <span>{modName}</span>
                       <span className="font-medium text-slate-500">
                         {modItems.filter((i) => responses[i.id] !== undefined).length}/{modItems.length}
@@ -862,12 +873,12 @@ export function EtEhsAuditView() {
                           <div
                             key={it.id}
                             className={cn(
-                              "px-3.5 py-3 flex flex-wrap items-center justify-between gap-3",
+                              "px-3 py-2 flex items-center justify-between gap-2.5",
                               prevFailed && "bg-amber-50/70 dark:bg-amber-950/20 border-l-4 border-amber-500",
                             )}
                           >
-                            <div className="flex-1 min-w-[220px]">
-                              <div className="text-xs font-semibold text-[#2F3542] dark:text-slate-100 flex flex-wrap items-center gap-1.5">
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-semibold text-[#2F3542] dark:text-slate-100 leading-tight flex flex-wrap items-center gap-1.5">
                                 <span>{it.label}</span>
                                 {it.isMandatory && <span className="text-rose-600 font-bold">*</span>}
                                 {prevFailed && (
@@ -876,7 +887,7 @@ export function EtEhsAuditView() {
                                   </span>
                                 )}
                               </div>
-                              {it.hint && <div className="text-[11px] text-slate-500 mt-0.5">{it.hint}</div>}
+                              {it.hint && <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{it.hint}</div>}
                             </div>
 
                             <div className="inline-flex rounded-md border border-[#DFE3EB] dark:border-slate-700 overflow-hidden shrink-0">
@@ -884,7 +895,7 @@ export function EtEhsAuditView() {
                                 type="button"
                                 onClick={() => setResponses((p) => ({ ...p, [it.id]: true }))}
                                 className={cn(
-                                  "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition cursor-pointer",
+                                  "inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer",
                                   val === true
                                     ? "bg-emerald-600 text-white"
                                     : "bg-white dark:bg-slate-800 text-emerald-700 hover:bg-emerald-50",
@@ -897,7 +908,7 @@ export function EtEhsAuditView() {
                                 type="button"
                                 onClick={() => setResponses((p) => ({ ...p, [it.id]: false }))}
                                 className={cn(
-                                  "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border-l border-[#DFE3EB] dark:border-slate-700 transition cursor-pointer",
+                                  "inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border-l border-[#DFE3EB] dark:border-slate-700 transition cursor-pointer",
                                   val === false
                                     ? "bg-rose-600 text-white"
                                     : "bg-white dark:bg-slate-800 text-rose-700 hover:bg-rose-50",
@@ -916,22 +927,22 @@ export function EtEhsAuditView() {
               </div>
             </div>
           ) : (
-            <div className="space-y-4 text-xs">
+            <div className="space-y-3 text-xs">
               <div className="divide-y divide-[#F1F5F9] border border-[#DFE3EB] rounded-md">
-                <div className="flex items-center gap-4 px-4 py-3">
-                  <div className="w-40 shrink-0 font-medium text-[#2F3542]">Vehicle</div>
+                <div className="flex items-center gap-3 px-3.5 py-2.5">
+                  <div className="w-32 shrink-0 font-medium text-[#2F3542]">Vehicle</div>
                   <div className="font-semibold text-slate-800">{auditVehicle.registrationNo}</div>
                 </div>
-                <div className="flex items-center gap-4 px-4 py-3">
-                  <div className="w-40 shrink-0 font-medium text-[#2F3542]">Type / Transporter</div>
+                <div className="flex items-center gap-3 px-3.5 py-2.5">
+                  <div className="w-32 shrink-0 font-medium text-[#2F3542]">Type / Transporter</div>
                   <div className="text-slate-700">{auditVehicle.vehicleType} • {auditVehicle.transporter}</div>
                 </div>
-                <div className="flex items-center gap-4 px-4 py-3">
-                  <div className="w-40 shrink-0 font-medium text-[#2F3542]">Branch</div>
+                <div className="flex items-center gap-3 px-3.5 py-2.5">
+                  <div className="w-32 shrink-0 font-medium text-[#2F3542]">Branch</div>
                   <div className="text-slate-700">{auditVehicle.branch}</div>
                 </div>
-                <div className="flex items-center gap-4 px-4 py-3">
-                  <div className="w-40 shrink-0 font-medium text-[#2F3542]">Overall Compliance</div>
+                <div className="flex items-center gap-3 px-3.5 py-2.5">
+                  <div className="w-32 shrink-0 font-medium text-[#2F3542]">Overall Compliance</div>
                   <div>
                     <EtStatusBadge status={auditVehEval?.overallStatus || "Pending Information"} size="xs" />
                   </div>
