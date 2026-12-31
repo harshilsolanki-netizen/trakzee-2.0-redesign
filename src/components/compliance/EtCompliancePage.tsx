@@ -57,7 +57,7 @@ export function EtCompliancePage({
         <div className="absolute left-0 right-0 bottom-0 h-px bg-[#DFE3EB] dark:bg-slate-800 z-0" />
 
         <div className="relative z-10 flex min-w-0 flex-1 items-end h-full pl-[10px] gap-1 overflow-x-auto no-scrollbar">
-          {DASHBOARD_TABS.map((tab) => {
+          {DASHBOARD_TABS.filter((tab) => tab.id === normalizedView).map((tab) => {
             const isActive = tab.id === normalizedView;
             return (
               <button
