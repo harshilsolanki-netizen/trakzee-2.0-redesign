@@ -106,15 +106,13 @@ export function EtOverallStatusCell({
   reasons,
   entityLabel,
   entitySubtitle,
-  onOpenDocuments,
 }: {
   status: string;
   reasons: string[];
   entityLabel?: string;
   entitySubtitle?: string;
-  onOpenDocuments: () => void;
 }) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLSpanElement>(null);
   const [hoverPos, setHoverPos] = useState<{
     left: number;
     top: number;
@@ -168,19 +166,12 @@ export function EtOverallStatusCell({
 
   return (
     <>
-      <button
+      <span
         ref={triggerRef}
-        type="button"
-        onClick={() => {
-          setHoverPos(null);
-          onOpenDocuments();
-        }}
         onMouseEnter={showHoverCard}
         onMouseLeave={() => setHoverPos(null)}
-        onFocus={showHoverCard}
-        onBlur={() => setHoverPos(null)}
         className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition hover:opacity-90",
+          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-default select-none",
           badgeTone,
         )}
       >
@@ -191,7 +182,7 @@ export function EtOverallStatusCell({
             {reasons.length}
           </span>
         )}
-      </button>
+      </span>
 
       {hoverPos &&
         typeof document !== "undefined" &&

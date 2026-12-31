@@ -417,7 +417,6 @@ export function EtDocumentView({
           reasons={evaluation.reasons}
           entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
           entitySubtitle={entity.transporter}
-          onOpenDocuments={() => openAddModal()}
         />
       </div>
     </div>

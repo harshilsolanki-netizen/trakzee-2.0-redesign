@@ -470,7 +470,6 @@ export function EtComplianceDashboardView({
                           reasons={ev.reasons}
                           entityLabel={entityType === "vehicle" ? veh.registrationNo : drv.name}
                           entitySubtitle={ent.transporter}
-                          onOpenDocuments={() => onOpenEntity(entityType, ent.id)}
                         />
                       </td>
                     )}
