@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { toast } from "sonner";
-import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useEtCompliance,
@@ -115,28 +113,13 @@ export function EtCompliancePage({
             );
           })}
         </div>
-
-        {/* Right Toolbar: Refresh */}
-        <div className="relative z-10 flex items-center gap-2 shrink-0 pb-1.5 pr-[10px]">
-          <button
-            type="button"
-            onClick={() => toast.success("Compliance evaluation refreshed")}
-            title="Refresh"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-[#0089FF]/50 cursor-pointer transition-colors active:scale-95 shrink-0"
-          >
-            <RefreshCw className="h-3.5 w-3.5 stroke-[2.2]" />
-          </button>
-        </div>
       </div>
 
       {/* Main White Content Container */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
         <div className="flex-1 min-h-0 flex flex-col p-3.5 sm:p-4 overflow-hidden">
           {normalizedView === "dashboard" && (
-            <EtComplianceDashboardView
-              onNavigate={(view) => onChangeView(view)}
-              onOpenEntity={handleOpenEntity}
-            />
+            <EtComplianceDashboardView onOpenEntity={handleOpenEntity} />
           )}
           {normalizedView === "approvals" && <EtApprovalDashboardView />}
           {normalizedView === "ehs" && <EtEhsAuditView />}

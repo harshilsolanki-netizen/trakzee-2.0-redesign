@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
   ChevronDown,
@@ -14,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useEtCompliance, type EtComplianceView } from "@/compliance/EtComplianceContext";
+import { useEtCompliance } from "@/compliance/EtComplianceContext";
 import { exportToCsv, formatDateDisplay } from "@/lib/etComplianceEngine";
 import {
   getOrderedVisibleColumns,
@@ -68,13 +67,10 @@ const DRIVER_DASHBOARD_COLUMNS: ColumnConfigItem[] = [
 ];
 
 export function EtComplianceDashboardView({
-  onNavigate,
   onOpenEntity,
 }: {
-  onNavigate?: (view: EtComplianceView) => void;
   onOpenEntity: (entityType: EtEntityType, entityId: string) => void;
 }) {
-  const navigate = useNavigate();
   const {
     companyId,
     setCompanyId,
@@ -763,7 +759,6 @@ export function EtComplianceDashboardView({
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         title="Compliance Filters"
-        subtitle={company.name}
         onReset={handleResetFilters}
         onApply={applyDrawer}
       >
@@ -848,53 +843,6 @@ export function EtComplianceDashboardView({
               ]}
               onChange={setDraftItem}
             />
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-            <div className="text-[11px] font-semibold text-slate-500">Quick Shortcuts</div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  onNavigate?.("approvals");
-                }}
-                className="px-2.5 py-1 rounded-md border border-[#DFE3EB] bg-slate-50 text-xs font-medium hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer"
-              >
-                Approval Dashboard
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  navigate({ to: "/setting", search: { tab: "et_compliance_bulk" } });
-                }}
-                className="px-2.5 py-1 rounded-md border border-[#DFE3EB] bg-slate-50 text-xs font-medium hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer"
-              >
-                Bulk Data Upload
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  const firstId = roleScopedEntities[0]?.id || "";
-                  onOpenEntity(entityType, firstId);
-                }}
-                className="px-2.5 py-1 rounded-md border border-[#DFE3EB] bg-slate-50 text-xs font-medium hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer"
-              >
-                {entityType === "vehicle" ? "Vehicle Audit" : "Driver Audit"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  onNavigate?.("ehs");
-                }}
-                className="px-2.5 py-1 rounded-md border border-[#DFE3EB] bg-slate-50 text-xs font-medium hover:border-[#0089FF] hover:text-[#0089FF] cursor-pointer"
-              >
-                EHS Audit
-              </button>
-            </div>
           </div>
         </div>
       </EtSlideOverDrawer>
